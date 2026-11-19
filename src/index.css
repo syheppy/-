@@ -3,13 +3,15 @@
 @layer base {
   :root {
     --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
     --font-mono: 'JetBrains Mono', monospace;
-    --color-canvas: #F7F5F0;
+    --color-canvas: #F5F2EB;
     --color-surface: #FCFBF8;
-    --color-tray: #EDE9E0;
-    --color-hairline: #E3DFD6;
-    --color-ink: #1E1B18;
-    --color-muted: #6E675E;
+    --color-tray: #EBE5DA;
+    --color-hairline: #DED7C8;
+    --color-wood: #3A2416;
+    --color-ink: #1C1916;
+    --color-muted: #686056;
     --color-lacquer: #8C2D28;
     --color-jade: #2B6B4F;
     --color-brass: #C69D53;
@@ -19,12 +21,46 @@
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-ink);
+    line-height: 1.5;
+    text-align: start;
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p, blockquote, li {
+    text-wrap: pretty;
+  }
+
+  .font-serif- editorial,
+  .font-serif-cn {
+    font-family: var(--font-serif);
   }
 
   .font-mono-num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Natural interactive feedback & keyboard accessibility (:focus-visible) */
+  :where(button) {
+    transition:
+      box-shadow 150ms ease-out,
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out,
+      scale 150ms ease-out;
+  }
+
+  :where(button:not(:disabled)):active {
+    scale: 0.98;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-lacquer);
+    outline-offset: 2px;
   }
 
   /* Bespoke Editorial Range Slider */
@@ -35,10 +71,10 @@
   }
 
   input[type='range']::-webkit-slider-runnable-track {
-    height: 5px;
-    border-radius: 9999px;
-    background: #E4DFD4;
-    box-shadow: inset 0 1px 2px rgba(30, 27, 24, 0.08);
+    height: 6px;
+    border-radius: 3px;
+    background: #DED7C8;
+    box-shadow: inset 0 1px 2px rgba(28, 25, 22, 0.12);
   }
 
   input[type='range']::-webkit-slider-thumb {
@@ -46,32 +82,32 @@
     appearance: none;
     width: 18px;
     height: 18px;
-    border-radius: 9999px;
+    border-radius: 4px;
     background: #8C2D28;
-    border: 2.5px solid #FCFBF8;
-    box-shadow: 0 1px 4px rgba(30, 27, 24, 0.28);
-    margin-top: -6.5px;
+    border: 2px solid #FCFBF8;
+    box-shadow: 0 1px 4px rgba(28, 25, 22, 0.32);
+    margin-top: -6px;
     transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   input[type='range']:not(:disabled):hover::-webkit-slider-thumb {
-    transform: scale(1.1);
+    transform: scale(1.08);
   }
 
   input[type='range']::-moz-range-track {
-    height: 5px;
-    border-radius: 9999px;
-    background: #E4DFD4;
-    box-shadow: inset 0 1px 2px rgba(30, 27, 24, 0.08);
+    height: 6px;
+    border-radius: 3px;
+    background: #DED7C8;
+    box-shadow: inset 0 1px 2px rgba(28, 25, 22, 0.12);
   }
 
   input[type='range']::-moz-range-thumb {
     width: 18px;
     height: 18px;
-    border-radius: 9999px;
+    border-radius: 4px;
     background: #8C2D28;
-    border: 2.5px solid #FCFBF8;
-    box-shadow: 0 1px 4px rgba(30, 27, 24, 0.28);
+    border: 2px solid #FCFBF8;
+    box-shadow: 0 1px 4px rgba(28, 25, 22, 0.32);
   }
 }
 
@@ -79,29 +115,29 @@
   /* Recessed stone tray / matte depth */
   .shadow-tray-inset {
     box-shadow:
-      inset 0 1px 2px rgba(30, 27, 24, 0.07),
-      inset 0 0 0 1px rgba(30, 27, 24, 0.03);
+      inset 0 1px 2px rgba(28, 25, 22, 0.08),
+      inset 0 0 0 1px rgba(28, 25, 22, 0.04);
   }
 
   /* Tactile alabaster surface with subtle top bevel & soft inner depth */
   .shadow-surface-inset {
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.92),
-      inset 0 -1px 2px rgba(30, 27, 24, 0.035),
-      0 1px 2px rgba(30, 27, 24, 0.04);
+      inset 0 -1px 2px rgba(28, 25, 22, 0.04),
+      0 1px 3px rgba(28, 25, 22, 0.05);
   }
 
   /* Recessed input / select field */
   .shadow-input-inset {
     box-shadow:
-      inset 0 1px 2px rgba(30, 27, 24, 0.06),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+      inset 0 1px 2px rgba(28, 25, 22, 0.07),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.65);
   }
 
   /* Architectural photo & simulation frame */
   .shadow-stage-inset {
     box-shadow:
       inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-      0 10px 26px -12px rgba(30, 27, 24, 0.2);
+      0 12px 28px -12px rgba(28, 25, 22, 0.24);
   }
 }

@@ -5,6 +5,9 @@ import {
   Sparkles,
   BookmarkPlus,
   RotateCcw,
+  Undo2,
+  Grid,
+  Square,
 } from 'lucide-react';
 import {
   GlassTexture,
@@ -42,12 +45,17 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
 }) => {
   const [activeStudioPanel, setActiveStudioPanel] = useState<'color' | 'dimensions'>('color');
   const [selectedRegion, setSelectedRegion] = useState<string>('center');
-  const [activeColorHex, setActiveColorHex] = useState<string>('#B8332A');
+  const [activeColorHex, setActiveColorHex] = useState<string>(
+    regionColors.center || '#B8332A'
+  );
+  const [colorHistory, setColorHistory] = useState<Record<string, string>[]>([]);
+  const [previewMultiPane, setPreviewMultiPane] = useState<boolean>(false);
+
   const [paneCols, setPaneCols] = useState<number>(2);
   const [paneRows, setPaneRows] = useState<number>(2);
   const [widthInput, setWidthInput] = useState<string>(String(dimensionsCm.width));
   const [heightInput, setHeightInput] = useState<string>(String(dimensionsCm.height));
-  const [customTitle, setCustomTitle] = useState<string>('十字海棠纹 · 自定彩玻窗贴');
+  const [customTitle, setCustomTitle] = useState<string>('十字海棠（自定彩玻窗贴）');
   const [hasEditedTitle, setHasEditedTitle] = useState<boolean>(false);
   const [copiedSpecs, setCopiedSpecs] = useState<boolean>(false);
   const [savedToast, setSavedToast] = useState<boolean>(false);
@@ -68,21 +76,53 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
     patternId
   );
 
-  const handleSvgRegionClick = (regionId: string) => {
-    setSelectedRegion(regionId);
-    onChangeRegionColors({
-      ...regionColors,
-      [regionId]: activeColorHex,
-    });
+  const pushHistoryAndApplyColors = (nextColors: Record<string, string>) => {
+    setColorHistory((prev) => [...prev.slice(-14), { ...regionColors }]);
+    onChangeRegionColors(nextColors);
   };
 
+  const handleUndoColor = () => {
+    if (colorHistory.length === 0) return;
+    const previous = colorHistory[colorHistory.length - 1];
+    setColorHistory((prev) => prev.slice(0, -1));
+    onChangeRegionColors(previous);
+  };
+
+  // Clicking directly on an SVG glass pane selects that region and paints with active brush
+  const handleSvgRegionClick = (regionId: string) => {
+    setSelectedRegion(regionId);
+    if (regionColors[regionId] !== activeColorHex) {
+      pushHistoryAndApplyColors({
+        ...regionColors,
+        [regionId]: activeColorHex,
+      });
+    }
+  };
+
+  // Clicking a region tab below the stage inspects/selects that region without overwriting its color
+  const handleSelectRegionTab = (regionId: string) => {
+    setSelectedRegion(regionId);
+    if (regionColors[regionId]) {
+      setActiveColorHex(regionColors[regionId]);
+    }
+  };
+
+  // Clicking a color swatch paints the currently selected region
   const handleSelectColorSwatch = (hex: string) => {
     setActiveColorHex(hex);
-    if (selectedRegion) {
-      onChangeRegionColors({
+    if (selectedRegion && regionColors[selectedRegion] !== hex) {
+      pushHistoryAndApplyColors({
         ...regionColors,
         [selectedRegion]: hex,
       });
+    }
+  };
+
+  const handleApplyPalettePreset = (presetKey: 'classic-contrast' | 'modern-muted' | 'frosted-clear') => {
+    const next = { ...currentTemplate.palettes[presetKey] };
+    pushHistoryAndApplyColors(next);
+    if (next[selectedRegion]) {
+      setActiveColorHex(next[selectedRegion]);
     }
   };
 
@@ -105,88 +145,220 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
   const selectedRegionMeta =
     currentTemplate.regions.find((r) => r.id === selectedRegion) || currentTemplate.regions[0];
 
+  const showGridMode = previewMultiPane || activeStudioPanel === 'dimensions';
+
   return (
     <div className="space-y-6 lg:space-y-8">
-      <h1 className="sr-only">满洲花格工坊</h1>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* Left 5 Cols: Museum Matte Stained-Glass Artwork Stage */}
-        <section className="lg:col-span-5 space-y-5">
-          <div className="bg-[#EDE9E0]/90 border border-[#E3DFD6] shadow-tray-inset rounded-2xl p-7 sm:p-9 flex flex-col items-center justify-center relative">
-            <div className="w-full max-w-[230px] sm:max-w-[260px] aspect-[4/5] shadow-[0_14px_32px_-12px_rgba(30,27,24,0.28)] rounded-xs overflow-hidden bg-[#FCFBF8]">
-              <ManchurianPatternSvg
-                patternId={patternId}
-                regionColors={regionColors}
-                glassTexture={glassTexture}
-                interactive={true}
-                selectedRegion={selectedRegion}
-                onSelectRegion={handleSvgRegionClick}
-              />
-            </div>
-
-            <div className="mt-5 flex items-center gap-4">
-              <span className="text-[11px] text-[#6E675E]">
-                当前区块：<strong className="font-medium text-[#1E1B18]">{selectedRegionMeta.label}</strong>
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  onChangeRegionColors({
-                    ...currentTemplate.palettes['classic-contrast'],
-                  })
-                }
-                aria-label="重置默认配色"
-                className="min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 text-xs text-[#6E675E] hover:text-[#1E1B18] transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>重置</span>
-              </button>
-            </div>
+      {/* Editorial Section Header */}
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#DED7C8]">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-2 text-[0.75rem] text-[#8C2D28] font-medium">
+            <span className="font-serif-cn px-1.5 py-0.5 bg-[#8C2D28]/10 border border-[#8C2D28]/25 rounded-[3px] leading-none">
+              工序叁
+            </span>
+            <span>{currentTemplate.traditionalName}</span>
+            <span className="text-[#DED7C8]">|</span>
+            <span className="text-[#686056]">{currentTemplate.privacyScore}</span>
           </div>
+          <h1 className="font-serif-cn text-[clamp(1.375rem,1.1rem+1.1vw,1.875rem)] font-semibold text-[#1C1916] tracking-tight">
+            满洲花格调色与裁切工坊
+          </h1>
+        </div>
 
-          {/* 4 Minimal Region Chips */}
-          <div className="grid grid-cols-4 gap-1.5">
-            {currentTemplate.regions.map((reg) => {
-              const isSelected = selectedRegion === reg.id;
-              const fillHex = regionColors[reg.id] || '#F2EFE9';
-              return (
+        <button
+          type="button"
+          onClick={onApplyToPreview}
+          className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 text-[0.8125rem] font-medium text-[#FCFBF8] bg-[#8C2D28] rounded-lg hover:bg-[#762420] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_12px_-3px_rgba(140,45,40,0.4)] shrink-0 cursor-pointer"
+        >
+          <Sparkles className="w-4 h-4 text-[#E6C280]" />
+          <span>将当前纹样应用至光影预览</span>
+        </button>
+      </header>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* Left 5 Cols: Museum Matte Stained-Glass Artwork Stage */}
+        <section className="lg:col-span-5 space-y-4">
+          <div className="bg-[#EBE5DA]/90 border border-[#DED7C8] shadow-tray-inset rounded-xl p-5 sm:p-7 flex flex-col items-center justify-center relative">
+            {/* Top Bar inside Stage: Single vs Multi-Pane Toggle & Active Brush Indicator */}
+            <div className="w-full flex items-center justify-between gap-2 mb-4">
+              <div className="inline-flex items-center gap-1.5 text-[0.75rem] text-[#1C1916]">
+                <span
+                  style={{ backgroundColor: activeColorHex }}
+                  className="w-3.5 h-3.5 rounded-[3px] border border-[#3A2416]/50 shadow-2xs shrink-0"
+                />
+                <span className="text-[#686056]">画笔：</span>
+                <strong className="font-medium">{activeSwatchMeta.name}</strong>
+              </div>
+
+              <div className="inline-flex items-center p-0.5 bg-[#FCFBF8] border border-[#DED7C8] rounded-md text-[0.6875rem]">
                 <button
-                  key={reg.id}
                   type="button"
-                  onClick={() => setSelectedRegion(reg.id)}
-                  className={`min-h-[40px] flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-full text-[11px] transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#1E1B18] text-[#FCFBF8] border border-[#1E1B18] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] font-medium'
-                      : 'bg-[#FCFBF8] border border-[#E3DFD6] shadow-surface-inset text-[#6E675E] hover:text-[#1E1B18]'
+                  onClick={() => setPreviewMultiPane(false)}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-[4px] cursor-pointer ${
+                    !showGridMode
+                      ? 'bg-[#1C1916] text-[#FCFBF8] font-medium'
+                      : 'text-[#686056] hover:text-[#1C1916]'
                   }`}
                 >
-                  <span
-                    style={{ backgroundColor: fillHex }}
-                    className="w-3 h-3 rounded-full border border-[#1E1B18]/18 shrink-0"
-                  />
-                  <span className="truncate">{reg.label.slice(0, 2)}</span>
+                  <Square className="w-3 h-3" />
+                  <span>单扇精修</span>
                 </button>
-              );
-            })}
+                <button
+                  type="button"
+                  onClick={() => setPreviewMultiPane(true)}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-[4px] cursor-pointer ${
+                    showGridMode
+                      ? 'bg-[#1C1916] text-[#FCFBF8] font-medium'
+                      : 'text-[#686056] hover:text-[#1C1916]'
+                  }`}
+                >
+                  <Grid className="w-3 h-3" />
+                  <span>
+                    整窗 {paneCols}×{paneRows}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Stained-Glass Specimen Canvas (Single or Multi-Pane Grid) */}
+            {!showGridMode ? (
+              <div className="w-full max-w-[235px] sm:max-w-[260px] aspect-[4/5] shadow-[0_14px_32px_-12px_rgba(28,25,22,0.3)] rounded-[3px] overflow-hidden bg-[#FCFBF8] border-2 border-[#3A2416]">
+                <ManchurianPatternSvg
+                  patternId={patternId}
+                  regionColors={regionColors}
+                  glassTexture={glassTexture}
+                  interactive={true}
+                  selectedRegion={selectedRegion}
+                  onSelectRegion={handleSvgRegionClick}
+                />
+              </div>
+            ) : (
+              <div className="w-full max-w-[265px] space-y-2">
+                <div
+                  style={{
+                    gridTemplateColumns: `repeat(${paneCols}, minmax(0, 1fr))`,
+                    gridTemplateRows: `repeat(${paneRows}, minmax(0, 1fr))`,
+                  }}
+                  className="w-full aspect-[4/5] grid gap-1 p-1.5 bg-[#3A2416] rounded-[4px] shadow-[0_14px_32px_-12px_rgba(28,25,22,0.32)]"
+                >
+                  {Array.from({ length: paneCols * paneRows }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className="w-full h-full bg-[#FCFBF8] overflow-hidden"
+                    >
+                      <ManchurianPatternSvg
+                        patternId={patternId}
+                        regionColors={regionColors}
+                        glassTexture={glassTexture}
+                        interactive={true}
+                        selectedRegion={selectedRegion}
+                        onSelectRegion={handleSvgRegionClick}
+                      />
+                    </div>
+                  ))}
+                </div>
+                <div className="flex items-center justify-between text-[0.6875rem] font-mono-num text-[#686056] px-1">
+                  <span>
+                    整窗：{widthInput}×{heightInput}cm
+                  </span>
+                  <span>
+                    共 {paneCols * paneRows} 幅（单幅 {cuttingSpecs.singlePaneWidthCm}×{cuttingSpecs.singlePaneHeightCm}cm）
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Stage Footer: Selected Region & Undo / Reset Controls */}
+            <div className="mt-4 w-full pt-3 border-t border-[#DED7C8] flex items-center justify-between gap-2">
+              <span className="text-[0.75rem] text-[#686056]">
+                选中区域：<strong className="font-semibold text-[#1C1916]">{selectedRegionMeta.label}</strong>
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleUndoColor}
+                  disabled={colorHistory.length === 0}
+                  aria-label="撤销上一步填色"
+                  className="min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-[0.75rem] rounded-md bg-[#FCFBF8] border border-[#DED7C8] text-[#1C1916] hover:bg-white disabled:opacity-40 cursor-pointer"
+                >
+                  <Undo2 className="w-3 h-3" />
+                  <span>撤销</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleApplyPalettePreset('classic-contrast')}
+                  aria-label="重置默认配色"
+                  className="min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 text-[0.75rem] rounded-md bg-[#FCFBF8] border border-[#DED7C8] text-[#686056] hover:text-[#1C1916] hover:bg-white cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>重置</span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          {/* Minimal Texture Switch */}
-          <div className="grid grid-cols-3 gap-1 p-1 bg-[#EDE9E0]/90 border border-[#E3DFD6] shadow-tray-inset rounded-full">
+          {/* 4 Full-Name Region Selector Cards (No 2-char truncation, inspects region without overwriting) */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[0.6875rem] text-[#686056]">
+              <span>第一步：选择花窗分区</span>
+              <span>点击分区切换目标，再从右侧色板点选彩玻</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {currentTemplate.regions.map((reg) => {
+                const isSelected = selectedRegion === reg.id;
+                const fillHex = regionColors[reg.id] || '#F2EFE9';
+                const swatchName =
+                  STAINED_GLASS_COLORS.find((s) => s.hex === fillHex)?.name || '自定色';
+                return (
+                  <button
+                    key={reg.id}
+                    type="button"
+                    onClick={() => handleSelectRegionTab(reg.id)}
+                    className={`min-h-[48px] p-2 rounded-lg border text-left flex items-center gap-2 cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916] shadow-xs'
+                        : 'bg-[#FCFBF8] border-[#DED7C8] shadow-surface-inset text-[#1C1916] hover:bg-white'
+                    }`}
+                  >
+                    <span
+                      style={{ backgroundColor: fillHex }}
+                      className="w-4 h-5 rounded-[2px] border border-[#3A2416]/40 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[0.75rem] font-medium truncate">
+                        {reg.label}
+                      </div>
+                      <div
+                        className={`text-[0.625rem] truncate ${
+                          isSelected ? 'text-[#E6C280]' : 'text-[#686056]'
+                        }`}
+                      >
+                        {swatchName}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Glass Texture Switch */}
+          <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#EBE5DA]/90 border border-[#DED7C8] shadow-tray-inset rounded-lg">
             {(
               [
-                { id: 'water-ripple', label: '水波纹' },
-                { id: 'crystal', label: '清透玻' },
-                { id: 'frosted-matte', label: '细磨砂' },
+                { id: 'water-ripple', label: '岭南水波纹' },
+                { id: 'crystal', label: '清透彩玻' },
+                { id: 'frosted-matte', label: '柔光细磨砂' },
               ] as const
             ).map((tex) => (
               <button
                 key={tex.id}
                 type="button"
                 onClick={() => onChangeGlassTexture(tex.id)}
-                className={`min-h-[36px] px-2 text-xs rounded-full transition-all whitespace-nowrap cursor-pointer ${
+                className={`min-h-[36px] px-2 text-[0.75rem] rounded-md cursor-pointer ${
                   glassTexture === tex.id
-                    ? 'bg-[#1E1B18] text-[#FCFBF8] font-medium shadow-[0_1px_2px_rgba(30,27,24,0.18)]'
-                    : 'text-[#6E675E] hover:text-[#1E1B18]'
+                    ? 'bg-[#1C1916] text-[#FCFBF8] font-medium shadow-xs'
+                    : 'text-[#686056] hover:text-[#1C1916]'
                 }`}
               >
                 {tex.label}
@@ -196,51 +368,44 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
         </section>
 
         {/* Right 7 Cols: Progressive 2-Tab Studio Controls */}
-        <div className="lg:col-span-7 space-y-6">
-          {/* Clean Underline Workspace Tabs + Apply CTA */}
-          <div className="flex items-center justify-between gap-4 border-b border-[#E3DFD6]">
+        <div className="lg:col-span-7 bg-[#FCFBF8] border border-[#DED7C8] rounded-xl p-5 sm:p-6 shadow-surface-inset space-y-6">
+          {/* Clean Underline Workspace Tabs */}
+          <div className="flex items-center justify-between gap-4 border-b border-[#DED7C8]">
             <div className="flex items-center gap-6">
               <button
                 type="button"
                 onClick={() => setActiveStudioPanel('color')}
-                className={`pb-3 text-sm font-medium transition-colors border-b-2 cursor-pointer ${
+                className={`pb-3 text-[0.875rem] font-serif-cn font-semibold transition-colors border-b-2 cursor-pointer ${
                   activeStudioPanel === 'color'
-                    ? 'border-[#8C2D28] text-[#1E1B18]'
-                    : 'border-transparent text-[#6E675E] hover:text-[#1E1B18]'
+                    ? 'border-[#8C2D28] text-[#1C1916]'
+                    : 'border-transparent text-[#686056] hover:text-[#1C1916]'
                 }`}
               >
-                纹样与彩玻
+                一、传统纹样与彩玻谱
               </button>
               <button
                 type="button"
                 onClick={() => setActiveStudioPanel('dimensions')}
-                className={`pb-3 text-sm font-medium transition-colors border-b-2 cursor-pointer ${
+                className={`pb-3 text-[0.875rem] font-serif-cn font-semibold transition-colors border-b-2 cursor-pointer ${
                   activeStudioPanel === 'dimensions'
-                    ? 'border-[#8C2D28] text-[#1E1B18]'
-                    : 'border-transparent text-[#6E675E] hover:text-[#1E1B18]'
+                    ? 'border-[#8C2D28] text-[#1C1916]'
+                    : 'border-transparent text-[#686056] hover:text-[#1C1916]'
                 }`}
               >
-                尺寸与裁切
+                二、量窗尺寸与分幅裁切
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={onApplyToPreview}
-              className="mb-2 min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-medium text-[#FCFBF8] bg-[#8C2D28] rounded-full hover:bg-[#762420] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_-2px_rgba(140,45,40,0.4)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#E6C280]" />
-              <span>应用至光影</span>
-            </button>
           </div>
 
           {activeStudioPanel === 'color' ? (
-            <div className="space-y-8">
+            <div className="space-y-6">
               {/* 1. 8 Authentic Cantonese Stained-Glass Motifs */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2 text-xs text-[#6E675E]">
-                  <span>传统纹样（{PATTERN_TEMPLATES.length}款）</span>
-                  <span className="truncate">{currentTemplate.privacyScore}</span>
+                <div className="flex items-center justify-between gap-2 text-[0.75rem] text-[#686056]">
+                  <span>岭南传统花格形制（共 {PATTERN_TEMPLATES.length} 款）</span>
+                  <span className="text-[#8C2D28] font-medium">
+                    {currentTemplate.privacyScore}
+                  </span>
                 </div>
                 <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
                   {PATTERN_TEMPLATES.map((tmpl) => {
@@ -251,81 +416,78 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                         type="button"
                         onClick={() => {
                           onChangePatternId(tmpl.id);
-                          onChangeRegionColors({
+                          pushHistoryAndApplyColors({
                             ...tmpl.palettes['classic-contrast'],
                           });
                           if (!hasEditedTitle) {
-                            setCustomTitle(`${tmpl.name} · 自定彩玻窗贴`);
+                            setCustomTitle(`${tmpl.name}（自定彩玻窗贴）`);
                           }
                         }}
-                        className={`p-2 rounded-xl flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
+                        className={`p-2.5 rounded-lg border flex flex-col items-center gap-1.5 cursor-pointer ${
                           active
-                            ? 'bg-[#1E1B18] text-[#FCFBF8] border border-[#1E1B18] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_4px_12px_-4px_rgba(30,27,24,0.22)]'
-                            : 'bg-[#FCFBF8] border border-[#E3DFD6] shadow-surface-inset text-[#1E1B18] hover:border-[#C8BFB0] hover:bg-white'
+                            ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916] shadow-sm'
+                            : 'bg-[#F5F2EB]/65 border-[#DED7C8] text-[#1C1916] hover:bg-[#F5F2EB]'
                         }`}
                       >
-                        <div className="w-10 h-12 rounded-xs overflow-hidden border border-[#3A2416]/65 shrink-0">
+                        <div className="w-10 h-12 rounded-[2px] overflow-hidden border border-[#3A2416]/75 shrink-0 bg-[#FCFBF8]">
                           <ManchurianPatternSvg
                             patternId={tmpl.id}
                             regionColors={tmpl.palettes['classic-contrast']}
                             glassTexture={glassTexture}
                           />
                         </div>
-                        <span className="text-[11px] font-medium leading-tight whitespace-nowrap">
+                        <span className="text-[0.75rem] font-medium leading-tight whitespace-nowrap">
                           {tmpl.name}
                         </span>
                       </button>
                     );
                   })}
                 </div>
-                <p className="text-[11px] leading-relaxed text-[#6E675E]">
-                  <span className="font-medium text-[#1E1B18]/85">{currentTemplate.traditionalName}</span>
-                  <span className="mx-1.5" aria-hidden="true">·</span>
-                  <span>{currentTemplate.originNote}</span>
-                </p>
+
+                {/* Historical Origin Note Box */}
+                <div className="p-3 rounded-lg bg-[#F5F2EB] border border-[#DED7C8] space-y-1">
+                  <div className="text-[0.75rem] font-serif-cn font-semibold text-[#1C1916]">
+                    {currentTemplate.traditionalName}
+                  </div>
+                  <p className="text-[0.75rem] text-[#686056] leading-relaxed">
+                    {currentTemplate.originNote}
+                  </p>
+                </div>
               </div>
 
-              {/* 2. Pure Circular Stained-Glass Palette */}
-              <div className="space-y-4 pt-6 border-t border-[#E3DFD6]">
+              {/* 2. Stained-Glass Palette with Cantonese Craft Annotation */}
+              <div className="space-y-4 pt-5 border-t border-[#DED7C8]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs text-[#1E1B18]">
-                    <span className="font-medium">{activeSwatchMeta.name}</span>
-                    <span className="text-[#6E675E] ml-2 font-mono-num">
-                      透光 {Math.round(activeSwatchMeta.transmittance * 100)}%
-                    </span>
+                  <div className="text-[0.75rem] text-[#686056]">
+                    第二步：为「<strong className="text-[#1C1916]">{selectedRegionMeta.label}</strong>」挑选彩玻色片
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-[#6E675E]">
+                  <div className="flex items-center gap-1.5 text-[0.75rem]">
+                    <span className="text-[#686056]">一键套用：</span>
                     <button
                       type="button"
-                      onClick={() =>
-                        onChangeRegionColors({ ...currentTemplate.palettes['classic-contrast'] })
-                      }
-                      className="hover:text-[#1E1B18] transition-colors cursor-pointer"
+                      onClick={() => handleApplyPalettePreset('classic-contrast')}
+                      className="px-2 py-0.5 rounded-[4px] bg-[#F5F2EB] border border-[#DED7C8] text-[#1C1916] hover:bg-[#EBE5DA] cursor-pointer"
                     >
-                      经典
+                      西关撞色
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
-                        onChangeRegionColors({ ...currentTemplate.palettes['modern-muted'] })
-                      }
-                      className="hover:text-[#1E1B18] transition-colors cursor-pointer"
+                      onClick={() => handleApplyPalettePreset('modern-muted')}
+                      className="px-2 py-0.5 rounded-[4px] bg-[#F5F2EB] border border-[#DED7C8] text-[#1C1916] hover:bg-[#EBE5DA] cursor-pointer"
                     >
-                      低饱和
+                      现代低饱和
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
-                        onChangeRegionColors({ ...currentTemplate.palettes['frosted-clear'] })
-                      }
-                      className="hover:text-[#1E1B18] transition-colors cursor-pointer"
+                      onClick={() => handleApplyPalettePreset('frosted-clear')}
+                      className="px-2 py-0.5 rounded-[4px] bg-[#F5F2EB] border border-[#DED7C8] text-[#1C1916] hover:bg-[#EBE5DA] cursor-pointer"
                     >
-                      磨砂
+                      磨砂留白
                     </button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-5 gap-3 justify-items-center py-2">
+                <div className="grid grid-cols-5 gap-2.5 py-1">
                   {STAINED_GLASS_COLORS.map((swatch) => {
                     const isCurrentColor = activeColorHex === swatch.hex;
                     return (
@@ -334,10 +496,10 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                         type="button"
                         aria-label={`选择彩玻颜色 ${swatch.name}`}
                         onClick={() => handleSelectColorSwatch(swatch.hex)}
-                        className={`w-11 h-11 rounded-full transition-transform cursor-pointer flex items-center justify-center ${
+                        className={`p-2 rounded-lg border flex flex-col items-center gap-1.5 cursor-pointer ${
                           isCurrentColor
-                            ? 'ring-2 ring-[#8C2D28] ring-offset-2 ring-offset-[#F7F5F0] scale-110'
-                            : 'hover:scale-105'
+                            ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916] shadow-xs'
+                            : 'bg-[#F5F2EB]/60 border-[#DED7C8] text-[#1C1916] hover:bg-[#F5F2EB]'
                         }`}
                       >
                         <span
@@ -345,23 +507,51 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                             backgroundColor: swatch.hex,
                             boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.45)',
                           }}
-                          className="w-9 h-9 rounded-full border border-[#1E1B18]/18 shadow-xs"
+                          className="w-7 h-7 rounded-[4px] border border-[#3A2416]/35"
                         />
+                        <span className="text-[0.6875rem] font-medium truncate w-full text-center">
+                          {swatch.name.split(' ')[0]}
+                        </span>
                       </button>
                     );
                   })}
+                </div>
+
+                {/* Selected Swatch Craft Note (Restored cantoneseNote from yiyuLogic) */}
+                <div className="p-3 rounded-lg bg-[#F5F2EB] border border-[#DED7C8] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      style={{ backgroundColor: activeSwatchMeta.hex }}
+                      className="w-5 h-6 rounded-[3px] border border-[#3A2416]/45 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[0.75rem] font-semibold text-[#1C1916]">
+                        {activeSwatchMeta.name}
+                      </div>
+                      <div className="text-[0.6875rem] text-[#686056] truncate">
+                        {activeSwatchMeta.cantoneseNote}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-[0.75rem] font-mono-num font-medium text-[#8C2D28] shrink-0">
+                    透光率 {Math.round(activeSwatchMeta.transmittance * 100)}%
+                  </span>
                 </div>
               </div>
             </div>
           ) : (
             <div className="space-y-6">
+              <p className="text-[0.75rem] text-[#686056]">
+                输入实测窗户玻璃净宽高与分格行列，系统将自动预留 2mm 木棂接缝公差，并在左侧同步展示整窗多幅拼合效果。
+              </p>
+
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
                   <label
                     htmlFor="diy-window-width"
-                    className="block text-[11px] text-[#6E675E] mb-1.5"
+                    className="block text-[0.75rem] font-medium text-[#1C1916] mb-1.5"
                   >
-                    总宽 (cm)
+                    整窗总宽 (cm)
                   </label>
                   <input
                     id="diy-window-width"
@@ -376,16 +566,16 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                         onChangeDimensionsCm({ width: val, height: dimensionsCm.height });
                       }
                     }}
-                    className="w-full min-h-[44px] px-3 py-2 text-sm font-mono-num bg-[#FCFBF8] border border-[#E3DFD6] shadow-input-inset rounded-xl focus:outline-none focus:border-[#8C2D28]"
+                    className="w-full min-h-[42px] px-3 py-2 text-[0.875rem] font-mono-num bg-[#F5F2EB] border border-[#DED7C8] shadow-input-inset rounded-lg focus:outline-none focus:border-[#8C2D28]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="diy-window-height"
-                    className="block text-[11px] text-[#6E675E] mb-1.5"
+                    className="block text-[0.75rem] font-medium text-[#1C1916] mb-1.5"
                   >
-                    总高 (cm)
+                    整窗总高 (cm)
                   </label>
                   <input
                     id="diy-window-height"
@@ -400,46 +590,46 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                         onChangeDimensionsCm({ width: dimensionsCm.width, height: val });
                       }
                     }}
-                    className="w-full min-h-[44px] px-3 py-2 text-sm font-mono-num bg-[#FCFBF8] border border-[#E3DFD6] shadow-input-inset rounded-xl focus:outline-none focus:border-[#8C2D28]"
+                    className="w-full min-h-[42px] px-3 py-2 text-[0.875rem] font-mono-num bg-[#F5F2EB] border border-[#DED7C8] shadow-input-inset rounded-lg focus:outline-none focus:border-[#8C2D28]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="diy-pane-cols"
-                    className="block text-[11px] text-[#6E675E] mb-1.5"
+                    className="block text-[0.75rem] font-medium text-[#1C1916] mb-1.5"
                   >
-                    分列
+                    横向分列
                   </label>
                   <select
                     id="diy-pane-cols"
                     value={paneCols}
                     onChange={(e) => setPaneCols(Number(e.target.value))}
-                    className="w-full min-h-[44px] px-2.5 py-2 text-xs font-medium bg-[#FCFBF8] border border-[#E3DFD6] shadow-input-inset rounded-xl focus:outline-none focus:border-[#8C2D28]"
+                    className="w-full min-h-[42px] px-2.5 py-2 text-[0.8125rem] font-medium bg-[#F5F2EB] border border-[#DED7C8] shadow-input-inset rounded-lg focus:outline-none focus:border-[#8C2D28]"
                   >
-                    <option value={1}>1列</option>
-                    <option value={2}>2列</option>
-                    <option value={3}>3列</option>
-                    <option value={4}>4列</option>
+                    <option value={1}>1 列</option>
+                    <option value={2}>2 列</option>
+                    <option value={3}>3 列</option>
+                    <option value={4}>4 列</option>
                   </select>
                 </div>
 
                 <div>
                   <label
                     htmlFor="diy-pane-rows"
-                    className="block text-[11px] text-[#6E675E] mb-1.5"
+                    className="block text-[0.75rem] font-medium text-[#1C1916] mb-1.5"
                   >
-                    分行
+                    纵向分行
                   </label>
                   <select
                     id="diy-pane-rows"
                     value={paneRows}
                     onChange={(e) => setPaneRows(Number(e.target.value))}
-                    className="w-full min-h-[44px] px-2.5 py-2 text-xs font-medium bg-[#FCFBF8] border border-[#E3DFD6] shadow-input-inset rounded-xl focus:outline-none focus:border-[#8C2D28]"
+                    className="w-full min-h-[42px] px-2.5 py-2 text-[0.8125rem] font-medium bg-[#F5F2EB] border border-[#DED7C8] shadow-input-inset rounded-lg focus:outline-none focus:border-[#8C2D28]"
                   >
-                    <option value={1}>1行</option>
-                    <option value={2}>2行</option>
-                    <option value={3}>3行</option>
+                    <option value={1}>1 行</option>
+                    <option value={2}>2 行</option>
+                    <option value={3}>3 行</option>
                   </select>
                 </div>
               </div>
@@ -447,63 +637,77 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
               {!cuttingSpecs.isValid ? (
                 <div
                   role="alert"
-                  className="p-3 rounded-xl bg-[#8C2D28]/10 border border-[#8C2D28]/25 text-xs text-[#8C2D28]"
+                  className="p-3.5 rounded-lg bg-[#8C2D28]/10 border border-[#8C2D28]/30 text-[0.75rem] text-[#8C2D28]"
                 >
                   {cuttingSpecs.errorMessage}
                 </div>
               ) : (
-                <div className="grid grid-cols-3 gap-4 py-4 border-y border-[#E3DFD6]">
-                  <div>
-                    <div className="text-[11px] text-[#6E675E]">单幅裁切</div>
-                    <div className="text-sm font-mono-num font-semibold text-[#1E1B18] mt-1">
+                <dl className="grid grid-cols-2 sm:grid-cols-4 bg-[#F5F2EB] border border-[#DED7C8] rounded-lg divide-y sm:divide-y-0 sm:divide-x divide-[#DED7C8]">
+                  <div className="p-3">
+                    <dt className="text-[0.6875rem] text-[#686056]">单幅静电膜裁切</dt>
+                    <dd className="text-[0.875rem] font-mono-num font-semibold text-[#1C1916] mt-1">
                       {cuttingSpecs.singlePaneWidthCm}×{cuttingSpecs.singlePaneHeightCm}cm
-                    </div>
+                    </dd>
                   </div>
-                  <div>
-                    <div className="text-[11px] text-[#6E675E]">总面积</div>
-                    <div className="text-sm font-mono-num font-semibold text-[#1E1B18] mt-1">
+                  <div className="p-3">
+                    <dt className="text-[0.6875rem] text-[#686056]">建议膜卷幅宽</dt>
+                    <dd className="text-[0.875rem] font-mono-num font-semibold text-[#1C1916] mt-1">
+                      {cuttingSpecs.recommendedRollWidthCm}cm 卷材
+                    </dd>
+                  </div>
+                  <div className="p-3">
+                    <dt className="text-[0.6875rem] text-[#686056]">整窗总面积</dt>
+                    <dd className="text-[0.875rem] font-mono-num font-semibold text-[#1C1916] mt-1">
                       {cuttingSpecs.totalAreaSqM.toFixed(2)} ㎡
-                    </div>
+                    </dd>
                   </div>
-                  <div>
-                    <div className="text-[11px] text-[#6E675E]">预估膜费</div>
-                    <div className="text-sm font-mono-num font-semibold text-[#8C2D28] mt-1">
+                  <div className="p-3">
+                    <dt className="text-[0.6875rem] text-[#686056]">定制静电膜预估</dt>
+                    <dd className="text-[0.875rem] font-mono-num font-semibold text-[#8C2D28] mt-1">
                       ¥{cuttingSpecs.estimatedFilmCost}
-                    </div>
+                    </dd>
                   </div>
-                </div>
+                </dl>
               )}
 
-              <div className="space-y-3">
-                <input
-                  id="diy-work-title"
-                  type="text"
-                  aria-label="DIY 纹样作品名称"
-                  value={customTitle}
-                  onChange={(e) => {
-                    setHasEditedTitle(true);
-                    setCustomTitle(e.target.value);
-                  }}
-                  placeholder="作品名称"
-                  className="w-full min-h-[44px] px-3.5 py-2 text-xs bg-[#FCFBF8] border border-[#E3DFD6] shadow-input-inset rounded-xl focus:outline-none focus:border-[#8C2D28]"
-                />
+              <div className="space-y-3 pt-2">
+                <div>
+                  <label
+                    htmlFor="diy-work-title"
+                    className="block text-[0.75rem] font-medium text-[#1C1916] mb-1.5"
+                  >
+                    定制作品名称（用于收入方案藏珍）
+                  </label>
+                  <input
+                    id="diy-work-title"
+                    type="text"
+                    aria-label="DIY 纹样作品名称"
+                    value={customTitle}
+                    onChange={(e) => {
+                      setHasEditedTitle(true);
+                      setCustomTitle(e.target.value);
+                    }}
+                    placeholder="输入定制作品名称"
+                    className="w-full min-h-[42px] px-3.5 py-2 text-[0.8125rem] bg-[#F5F2EB] border border-[#DED7C8] shadow-input-inset rounded-lg focus:outline-none focus:border-[#8C2D28]"
+                  />
+                </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={handleCopySpecs}
                     disabled={!cuttingSpecs.isValid}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1E1B18] bg-[#FCFBF8] border border-[#E3DFD6] shadow-surface-inset rounded-full hover:bg-white disabled:opacity-40 whitespace-nowrap cursor-pointer"
+                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[0.8125rem] font-medium text-[#1C1916] bg-[#F5F2EB] border border-[#DED7C8] rounded-lg hover:bg-[#EBE5DA] disabled:opacity-40 cursor-pointer"
                   >
                     {copiedSpecs ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#2B6B4F]" />
-                        <span>已复制</span>
+                        <Check className="w-4 h-4 text-[#2B6B4F]" />
+                        <span>已复制裁切参数</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5 text-[#8C2D28]" />
-                        <span>复制参数</span>
+                        <Copy className="w-4 h-4 text-[#8C2D28]" />
+                        <span>复制裁切参数</span>
                       </>
                     )}
                   </button>
@@ -512,17 +716,17 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     type="button"
                     onClick={handleSaveDiy}
                     disabled={!cuttingSpecs.isValid}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-[#FCFBF8] bg-[#1E1B18] hover:bg-[#2F2B26] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] disabled:opacity-40 rounded-full whitespace-nowrap cursor-pointer"
+                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-[0.8125rem] font-medium text-[#FCFBF8] bg-[#1C1916] hover:bg-[#2F2B26] disabled:opacity-40 rounded-lg cursor-pointer"
                   >
                     {savedToast ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#E6C280]" />
-                        <span>已保存</span>
+                        <Check className="w-4 h-4 text-[#E6C280]" />
+                        <span>已入方案藏珍</span>
                       </>
                     ) : (
                       <>
-                        <BookmarkPlus className="w-3.5 h-3.5" />
-                        <span>保存作品</span>
+                        <BookmarkPlus className="w-4 h-4 text-[#E6C280]" />
+                        <span>收入方案藏珍</span>
                       </>
                     )}
                   </button>
