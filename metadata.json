@@ -1,0 +1,6 @@
+{
+  "name": "一隅 · 满洲窗轻改造工作台",
+  "description": "面向年轻租房族的广式满洲窗窗边轻改造搭配、24小时彩色光影模拟与纹样DIY工具。",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

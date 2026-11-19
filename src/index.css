@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --color-canvas: #F7F5F0;
+    --color-surface: #FCFBF8;
+    --color-tray: #EDE9E0;
+    --color-hairline: #E3DFD6;
+    --color-ink: #1E1B18;
+    --color-muted: #6E675E;
+    --color-lacquer: #8C2D28;
+    --color-jade: #2B6B4F;
+    --color-brass: #C69D53;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Bespoke Editorial Range Slider */
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 5px;
+    border-radius: 9999px;
+    background: #E4DFD4;
+    box-shadow: inset 0 1px 2px rgba(30, 27, 24, 0.08);
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #8C2D28;
+    border: 2.5px solid #FCFBF8;
+    box-shadow: 0 1px 4px rgba(30, 27, 24, 0.28);
+    margin-top: -6.5px;
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  input[type='range']:not(:disabled):hover::-webkit-slider-thumb {
+    transform: scale(1.1);
+  }
+
+  input[type='range']::-moz-range-track {
+    height: 5px;
+    border-radius: 9999px;
+    background: #E4DFD4;
+    box-shadow: inset 0 1px 2px rgba(30, 27, 24, 0.08);
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #8C2D28;
+    border: 2.5px solid #FCFBF8;
+    box-shadow: 0 1px 4px rgba(30, 27, 24, 0.28);
+  }
+}
+
+@layer utilities {
+  /* Recessed stone tray / matte depth */
+  .shadow-tray-inset {
+    box-shadow:
+      inset 0 1px 2px rgba(30, 27, 24, 0.07),
+      inset 0 0 0 1px rgba(30, 27, 24, 0.03);
+  }
+
+  /* Tactile alabaster surface with subtle top bevel & soft inner depth */
+  .shadow-surface-inset {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      inset 0 -1px 2px rgba(30, 27, 24, 0.035),
+      0 1px 2px rgba(30, 27, 24, 0.04);
+  }
+
+  /* Recessed input / select field */
+  .shadow-input-inset {
+    box-shadow:
+      inset 0 1px 2px rgba(30, 27, 24, 0.06),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  }
+
+  /* Architectural photo & simulation frame */
+  .shadow-stage-inset {
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+      0 10px 26px -12px rgba(30, 27, 24, 0.2);
+  }
+}
