@@ -91,6 +91,7 @@ export interface RenovationScheme {
   patternId: PatternId;
   glassTexture: GlassTexture;
   regionColors: Record<string, string>;
+  useCustomColors?: boolean;
   itemIds: string[];
   designNote: string;
   privacyRating: string;
@@ -151,6 +152,7 @@ export interface SavedWorkItem {
   patternId: PatternId;
   glassTexture: GlassTexture;
   regionColors: Record<string, string>;
+  useCustomColors?: boolean;
   dimensionsCm: { width: number; height: number };
   itemIds: string[];
   totalPrice: number;

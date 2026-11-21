@@ -6,6 +6,7 @@ import {
   Sparkles,
   Move,
   Eye,
+  Check,
 } from 'lucide-react';
 import {
   BudgetRange,
@@ -23,7 +24,9 @@ import {
 import {
   REAL_WINDOW_ASSETS,
   getColorStyleCssFilter,
+  resolveWindowSashLayout,
 } from '../utils/realWindows';
+import { RealManchurianWindowLayer } from './RealManchurianWindowLayer';
 
 interface CaptureAndPreferencesViewProps {
   selectedScene: WindowScenePreset;
@@ -98,7 +101,8 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
 
   const [draggingCorner, setDraggingCorner] = useState<keyof QuadCorners | null>(null);
   const [activeCorner, setActiveCorner] = useState<keyof QuadCorners>('tl');
-  const [showNudgePad, setShowNudgePad] = useState(false);
+  // Task P1-1: Contextual Calibration Mode — clean unobstructed view by default!
+  const [isCalibrating, setIsCalibrating] = useState<boolean>(false);
   const [showLatticeGuide, setShowLatticeGuide] = useState(true);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [cameraStatusMsg, setCameraStatusMsg] = useState<string | null>(null);
@@ -143,6 +147,19 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
 
   const realWindowAsset = REAL_WINDOW_ASSETS[previewPatternId];
   const colorStyleFilter = getColorStyleCssFilter(preferences.colorStyle);
+
+  const winLeft = Math.min(corners.tl.x, corners.bl.x);
+  const winRight = Math.max(corners.tr.x, corners.br.x);
+  const winTop = Math.min(corners.tl.y, corners.tr.y);
+  const winBottom = Math.max(corners.bl.y, corners.br.y);
+  const winWidth = Math.max(18, winRight - winLeft);
+  const winHeight = Math.max(20, winBottom - winTop);
+
+  // Task P1-3: Smart single vs. paired sash layout
+  const sashLayout = resolveWindowSashLayout(realWindowAsset, winWidth, winHeight);
+  const paneCount = sashLayout.paneCols;
+  const gridClass =
+    paneCount === 2 ? 'grid-cols-2 grid-rows-1 gap-[2px] bg-[#2B170D]' : 'grid-cols-1 grid-rows-1';
 
   const windowClipPolygon = `polygon(${corners.tl.x}% ${corners.tl.y}%, ${corners.tr.x}% ${corners.tr.y}%, ${corners.br.x}% ${corners.br.y}%, ${corners.bl.x}% ${corners.bl.y}%)`;
   const perspectiveMatrix = computePerspectiveMatrix3d(
@@ -209,6 +226,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
         };
         onSelectScene(customScene);
         onChangeCorners(customScene.defaultCorners);
+        setIsCalibrating(true);
       }
     };
     reader.readAsDataURL(file);
@@ -247,18 +265,21 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
     }
     setIsCameraOpen(false);
     setCameraStatusMsg(null);
+    setIsCalibrating(true);
     handleAutoCalibrate();
   };
 
   const polygonPointsStr = `${corners.tl.x},${corners.tl.y} ${corners.tr.x},${corners.tr.y} ${corners.br.x},${corners.br.y} ${corners.bl.x},${corners.bl.y}`;
+  const previewCrossfadeKey = `${selectedScene.id}-${previewPatternId}-${preferences.colorStyle}`;
 
   return (
     <div className="space-y-6">
       <h1 className="sr-only">拾窗校准</h1>
 
+      {/* Task P1-2: Canvas-First 8 : 4 Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left 7 Cols: Pure Photographic Viewfinder */}
-        <section className="lg:col-span-7 space-y-4">
+        {/* Left 8 Cols: Pure Photographic Viewfinder */}
+        <section className="lg:col-span-8 space-y-4">
           <input
             ref={fileInputRef}
             type="file"
@@ -297,7 +318,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
             onPointerUp={handlePointerUp}
             onPointerLeave={handlePointerUp}
             data-testid="window-calibration-canvas"
-            className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EBE5DA] border border-[#3A2416]/20 shadow-stage-inset select-none touch-none"
+            className="relative isolate w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EBE5DA] border border-[#3A2416]/20 shadow-stage-inset select-none touch-none"
           >
             <img
               src={activePhotoUrl}
@@ -326,24 +347,24 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                   <feDisplacementMap
                     in="SourceGraphic"
                     in2="noise"
-                    scale="14"
+                    scale="13"
                     xChannelSelector="R"
                     yChannelSelector="G"
                     result="disp"
                   />
-                  <feGaussianBlur in="disp" stdDeviation="1.35" />
+                  <feGaussianBlur in="disp" stdDeviation="1.25" />
                 </filter>
               </defs>
             </svg>
 
-            {/* Live 3D Perspective-Warped Real Cantonese Manchurian Window */}
+            {/* Live 3D Perspective-Warped Dual-Layer Real Cantonese Manchurian Window */}
             {showLatticeGuide && (
               <>
                 <div
                   style={{ clipPath: windowClipPolygon }}
-                  className="absolute inset-0 w-full h-full pointer-events-none"
+                  className="absolute inset-0 w-full h-full pointer-events-none isolate"
                 >
-                  {/* 1. Refracted Outdoor Daylight behind Real Stained Glass */}
+                  {/* 1. Refracted Outdoor Sky & Trees Behind Translucent Stained Glass */}
                   <img
                     src={activePhotoUrl}
                     alt=""
@@ -351,47 +372,46 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                     referrerPolicy="no-referrer"
                     className="absolute inset-0 w-full h-full object-cover"
                     style={{
-                      filter: `url(#${viewfinderRefractId}) brightness(1.16) contrast(0.94)`,
+                      filter: `url(#${viewfinderRefractId}) brightness(1.18) contrast(0.92)`,
                       transform: 'scale(1.01)',
                     }}
                   />
 
-                  {/* 2. Authentic Perspective-Warped Real Cantonese Manchurian Window Photo */}
+                  {/* Subtle Sky Backlight Wash */}
                   <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        'linear-gradient(var(--in-oklab) 180deg, rgba(255, 253, 246, 0.28) 0%, rgba(255, 248, 232, 0.12) 60%, rgba(255, 242, 218, 0.06) 100%)',
+                      mixBlendMode: 'screen',
+                    }}
+                  />
+
+                  {/* 2. Dual-Layer Translucent Stained Glass + Opaque Real Carved Rosewood */}
+                  <div
+                    key={previewCrossfadeKey}
                     style={{
                       width: `${stageSize.width}px`,
                       height: `${stageSize.height}px`,
                       transformOrigin: '0 0',
                       transform: perspectiveMatrix,
-                      opacity: preferences.colorStyle === 'frosted-clear' ? 0.86 : 0.93,
                     }}
-                    className="absolute top-0 left-0 overflow-hidden"
+                    className={`absolute top-0 left-0 grid ${gridClass} optical-crossfade`}
                   >
-                    <img
-                      src={realWindowAsset.src}
-                      alt={realWindowAsset.origin}
-                      className="w-full h-full object-cover object-center"
-                      style={{
-                        filter: colorStyleFilter,
-                      }}
-                    />
+                    {Array.from({ length: paneCount }).map((_, paneIdx) => (
+                      <RealManchurianWindowLayer
+                        key={paneIdx}
+                        patternId={previewPatternId}
+                        glassTexture="water-ripple"
+                        mode="window"
+                        glassOpacity={preferences.colorStyle === 'frosted-clear' ? 0.84 : 0.92}
+                        glassFilter={colorStyleFilter}
+                        cropHalfSingleSash={sashLayout.cropHalfSingleSash}
+                      />
+                    ))}
                   </div>
 
-                  {/* 3. Outdoor Sky Luminance & Soft Sunlit Glass Reflection */}
-                  <img
-                    src={activePhotoUrl}
-                    alt=""
-                    aria-hidden="true"
-                    referrerPolicy="no-referrer"
-                    className="absolute inset-0 w-full h-full object-cover"
-                    style={{
-                      filter: 'blur(8px) brightness(1.18)',
-                      mixBlendMode: 'soft-light',
-                      opacity: 0.42,
-                    }}
-                  />
-
-                  {/* 4. Recessed Sash Rebate Inner Shadow */}
+                  {/* 3. Recessed Sash Rebate Inner Shadow */}
                   <div
                     style={{
                       width: `${stageSize.width}px`,
@@ -399,7 +419,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                       transformOrigin: '0 0',
                       transform: perspectiveMatrix,
                       boxShadow:
-                        'inset 0 6px 12px rgba(20,12,6,0.68), inset 0 -4px 10px rgba(20,12,6,0.52), inset 5px 0 11px rgba(20,12,6,0.52), inset -5px 0 11px rgba(20,12,6,0.52)',
+                        'inset 0 6px 12px rgba(20,12,6,0.65), inset 0 -4px 10px rgba(20,12,6,0.48), inset 5px 0 11px rgba(20,12,6,0.48), inset -5px 0 11px rgba(20,12,6,0.48)',
                     }}
                     className="absolute top-0 left-0"
                   />
@@ -434,7 +454,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
               </>
             )}
 
-            <div className="absolute inset-0 bg-gradient-to-t from-[#1C1916]/50 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1C1916]/45 via-transparent to-transparent pointer-events-none" />
 
             {/* Single Minimal Top-Right Toggle */}
             <button
@@ -446,54 +466,61 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
               <span>{showLatticeGuide ? '原窗' : '预演'}</span>
             </button>
 
-            {/* Calibration Quad Boundary */}
-            <svg
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              className="absolute inset-0 w-full h-full pointer-events-none"
-            >
-              <polygon
-                points={polygonPointsStr}
-                fill={scanPulse ? 'rgba(198, 157, 83, 0.22)' : 'none'}
-                stroke="#F5E5C0"
-                strokeOpacity={showLatticeGuide ? '0.45' : '0.88'}
-                strokeWidth="0.45"
-                strokeDasharray="1.6,1.2"
-              />
-            </svg>
-
-            {/* 44px Touch Corner Handles */}
-            {CORNER_META.map(({ key, shortLabel, fullLabel }) => {
-              const pt = corners[key];
-              const isSelected = activeCorner === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-label={`校准 ${fullLabel}`}
-                  onPointerDown={(e) => {
-                    e.stopPropagation();
-                    setActiveCorner(key);
-                    setDraggingCorner(key);
-                  }}
-                  onClick={() => setActiveCorner(key)}
-                  style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center cursor-grab active:cursor-grabbing"
+            {/* Task P1-1: Contextual Calibration Overlay (Hidden until calibrating!) */}
+            {isCalibrating && (
+              <>
+                <svg
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  className="absolute inset-0 w-full h-full pointer-events-none"
                 >
-                  <span
-                    className={`px-1.5 py-0.5 rounded-[4px] transition-transform shadow-sm ${
-                      isSelected
-                        ? 'bg-[#8C2D28] text-[#FCFBF8] ring-2 ring-[#FCFBF8] scale-110'
-                        : 'bg-[#FCFBF8]/95 text-[#1C1916] border border-[#3A2416]/40'
-                    }`}
-                  >
-                    <span className="text-[0.625rem] font-medium leading-none block">
-                      {shortLabel}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
+                  <polygon
+                    points={polygonPointsStr}
+                    fill={scanPulse ? 'rgba(198, 157, 83, 0.22)' : 'none'}
+                    stroke="#F5E5C0"
+                    strokeOpacity="0.88"
+                    strokeWidth="0.45"
+                    strokeDasharray="1.6,1.2"
+                  />
+                </svg>
+
+                {/* Precision Brass Reticle Corner Handles (44px accessible touch targets) */}
+                {CORNER_META.map(({ key, shortLabel, fullLabel }) => {
+                  const pt = corners[key];
+                  const isSelected = activeCorner === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-label={`校准 ${fullLabel}`}
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        setActiveCorner(key);
+                        setDraggingCorner(key);
+                      }}
+                      onClick={() => setActiveCorner(key)}
+                      style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center cursor-grab active:cursor-grabbing group"
+                    >
+                      <span
+                        className={`relative w-4 h-4 rounded-full flex items-center justify-center transition-transform shadow-sm ${
+                          isSelected
+                            ? 'bg-[#8C2D28]/90 ring-2 ring-[#FCFBF8] scale-115'
+                            : 'bg-[#1C1916]/75 border-[1.5px] border-[#E6C280] group-hover:scale-110'
+                        }`}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#FCFBF8]" />
+                        {isSelected && (
+                          <span className="absolute -top-6 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-[3px] bg-[#1C1916]/90 text-[#FCFBF8] text-[0.625rem] font-medium leading-none whitespace-nowrap shadow-xs">
+                            {shortLabel}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </>
+            )}
 
             {/* Compact Bottom Controls */}
             <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
@@ -517,32 +544,43 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
               </div>
 
               <div className="flex items-center gap-1.5">
+                {isCalibrating && (
+                  <button
+                    type="button"
+                    onClick={handleAutoCalibrate}
+                    aria-label="复位窗框"
+                    className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-md bg-[#1C1916]/80 backdrop-blur-md text-[#FCFBF8] text-[0.75rem] font-medium hover:bg-[#1C1916] cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-[#E6C280]" />
+                    <span>复位</span>
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={handleAutoCalibrate}
-                  aria-label="复位窗框"
-                  className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-md bg-[#1C1916]/78 backdrop-blur-md text-[#FCFBF8] text-[0.75rem] font-medium hover:bg-[#1C1916] cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-[#E6C280]" />
-                  <span>复位</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowNudgePad((v) => !v)}
+                  onClick={() => setIsCalibrating((v) => !v)}
                   className={`min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-md backdrop-blur-md text-[0.75rem] font-medium cursor-pointer ${
-                    showNudgePad
+                    isCalibrating
                       ? 'bg-[#8C2D28] text-[#FCFBF8]'
                       : 'bg-[#1C1916]/78 text-[#FCFBF8] hover:bg-[#1C1916]'
                   }`}
                 >
-                  <Move className="w-3.5 h-3.5" />
-                  <span>微调</span>
+                  {isCalibrating ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#E6C280]" />
+                      <span>完成</span>
+                    </>
+                  ) : (
+                    <>
+                      <Move className="w-3.5 h-3.5 text-[#E6C280]" />
+                      <span>校准</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>
           </div>
 
-          {showNudgePad && (
+          {isCalibrating && (
             <div className="p-2.5 bg-[#FCFBF8] border border-[#DED7C8] rounded-lg flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1">
                 {CORNER_META.map(({ key, shortLabel }) => (
@@ -616,11 +654,12 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                   onClick={() => {
                     onSelectScene(scene);
                     onChangeCorners(scene.defaultCorners);
+                    setIsCalibrating(false);
                   }}
                   className="text-left group cursor-pointer space-y-1.5"
                 >
                   <div
-                    className={`aspect-[4/3] rounded-lg overflow-hidden transition-all ${
+                    className={`aspect-[4/3] rounded-lg overflow-hidden transition-opacity ${
                       isActive
                         ? 'ring-2 ring-[#8C2D28] ring-offset-2 ring-offset-[#F5F2EB]'
                         : 'border border-[#DED7C8] opacity-90 group-hover:opacity-100'
@@ -646,8 +685,8 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
           </div>
         </section>
 
-        {/* Right 5 Cols: Quiet, Scannable Preferences */}
-        <section className="lg:col-span-5 bg-[#FCFBF8] border border-[#DED7C8] rounded-xl p-5 sm:p-6 shadow-surface-inset divide-y divide-[#DED7C8]">
+        {/* Right 4 Cols: Unboxed Editorial Preferences Column (Task P1-2) */}
+        <section className="lg:col-span-4 divide-y divide-[#DED7C8]">
           {/* 1. Budget */}
           <div className="pb-5 space-y-3">
             <h2 className="font-serif-cn text-[0.9375rem] font-semibold text-[#1C1916]">
@@ -690,7 +729,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                     className={`min-h-[44px] px-3 py-2 rounded-lg border text-[0.8125rem] font-medium cursor-pointer ${
                       active
                         ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916] shadow-xs'
-                        : 'bg-[#F5F2EB]/70 text-[#1C1916] border-[#DED7C8] hover:bg-[#F5F2EB]'
+                        : 'bg-[#FCFBF8]/80 text-[#1C1916] border-[#DED7C8] hover:bg-[#FCFBF8]'
                     }`}
                   >
                     {sc.title}
@@ -716,7 +755,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                     className={`w-full min-h-[46px] px-3.5 py-2 rounded-lg border flex items-center justify-between gap-3 cursor-pointer ${
                       active
                         ? 'bg-[#FCFBF8] border-[1.5px] border-[#8C2D28] text-[#1C1916] shadow-xs'
-                        : 'bg-[#F5F2EB]/70 border-[#DED7C8] hover:bg-[#F5F2EB] text-[#686056]'
+                        : 'bg-[#FCFBF8]/70 border-[#DED7C8] hover:bg-[#FCFBF8] text-[#686056]'
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -725,7 +764,11 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                           active ? 'bg-[#8C2D28]' : 'bg-[#DED7C8]'
                         }`}
                       />
-                      <span className={`text-[0.8125rem] ${active ? 'font-semibold text-[#1C1916]' : 'font-medium'}`}>
+                      <span
+                        className={`text-[0.8125rem] ${
+                          active ? 'font-semibold text-[#1C1916]' : 'font-medium'
+                        }`}
+                      >
                         {style.title}
                       </span>
                     </div>

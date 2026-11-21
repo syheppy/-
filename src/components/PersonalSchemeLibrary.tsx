@@ -15,6 +15,7 @@ import {
   REAL_WINDOW_ASSETS,
   getColorStyleCssFilter,
 } from '../utils/realWindows';
+import { RealManchurianWindowLayer } from './RealManchurianWindowLayer';
 
 interface PersonalSchemeLibraryProps {
   savedWorks: SavedWorkItem[];
@@ -117,13 +118,23 @@ export const PersonalSchemeLibrary: React.FC<PersonalSchemeLibraryProps> = ({
               >
                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
                   <div className="space-y-1 shrink-0">
-                    <div className="w-16 h-20 rounded-[2px] border border-[#3A2416] overflow-hidden bg-[#1C1916]">
-                      <img
-                        src={realWindowAsset.src}
-                        alt={patternMeta.name}
-                        className="w-full h-full object-cover object-center"
-                        style={{ filter: toneFilter }}
-                      />
+                    <div className="w-16 h-20 rounded-[2px] border border-[#3A2416] overflow-hidden bg-[#E6DFD1]">
+                      {work.useCustomColors ? (
+                        <RealManchurianWindowLayer
+                          patternId={work.patternId}
+                          glassTexture={work.glassTexture}
+                          regionColors={work.regionColors}
+                          useCustomColors={true}
+                          mode="specimen"
+                        />
+                      ) : (
+                        <img
+                          src={realWindowAsset.src}
+                          alt={patternMeta.name}
+                          className="w-full h-full object-cover object-center"
+                          style={{ filter: toneFilter }}
+                        />
+                      )}
                     </div>
                     <div className="grid grid-cols-4 gap-0.5">
                       {(['center', 'petal', 'corner', 'border'] as const).map((rk) => (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Copy,
   Check,
@@ -8,7 +8,6 @@ import {
   Undo2,
   Grid,
   Square,
-  Image as ImageIcon,
 } from 'lucide-react';
 import {
   ColorStyle,
@@ -18,11 +17,8 @@ import {
   STAINED_GLASS_COLORS,
   calculateDIYCuttingSpecs,
 } from '../utils/yiyuLogic';
-import {
-  REAL_WINDOW_ASSETS,
-  getColorStyleCssFilter,
-} from '../utils/realWindows';
-import { ManchurianPatternSvg } from './ManchurianPatternSvg';
+import { REAL_WINDOW_ASSETS } from '../utils/realWindows';
+import { RealManchurianWindowLayer } from './RealManchurianWindowLayer';
 
 interface PatternDiyWorkshopProps {
   patternId: PatternId;
@@ -31,6 +27,8 @@ interface PatternDiyWorkshopProps {
   onChangeGlassTexture: (tex: GlassTexture) => void;
   regionColors: Record<string, string>;
   onChangeRegionColors: (colors: Record<string, string>) => void;
+  useCustomColors: boolean;
+  onChangeUseCustomColors: (custom: boolean) => void;
   dimensionsCm: { width: number; height: number };
   onChangeDimensionsCm: (dims: { width: number; height: number }) => void;
   onApplyToPreview: () => void;
@@ -44,6 +42,8 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
   onChangeGlassTexture,
   regionColors,
   onChangeRegionColors,
+  useCustomColors,
+  onChangeUseCustomColors,
   dimensionsCm,
   onChangeDimensionsCm,
   onApplyToPreview,
@@ -51,13 +51,15 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
 }) => {
   const [activeStudioPanel, setActiveStudioPanel] = useState<'color' | 'dimensions'>('color');
   const [selectedRegion, setSelectedRegion] = useState<string>('center');
+  const [flashRegion, setFlashRegion] = useState<string | null>(null);
   const [activeColorHex, setActiveColorHex] = useState<string>(
     regionColors.center || '#B8332A'
   );
   const [activeTonePreset, setActiveTonePreset] = useState<ColorStyle>('classic-contrast');
-  const [colorHistory, setColorHistory] = useState<Record<string, string>[]>([]);
-  // Default to authentic real Cantonese window photo!
-  const [stageViewMode, setStageViewMode] = useState<'photo' | 'grid' | 'vector'>('photo');
+  const [colorHistory, setColorHistory] = useState<
+    { colors: Record<string, string>; custom: boolean }[]
+  >([]);
+  const [stageLayout, setStageLayout] = useState<'single' | 'grid'>('single');
 
   const [paneCols, setPaneCols] = useState<number>(2);
   const [paneRows, setPaneRows] = useState<number>(2);
@@ -67,6 +69,12 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
   const [hasEditedTitle, setHasEditedTitle] = useState<boolean>(false);
   const [copiedSpecs, setCopiedSpecs] = useState<boolean>(false);
   const [savedToast, setSavedToast] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!flashRegion) return;
+    const t = setTimeout(() => setFlashRegion(null), 650);
+    return () => clearTimeout(t);
+  }, [flashRegion]);
 
   const currentTemplate =
     PATTERN_TEMPLATES.find((p) => p.id === patternId) || PATTERN_TEMPLATES[0];
@@ -84,8 +92,15 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
     patternId
   );
 
-  const pushHistoryAndApplyColors = (nextColors: Record<string, string>) => {
-    setColorHistory((prev) => [...prev.slice(-14), { ...regionColors }]);
+  const pushHistoryAndApplyColors = (
+    nextColors: Record<string, string>,
+    nextCustom: boolean
+  ) => {
+    setColorHistory((prev) => [
+      ...prev.slice(-14),
+      { colors: { ...regionColors }, custom: useCustomColors },
+    ]);
+    onChangeUseCustomColors(nextCustom);
     onChangeRegionColors(nextColors);
   };
 
@@ -93,21 +108,26 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
     if (colorHistory.length === 0) return;
     const previous = colorHistory[colorHistory.length - 1];
     setColorHistory((prev) => prev.slice(0, -1));
-    onChangeRegionColors(previous);
+    onChangeUseCustomColors(previous.custom);
+    onChangeRegionColors(previous.colors);
   };
 
-  const handleSvgRegionClick = (regionId: string) => {
+  // Direct click on any real stained-glass pane in the photographed window
+  const handleRealPaneClick = (regionId: 'center' | 'petal' | 'corner' | 'border') => {
     setSelectedRegion(regionId);
-    if (regionColors[regionId] !== activeColorHex) {
-      pushHistoryAndApplyColors({
+    setFlashRegion(regionId);
+    pushHistoryAndApplyColors(
+      {
         ...regionColors,
         [regionId]: activeColorHex,
-      });
-    }
+      },
+      true
+    );
   };
 
   const handleSelectRegionTab = (regionId: string) => {
     setSelectedRegion(regionId);
+    setFlashRegion(regionId);
     if (regionColors[regionId]) {
       setActiveColorHex(regionColors[regionId]);
     }
@@ -115,18 +135,28 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
 
   const handleSelectColorSwatch = (hex: string) => {
     setActiveColorHex(hex);
-    if (selectedRegion && regionColors[selectedRegion] !== hex) {
-      pushHistoryAndApplyColors({
+    setFlashRegion(selectedRegion);
+    pushHistoryAndApplyColors(
+      {
         ...regionColors,
         [selectedRegion]: hex,
-      });
-    }
+      },
+      true
+    );
   };
 
   const handleApplyPalettePreset = (presetKey: ColorStyle) => {
     setActiveTonePreset(presetKey);
     const next = { ...currentTemplate.palettes[presetKey] };
-    pushHistoryAndApplyColors(next);
+    pushHistoryAndApplyColors(next, true);
+    if (next[selectedRegion]) {
+      setActiveColorHex(next[selectedRegion]);
+    }
+  };
+
+  const handleResetToOriginalMuseum = () => {
+    const next = { ...currentTemplate.palettes['classic-contrast'] };
+    pushHistoryAndApplyColors(next, false);
     if (next[selectedRegion]) {
       setActiveColorHex(next[selectedRegion]);
     }
@@ -151,60 +181,73 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
   const selectedRegionMeta =
     currentTemplate.regions.find((r) => r.id === selectedRegion) || currentTemplate.regions[0];
 
-  const effectiveStageMode =
-    activeStudioPanel === 'dimensions' ? 'grid' : stageViewMode;
+  const effectiveStageLayout =
+    activeStudioPanel === 'dimensions' ? 'grid' : stageLayout;
   const realWindowAsset = REAL_WINDOW_ASSETS[patternId];
 
-  const photoTextureFilter = `${getColorStyleCssFilter(activeTonePreset)} ${
-    glassTexture === 'frosted-matte'
-      ? 'blur(0.7px) contrast(0.93) brightness(1.06)'
-      : glassTexture === 'water-ripple'
-      ? 'contrast(1.05)'
-      : 'contrast(1.08) brightness(1.03)'
-  }`;
+  // Soft sunlit architectural daylight backdrop behind the translucent specimen
+  const backlitBackdropStyle: React.CSSProperties = {
+    background:
+      'radial-gradient(var(--in-oklab) ellipse 95% 85% at 50% 24%, #FFFDF8 0%, #EFE9DC 56%, #CFD7CB 100%)',
+  };
 
   return (
     <div className="space-y-6">
       <h1 className="sr-only">纹样工坊</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left 5 Cols: Real Cantonese Window Artwork Stage */}
+        {/* Left 5 Cols: Real Interactive Cantonese Window Lightbox */}
         <section className="lg:col-span-5 space-y-4">
-          <div className="bg-[#EBE5DA]/90 border border-[#DED7C8] shadow-tray-inset rounded-xl p-5 sm:p-6 flex flex-col items-center justify-center">
+          <div className="bg-[#EBE5DA]/85 border border-[#DED7C8] shadow-tray-inset rounded-xl p-5 sm:p-6 flex flex-col items-center justify-center">
             <div className="w-full flex items-center justify-between gap-2 mb-4">
-              <div className="inline-flex items-center gap-1.5 text-[0.75rem] text-[#1C1916] min-w-0">
-                <span
-                  style={{ backgroundColor: activeColorHex }}
-                  className="w-3.5 h-3.5 rounded-[3px] border border-[#3A2416]/50 shrink-0"
-                />
-                <span className="font-medium truncate">
-                  {effectiveStageMode === 'vector'
-                    ? activeSwatchMeta.name
-                    : realWindowAsset.shortOrigin}
-                </span>
+              {/* Original vs Custom Color Live Toggle */}
+              <div className="inline-flex items-center p-0.5 bg-[#FCFBF8] border border-[#DED7C8] rounded-md text-[0.6875rem] shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onChangeUseCustomColors(false)}
+                  className={`px-2 py-1 rounded-[4px] cursor-pointer ${
+                    !useCustomColors
+                      ? 'bg-[#1C1916] text-[#FCFBF8] font-medium'
+                      : 'text-[#686056] hover:text-[#1C1916]'
+                  }`}
+                >
+                  古窗原色
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeUseCustomColors(true)}
+                  className={`px-2 py-1 rounded-[4px] cursor-pointer ${
+                    useCustomColors
+                      ? 'bg-[#8C2D28] text-[#FCFBF8] font-medium'
+                      : 'text-[#686056] hover:text-[#1C1916]'
+                  }`}
+                >
+                  自定调色
+                </button>
               </div>
 
+              {/* Single vs Tiled Grid Layout Toggle */}
               <div className="inline-flex items-center p-0.5 bg-[#FCFBF8] border border-[#DED7C8] rounded-md text-[0.6875rem] shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     setActiveStudioPanel('color');
-                    setStageViewMode('photo');
+                    setStageLayout('single');
                   }}
                   className={`inline-flex items-center gap-1 px-2 py-1 rounded-[4px] cursor-pointer ${
-                    effectiveStageMode === 'photo'
+                    effectiveStageLayout === 'single'
                       ? 'bg-[#1C1916] text-[#FCFBF8] font-medium'
                       : 'text-[#686056]'
                   }`}
                 >
-                  <ImageIcon className="w-3 h-3" />
-                  <span>实拍</span>
+                  <Square className="w-3 h-3" />
+                  <span>单扇</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setStageViewMode('grid')}
+                  onClick={() => setStageLayout('grid')}
                   className={`inline-flex items-center gap-1 px-2 py-1 rounded-[4px] cursor-pointer ${
-                    effectiveStageMode === 'grid'
+                    effectiveStageLayout === 'grid'
                       ? 'bg-[#1C1916] text-[#FCFBF8] font-medium'
                       : 'text-[#686056]'
                   }`}
@@ -214,38 +257,32 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     {paneCols}×{paneRows}
                   </span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveStudioPanel('color');
-                    setStageViewMode('vector');
-                  }}
-                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-[4px] cursor-pointer ${
-                    effectiveStageMode === 'vector'
-                      ? 'bg-[#1C1916] text-[#FCFBF8] font-medium'
-                      : 'text-[#686056]'
-                  }`}
-                >
-                  <Square className="w-3 h-3" />
-                  <span>填色</span>
-                </button>
               </div>
             </div>
 
-            {effectiveStageMode === 'photo' ? (
-              <div className="w-full max-w-[240px] sm:max-w-[260px] space-y-2">
-                <div className="relative w-full aspect-[4/5] shadow-[0_14px_32px_-12px_rgba(28,25,22,0.34)] rounded-[3px] overflow-hidden bg-[#1C1916] border-2 border-[#3A2416]">
-                  <img
-                    src={realWindowAsset.src}
-                    alt={realWindowAsset.origin}
-                    className="w-full h-full object-cover object-center transition-all duration-200"
-                    style={{ filter: photoTextureFilter }}
+            {effectiveStageLayout === 'single' ? (
+              <div className="w-full max-w-[248px] sm:max-w-[268px] space-y-2">
+                <div
+                  key={`${patternId}-${glassTexture}`}
+                  style={backlitBackdropStyle}
+                  className="relative isolate w-full aspect-[4/5] shadow-[0_16px_34px_-12px_rgba(28,25,22,0.34)] rounded-[3px] overflow-hidden border-2 border-[#3A2416] optical-crossfade"
+                >
+                  <RealManchurianWindowLayer
+                    patternId={patternId}
+                    glassTexture={glassTexture}
+                    regionColors={regionColors}
+                    useCustomColors={useCustomColors}
+                    mode="specimen"
+                    highlightRegion={flashRegion}
+                    interactive={true}
+                    onSelectRegion={handleRealPaneClick}
                   />
-                  {/* Subtle glass glaze reflection */}
+                  {/* Soft Daylight Glass Specular Glaze */}
                   <div
                     className="absolute inset-0 pointer-events-none"
                     style={{
-                      background: `linear-gradient(135deg, rgba(255,255,255,0.16) 0%, transparent 45%, ${activeColorHex}18 100%)`,
+                      background:
+                        'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 46%, rgba(255,250,240,0.08) 100%)',
                       mixBlendMode: 'soft-light',
                     }}
                   />
@@ -254,25 +291,27 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                   {realWindowAsset.origin}
                 </div>
               </div>
-            ) : effectiveStageMode === 'grid' ? (
-              <div className="w-full max-w-[260px] space-y-2">
+            ) : (
+              <div className="w-full max-w-[268px] space-y-2">
                 <div
                   style={{
                     gridTemplateColumns: `repeat(${paneCols}, minmax(0, 1fr))`,
                     gridTemplateRows: `repeat(${paneRows}, minmax(0, 1fr))`,
                   }}
-                  className="w-full aspect-[4/5] grid gap-1 p-1.5 bg-[#3A2416] rounded-[4px] shadow-[0_14px_32px_-12px_rgba(28,25,22,0.34)]"
+                  className="w-full aspect-[4/5] grid gap-1 p-1.5 bg-[#3A2416] rounded-[4px] shadow-[0_16px_34px_-12px_rgba(28,25,22,0.34)]"
                 >
                   {Array.from({ length: paneCols * paneRows }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="w-full h-full bg-[#1C1916] overflow-hidden"
+                      style={backlitBackdropStyle}
+                      className="w-full h-full overflow-hidden isolate"
                     >
-                      <img
-                        src={realWindowAsset.src}
-                        alt={realWindowAsset.origin}
-                        className="w-full h-full object-cover object-center"
-                        style={{ filter: photoTextureFilter }}
+                      <RealManchurianWindowLayer
+                        patternId={patternId}
+                        glassTexture={glassTexture}
+                        regionColors={regionColors}
+                        useCustomColors={useCustomColors}
+                        mode="specimen"
                       />
                     </div>
                   ))}
@@ -281,23 +320,16 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                   {widthInput}×{heightInput}cm · {paneCols * paneRows} 幅
                 </div>
               </div>
-            ) : (
-              <div className="w-full max-w-[240px] sm:max-w-[260px] aspect-[4/5] shadow-[0_14px_32px_-12px_rgba(28,25,22,0.3)] rounded-[3px] overflow-hidden bg-[#FCFBF8] border-2 border-[#3A2416]">
-                <ManchurianPatternSvg
-                  patternId={patternId}
-                  regionColors={regionColors}
-                  glassTexture={glassTexture}
-                  interactive={true}
-                  selectedRegion={selectedRegion}
-                  onSelectRegion={handleSvgRegionClick}
-                />
-              </div>
             )}
 
             <div className="mt-4 w-full pt-3 border-t border-[#DED7C8] flex items-center justify-between gap-2">
-              <span className="text-[0.75rem] font-medium text-[#1C1916]">
-                {selectedRegionMeta.label}
-              </span>
+              <div className="inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-[#1C1916] min-w-0">
+                <span
+                  style={{ backgroundColor: regionColors[selectedRegion] || activeColorHex }}
+                  className="w-3 h-3 rounded-[2px] border border-[#3A2416]/45 shrink-0"
+                />
+                <span className="truncate">{selectedRegionMeta.label}</span>
+              </div>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -311,18 +343,18 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleApplyPalettePreset('classic-contrast')}
+                  onClick={handleResetToOriginalMuseum}
                   aria-label="重置"
                   className="min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-[0.75rem] rounded-md bg-[#FCFBF8] border border-[#DED7C8] text-[#686056] hover:text-[#1C1916] cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
-                  <span>重置</span>
+                  <span>原色</span>
                 </button>
               </div>
             </div>
           </div>
 
-          {/* 4 Region Selector Chips */}
+          {/* 4 Interactive Region Chips — Click highlights & targets that exact zone on the real window */}
           <div className="grid grid-cols-4 gap-1.5">
             {currentTemplate.regions.map((reg) => {
               const isSelected = selectedRegion === reg.id;
@@ -373,8 +405,8 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
           </div>
         </section>
 
-        {/* Right 7 Cols: Clean 2-Tab Controls */}
-        <div className="lg:col-span-7 bg-[#FCFBF8] border border-[#DED7C8] rounded-xl p-5 sm:p-6 shadow-surface-inset space-y-5">
+        {/* Right 7 Cols: Unboxed Editorial Controls (Task P1-2) */}
+        <div className="lg:col-span-7 space-y-6">
           <div className="flex items-center justify-between gap-4 border-b border-[#DED7C8]">
             <div className="flex items-center gap-6">
               <button
@@ -423,9 +455,10 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                       type="button"
                       onClick={() => {
                         onChangePatternId(tmpl.id);
-                        pushHistoryAndApplyColors({
-                          ...tmpl.palettes[activeTonePreset],
-                        });
+                        pushHistoryAndApplyColors(
+                          { ...tmpl.palettes[activeTonePreset] },
+                          useCustomColors
+                        );
                         if (!hasEditedTitle) {
                           setCustomTitle(`${tmpl.name} · 定制彩窗`);
                         }
@@ -433,7 +466,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                       className={`p-2 rounded-lg border flex flex-col items-center gap-1.5 cursor-pointer ${
                         active
                           ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916] shadow-xs'
-                          : 'bg-[#F5F2EB]/65 border-[#DED7C8] text-[#1C1916] hover:bg-[#F5F2EB]'
+                          : 'bg-[#FCFBF8]/80 border-[#DED7C8] text-[#1C1916] hover:bg-[#FCFBF8]'
                       }`}
                     >
                       <div className="w-11 h-14 rounded-[2px] overflow-hidden border border-[#3A2416]/75 shrink-0 bg-[#1C1916]">
@@ -451,7 +484,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                 })}
               </div>
 
-              {/* Stained-Glass Palette */}
+              {/* Stained-Glass Palette — Live Recolors Active Region Directly */}
               <div className="space-y-3 pt-5 border-t border-[#DED7C8]">
                 <div className="flex items-center justify-between gap-2 text-[0.75rem]">
                   <span className="text-[#1C1916] font-medium">
@@ -460,7 +493,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                       透光 {Math.round(activeSwatchMeta.transmittance * 100)}%
                     </span>
                   </span>
-                  <div className="flex items-center gap-2 text-[#686056]">
+                  <div className="flex items-center gap-1.5 text-[#686056]">
                     {(
                       [
                         { id: 'classic-contrast', label: '撞色' },
@@ -472,8 +505,8 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                         key={preset.id}
                         type="button"
                         onClick={() => handleApplyPalettePreset(preset.id)}
-                        className={`px-1.5 py-0.5 rounded-[3px] cursor-pointer ${
-                          activeTonePreset === preset.id
+                        className={`px-2 py-0.5 rounded-[4px] cursor-pointer ${
+                          useCustomColors && activeTonePreset === preset.id
                             ? 'bg-[#1C1916] text-[#FCFBF8] font-medium'
                             : 'hover:text-[#1C1916]'
                         }`}
@@ -486,7 +519,8 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
 
                 <div className="grid grid-cols-5 gap-2.5">
                   {STAINED_GLASS_COLORS.map((swatch) => {
-                    const isCurrentColor = activeColorHex === swatch.hex;
+                    const isCurrentColor =
+                      useCustomColors && regionColors[selectedRegion] === swatch.hex;
                     return (
                       <button
                         key={swatch.id}
@@ -496,7 +530,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                         className={`p-2 rounded-lg border flex flex-col items-center gap-1 cursor-pointer ${
                           isCurrentColor
                             ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916]'
-                            : 'bg-[#F5F2EB]/60 border-[#DED7C8] text-[#1C1916] hover:bg-[#F5F2EB]'
+                            : 'bg-[#FCFBF8]/80 border-[#DED7C8] text-[#1C1916] hover:bg-[#FCFBF8]'
                         }`}
                       >
                         <span
@@ -504,7 +538,10 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                           className="w-7 h-7 rounded-[4px] border border-[#3A2416]/35"
                         />
                         <span className="text-[0.6875rem] truncate w-full text-center">
-                          {swatch.name.replace(/^广式|^岭南|^西洋|^泮塘|^藕荷|^汝窑|^浅焙|^暮云|^荔湾|^冰裂/, '')}
+                          {swatch.name.replace(
+                            /^广式|^岭南|^西洋|^泮塘|^藕荷|^汝窑|^浅焙|^暮云|^荔湾|^冰裂/,
+                            ''
+                          )}
                         </span>
                       </button>
                     );
@@ -535,7 +572,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                         onChangeDimensionsCm({ width: val, height: dimensionsCm.height });
                       }
                     }}
-                    className="w-full min-h-[40px] px-3 py-1.5 text-[0.875rem] font-mono-num bg-[#F5F2EB] border border-[#DED7C8] rounded-lg"
+                    className="w-full min-h-[40px] px-3 py-1.5 text-[0.875rem] font-mono-num bg-[#FCFBF8] border border-[#DED7C8] rounded-lg"
                   />
                 </div>
 
@@ -559,7 +596,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                         onChangeDimensionsCm({ width: dimensionsCm.width, height: val });
                       }
                     }}
-                    className="w-full min-h-[40px] px-3 py-1.5 text-[0.875rem] font-mono-num bg-[#F5F2EB] border border-[#DED7C8] rounded-lg"
+                    className="w-full min-h-[40px] px-3 py-1.5 text-[0.875rem] font-mono-num bg-[#FCFBF8] border border-[#DED7C8] rounded-lg"
                   />
                 </div>
 
@@ -574,7 +611,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     id="diy-pane-cols"
                     value={paneCols}
                     onChange={(e) => setPaneCols(Number(e.target.value))}
-                    className="w-full min-h-[40px] px-2.5 py-1.5 text-[0.8125rem] bg-[#F5F2EB] border border-[#DED7C8] rounded-lg"
+                    className="w-full min-h-[40px] px-2.5 py-1.5 text-[0.8125rem] bg-[#FCFBF8] border border-[#DED7C8] rounded-lg"
                   >
                     <option value={1}>1列</option>
                     <option value={2}>2列</option>
@@ -594,7 +631,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     id="diy-pane-rows"
                     value={paneRows}
                     onChange={(e) => setPaneRows(Number(e.target.value))}
-                    className="w-full min-h-[40px] px-2.5 py-1.5 text-[0.8125rem] bg-[#F5F2EB] border border-[#DED7C8] rounded-lg"
+                    className="w-full min-h-[40px] px-2.5 py-1.5 text-[0.8125rem] bg-[#FCFBF8] border border-[#DED7C8] rounded-lg"
                   >
                     <option value={1}>1行</option>
                     <option value={2}>2行</option>
@@ -611,7 +648,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                   {cuttingSpecs.errorMessage}
                 </div>
               ) : (
-                <dl className="grid grid-cols-3 bg-[#F5F2EB] border border-[#DED7C8] rounded-lg divide-x divide-[#DED7C8]">
+                <dl className="grid grid-cols-3 bg-[#FCFBF8] border border-[#DED7C8] rounded-lg divide-x divide-[#DED7C8]">
                   <div className="p-3">
                     <dt className="text-[0.6875rem] text-[#686056]">单幅</dt>
                     <dd className="text-[0.875rem] font-mono-num font-semibold text-[#1C1916] mt-0.5">
@@ -644,7 +681,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     setCustomTitle(e.target.value);
                   }}
                   placeholder="作品名称"
-                  className="w-full min-h-[40px] px-3 py-1.5 text-[0.8125rem] bg-[#F5F2EB] border border-[#DED7C8] rounded-lg"
+                  className="w-full min-h-[40px] px-3 py-1.5 text-[0.8125rem] bg-[#FCFBF8] border border-[#DED7C8] rounded-lg"
                 />
 
                 <div className="grid grid-cols-2 gap-2.5">
@@ -652,7 +689,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     type="button"
                     onClick={handleCopySpecs}
                     disabled={!cuttingSpecs.isValid}
-                    className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[0.8125rem] font-medium text-[#1C1916] bg-[#F5F2EB] border border-[#DED7C8] rounded-lg hover:bg-[#EBE5DA] disabled:opacity-40 cursor-pointer"
+                    className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[0.8125rem] font-medium text-[#1C1916] bg-[#FCFBF8] border border-[#DED7C8] rounded-lg hover:bg-white disabled:opacity-40 cursor-pointer"
                   >
                     {copiedSpecs ? (
                       <>

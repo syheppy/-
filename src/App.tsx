@@ -10,8 +10,6 @@ import {
   Palette,
   ShoppingBag,
   FolderHeart,
-  Bookmark,
-  Check,
 } from 'lucide-react';
 import {
   GlassTexture,
@@ -184,6 +182,7 @@ export default function App() {
   const [diyRegionColors, setDiyRegionColors] = useState<Record<string, string>>({
     ...PATTERN_TEMPLATES[0].palettes['classic-contrast'],
   });
+  const [diyUseCustomColors, setDiyUseCustomColors] = useState<boolean>(false);
   const [diyDimensionsCm, setDiyDimensionsCm] = useState<{
     width: number;
     height: number;
@@ -209,7 +208,6 @@ export default function App() {
   });
 
   const [bannerNotice, setBannerNotice] = useState<string | null>(null);
-  const [justSavedHeader, setJustSavedHeader] = useState<boolean>(false);
 
   useEffect(() => {
     try {
@@ -240,6 +238,7 @@ export default function App() {
     setDiyPatternId(nextSchemes[0].patternId);
     setDiyTexture(nextSchemes[0].glassTexture);
     setDiyRegionColors(nextSchemes[0].regionColors);
+    setDiyUseCustomColors(false);
     setDiyDimensionsCm(selectedScene.defaultDimensionsCm);
     setActiveTab('preview');
     showNotice('已生成 3 套光影方案');
@@ -253,6 +252,7 @@ export default function App() {
       setDiyPatternId(found.patternId);
       setDiyTexture(found.glassTexture);
       setDiyRegionColors(found.regionColors);
+      setDiyUseCustomColors(Boolean(found.useCustomColors));
     }
   };
 
@@ -261,6 +261,7 @@ export default function App() {
     setDiyPatternId(current.patternId);
     setDiyTexture(current.glassTexture);
     setDiyRegionColors({ ...current.regionColors });
+    setDiyUseCustomColors(Boolean(current.useCustomColors));
     setActiveTab('diy');
   };
 
@@ -271,10 +272,11 @@ export default function App() {
       s.id === activeSchemeId
         ? {
             ...s,
-            title: `${patternName} · 自定配色`,
+            title: diyUseCustomColors ? `${patternName} · 自定配色` : `${patternName} · 实拍原色`,
             patternId: diyPatternId,
             glassTexture: diyTexture,
             regionColors: { ...diyRegionColors },
+            useCustomColors: diyUseCustomColors,
           }
         : s
     );
@@ -300,6 +302,7 @@ export default function App() {
       patternId: current.patternId,
       glassTexture: current.glassTexture,
       regionColors: { ...current.regionColors },
+      useCustomColors: Boolean(current.useCustomColors),
       dimensionsCm: { ...diyDimensionsCm },
       itemIds: [...selectedItemIds],
       totalPrice,
@@ -308,8 +311,6 @@ export default function App() {
     };
 
     setSavedWorks([newEntry, ...savedWorks]);
-    setJustSavedHeader(true);
-    setTimeout(() => setJustSavedHeader(false), 1800);
     showNotice('已收藏');
   };
 
@@ -331,6 +332,7 @@ export default function App() {
       patternId: diyPatternId,
       glassTexture: diyTexture,
       regionColors: { ...diyRegionColors },
+      useCustomColors: diyUseCustomColors,
       dimensionsCm: { ...diyDimensionsCm },
       itemIds: [...selectedItemIds],
       totalPrice,
@@ -351,6 +353,7 @@ export default function App() {
       patternId: work.patternId,
       glassTexture: work.glassTexture,
       regionColors: { ...work.regionColors },
+      useCustomColors: Boolean(work.useCustomColors),
       itemIds: [...work.itemIds],
       designNote: work.note,
       privacyRating: '85% 遮蔽',
@@ -362,6 +365,7 @@ export default function App() {
     setSelectedItemIds([...work.itemIds]);
     setPreferences({ ...work.preferences });
     setDiyDimensionsCm({ ...work.dimensionsCm });
+    setDiyUseCustomColors(Boolean(work.useCustomColors));
     setActiveTab('preview');
     showNotice(`已载入「${work.title}」`);
   };
@@ -370,6 +374,7 @@ export default function App() {
     setDiyPatternId(work.patternId);
     setDiyTexture(work.glassTexture);
     setDiyRegionColors({ ...work.regionColors });
+    setDiyUseCustomColors(Boolean(work.useCustomColors));
     setDiyDimensionsCm({ ...work.dimensionsCm });
     setActiveTab('diy');
   };
@@ -477,13 +482,13 @@ export default function App() {
             })}
           </nav>
 
-          {/* Compact Right Actions */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Compact Right Archive Link */}
+          <div className="flex items-center shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('library')}
               aria-current={activeTab === 'library' ? 'page' : undefined}
-              className={`hidden md:inline-flex min-h-[34px] items-center gap-1.5 px-3 py-1 rounded-md border text-[0.75rem] font-medium cursor-pointer ${
+              className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md border text-[0.75rem] font-medium cursor-pointer ${
                 activeTab === 'library'
                   ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916]'
                   : 'bg-[#FCFBF8] text-[#1C1916] border-[#DED7C8] shadow-surface-inset hover:bg-white'
@@ -499,30 +504,6 @@ export default function App() {
                 {savedWorks.length}
               </span>
             </button>
-
-            {activeTab !== 'library' && (
-              <button
-                type="button"
-                onClick={handleSaveCurrentScheme}
-                className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md border text-[0.75rem] font-medium cursor-pointer ${
-                  justSavedHeader
-                    ? 'bg-[#2B6B4F] text-[#FCFBF8] border-[#2B6B4F]'
-                    : 'bg-[#FCFBF8] hover:bg-white border-[#DED7C8] shadow-surface-inset text-[#1C1916]'
-                }`}
-              >
-                {justSavedHeader ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" />
-                    <span>已藏</span>
-                  </>
-                ) : (
-                  <>
-                    <Bookmark className="w-3.5 h-3.5 text-[#8C2D28]" />
-                    <span>收藏</span>
-                  </>
-                )}
-              </button>
-            )}
           </div>
         </div>
       </header>
@@ -588,6 +569,8 @@ export default function App() {
             onChangeGlassTexture={setDiyTexture}
             regionColors={diyRegionColors}
             onChangeRegionColors={setDiyRegionColors}
+            useCustomColors={diyUseCustomColors}
+            onChangeUseCustomColors={setDiyUseCustomColors}
             dimensionsCm={diyDimensionsCm}
             onChangeDimensionsCm={setDiyDimensionsCm}
             onApplyToPreview={handleApplyDiyToPreview}
@@ -604,6 +587,12 @@ export default function App() {
               setPreferences({ ...preferences, budget })
             }
             activeSchemeTitle={activeScheme.title}
+            activePatternId={activeScheme.patternId}
+            activeGlassTexture={activeScheme.glassTexture}
+            activeRegionColors={activeScheme.regionColors}
+            useCustomColors={Boolean(activeScheme.useCustomColors)}
+            activeColorStyle={preferences.colorStyle}
+            dimensionsCm={diyDimensionsCm}
           />
         )}
 
