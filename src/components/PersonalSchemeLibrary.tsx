@@ -11,8 +11,10 @@ import {
   PATTERN_TEMPLATES,
   SavedWorkItem,
 } from '../utils/yiyuLogic';
-import { REAL_WINDOW_ASSETS } from '../utils/realWindows';
-import { ManchurianPatternSvg } from './ManchurianPatternSvg';
+import {
+  REAL_WINDOW_ASSETS,
+  getColorStyleCssFilter,
+} from '../utils/realWindows';
 
 interface PersonalSchemeLibraryProps {
   savedWorks: SavedWorkItem[];
@@ -103,6 +105,10 @@ export const PersonalSchemeLibrary: React.FC<PersonalSchemeLibraryProps> = ({
             const patternMeta =
               PATTERN_TEMPLATES.find((p) => p.id === work.patternId) ||
               PATTERN_TEMPLATES[0];
+            const realWindowAsset = REAL_WINDOW_ASSETS[work.patternId];
+            const toneFilter = getColorStyleCssFilter(
+              work.preferences?.colorStyle || 'classic-contrast'
+            );
 
             return (
               <article
@@ -111,20 +117,13 @@ export const PersonalSchemeLibrary: React.FC<PersonalSchemeLibraryProps> = ({
               >
                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
                   <div className="space-y-1 shrink-0">
-                    <div className="w-14 h-[70px] rounded-[2px] border border-[#3A2416] overflow-hidden bg-[#1C1916]">
-                      {work.type === 'scheme' ? (
-                        <img
-                          src={REAL_WINDOW_ASSETS[work.patternId].src}
-                          alt={patternMeta.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <ManchurianPatternSvg
-                          patternId={work.patternId}
-                          regionColors={work.regionColors}
-                          glassTexture={work.glassTexture}
-                        />
-                      )}
+                    <div className="w-16 h-20 rounded-[2px] border border-[#3A2416] overflow-hidden bg-[#1C1916]">
+                      <img
+                        src={realWindowAsset.src}
+                        alt={patternMeta.name}
+                        className="w-full h-full object-cover object-center"
+                        style={{ filter: toneFilter }}
+                      />
                     </div>
                     <div className="grid grid-cols-4 gap-0.5">
                       {(['center', 'petal', 'corner', 'border'] as const).map((rk) => (

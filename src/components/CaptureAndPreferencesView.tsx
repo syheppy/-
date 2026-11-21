@@ -370,7 +370,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                     <img
                       src={realWindowAsset.src}
                       alt={realWindowAsset.origin}
-                      className="w-full h-full object-fill"
+                      className="w-full h-full object-cover object-center"
                       style={{
                         filter: colorStyleFilter,
                       }}
@@ -414,7 +414,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                     className="absolute inset-0 w-full h-full object-cover pointer-events-none"
                     style={{
                       clipPath:
-                        'polygon(64.5% 56.2%, 67.2% 55.5%, 67.2% 64.0%, 64.2% 64.0%)',
+                        'polygon(65.2% 58.5%, 67.4% 58.0%, 67.4% 63.6%, 65.2% 63.6%)',
                     }}
                   />
                 )}
@@ -454,9 +454,10 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
             >
               <polygon
                 points={polygonPointsStr}
-                fill={scanPulse ? 'rgba(198, 157, 83, 0.25)' : 'none'}
+                fill={scanPulse ? 'rgba(198, 157, 83, 0.22)' : 'none'}
                 stroke="#F5E5C0"
-                strokeWidth="0.55"
+                strokeOpacity={showLatticeGuide ? '0.45' : '0.88'}
+                strokeWidth="0.45"
                 strokeDasharray="1.6,1.2"
               />
             </svg>

@@ -164,7 +164,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
   const cBorder = activeScheme.regionColors.border || '#2A6F4E';
 
   const realWindowAsset = REAL_WINDOW_ASSETS[activeScheme.patternId];
-  const isCustomDiyScheme = activeScheme.title.includes('自定');
+  const isCustomDiyScheme = false;
   const realWindowDayFilter = `${getColorStyleCssFilter(colorStyle)} ${
     hour >= 15.5
       ? 'sepia(0.14) brightness(1.02)'
@@ -669,7 +669,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                           <img
                             src={realWindowAsset.src}
                             alt={realWindowAsset.origin}
-                            className="w-full h-full object-fill"
+                            className="w-full h-full object-cover object-center"
                             style={{
                               filter: isNightMode
                                 ? realWindowNightFilter
@@ -789,7 +789,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                         src={realWindowAsset.src}
                         alt=""
                         aria-hidden="true"
-                        className="w-full h-full object-fill"
+                        className="w-full h-full object-cover object-center"
                       />
                     </div>
                   ))}
@@ -846,7 +846,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                         src={realWindowAsset.src}
                         alt=""
                         aria-hidden="true"
-                        className="w-full h-full object-fill"
+                        className="w-full h-full object-cover object-center"
                       />
                     </div>
                   ))}
@@ -977,7 +977,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                   className="absolute inset-0 w-full h-full object-cover pointer-events-none"
                   style={{
                     clipPath:
-                      'polygon(64.5% 56.2%, 67.2% 55.5%, 67.2% 64.0%, 64.2% 64.0%)',
+                      'polygon(65.2% 58.5%, 67.4% 58.0%, 67.4% 63.6%, 65.2% 63.6%)',
                     filter: isNightMode
                       ? 'brightness(0.24) contrast(1.1) saturate(0.75)'
                       : hour >= 15.5
@@ -1150,7 +1150,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                         src={realWindowAsset.src}
                         alt=""
                         aria-hidden="true"
-                        className="w-full h-full object-fill"
+                        className="w-full h-full object-cover object-center"
                       />
                     ) : (
                       <ManchurianPatternSvg
