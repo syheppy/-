@@ -160,8 +160,12 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
   const realWindowAsset = REAL_WINDOW_ASSETS[activeScheme.patternId];
   const useCustomColors = Boolean(activeScheme.useCustomColors);
 
-  // Task P1-3: Smart single vs. paired sash adaptation based on window opening aspect ratio
-  const sashLayout = resolveWindowSashLayout(realWindowAsset, winWidth, winHeight);
+  // Task P1-3: Smart single vs. paired sash adaptation using true pixel aspect ratio
+  const sashLayout = resolveWindowSashLayout(
+    realWindowAsset,
+    (winWidth / 100) * stageSize.width,
+    (winHeight / 100) * stageSize.height
+  );
   const paneCount = sashLayout.paneCols;
   const gridClass =
     paneCount === 2 ? 'grid-cols-2 grid-rows-1 gap-[2px] bg-[#2B170D]' : 'grid-cols-1 grid-rows-1';

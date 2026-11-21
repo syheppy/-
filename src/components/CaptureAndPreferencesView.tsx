@@ -155,8 +155,12 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
   const winWidth = Math.max(18, winRight - winLeft);
   const winHeight = Math.max(20, winBottom - winTop);
 
-  // Task P1-3: Smart single vs. paired sash layout
-  const sashLayout = resolveWindowSashLayout(realWindowAsset, winWidth, winHeight);
+  // Task P1-3: Smart single vs. paired sash layout using true pixel aspect ratio
+  const sashLayout = resolveWindowSashLayout(
+    realWindowAsset,
+    (winWidth / 100) * stageSize.width,
+    (winHeight / 100) * stageSize.height
+  );
   const paneCount = sashLayout.paneCols;
   const gridClass =
     paneCount === 2 ? 'grid-cols-2 grid-rows-1 gap-[2px] bg-[#2B170D]' : 'grid-cols-1 grid-rows-1';

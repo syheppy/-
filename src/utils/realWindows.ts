@@ -199,27 +199,26 @@ export interface WindowSashLayout {
 }
 
 /**
- * Aspect-ratio-aware sash adaptation (Task P1-3):
- * - Wide windows with 'single' sashes render as a classic paired double-sash (2 cols)
- *   so tall motifs are never clipped awkwardly.
- * - Wide windows with 'pair' sashes render 1 full authentic double-sash (not 4 narrow strips).
- * - Very narrow vertical windows with double-sash 'pair' photos zoom cleanly to a single full sash.
+ * Aspect-ratio-aware sash adaptation (Task P1-3) using true pixel dimensions:
+ * - Wide openings (ratio > 1.05) with 'single' sashes render as a classic paired double-sash (2 cols).
+ * - Wide or standard openings with 'pair' sashes render 1 full authentic double-sash.
+ * - Tall narrow vertical openings (ratio < 0.56) with double-sash 'pair' photos zoom cleanly to 1 full sash.
  */
 export function resolveWindowSashLayout(
   meta: RealWindowMeta,
-  winWidthPct: number,
-  winHeightPct: number
+  winWidthPx: number,
+  winHeightPx: number
 ): WindowSashLayout {
-  const ratio = winWidthPct / Math.max(1, winHeightPct);
+  const ratio = winWidthPx / Math.max(1, winHeightPx);
   if (meta.aspectMode === 'single') {
     return {
-      paneCols: ratio > 1.02 ? 2 : 1,
+      paneCols: ratio > 1.05 ? 2 : 1,
       cropHalfSingleSash: false,
     };
   }
   return {
     paneCols: 1,
-    cropHalfSingleSash: meta.canCropHalfOnNarrow && ratio < 0.68,
+    cropHalfSingleSash: meta.canCropHalfOnNarrow && ratio < 0.56,
   };
 }
 
