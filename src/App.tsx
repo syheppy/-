@@ -38,10 +38,10 @@ const INITIAL_SAVED_WORKS: SavedWorkItem[] = [
   {
     id: 'saved-1',
     type: 'scheme',
-    title: '竹影茶歇（老小区南向飘窗）',
+    title: '竹影茶歇 · 南向飘窗',
     createdAt: '2026-11-10',
     sceneName: '老小区南向飘窗',
-    sillLabel: '内凹飘窗（深 52cm）',
+    sillLabel: '内凹飘窗 · 深52cm',
     patternId: 'begonia',
     glassTexture: 'water-ripple',
     regionColors: {
@@ -58,15 +58,15 @@ const INITIAL_SAVED_WORKS: SavedWorkItem[] = [
       scenario: 'tea-daydream',
       colorStyle: 'classic-contrast',
     },
-    note: '西关十字海棠纹搭配蔺草三折茶席垫，午后斜阳在飘窗台面投射温暖胭脂红花影。',
+    note: '西关十字海棠纹搭配蔺草茶席，午后斜阳投射暖红花影。',
   },
   {
     id: 'saved-2',
     type: 'diy-pattern',
-    title: '城中村单间（梅花冰裂防窥窗贴）',
+    title: '梅花冰裂 · 防窥窗贴',
     createdAt: '2026-11-11',
     sceneName: '城中村单间平窗',
-    sillLabel: '标准平窗（深 14cm）',
+    sillLabel: '标准平窗 · 深14cm',
     patternId: 'ice-crack',
     glassTexture: 'frosted-matte',
     regionColors: {
@@ -83,12 +83,12 @@ const INITIAL_SAVED_WORKS: SavedWorkItem[] = [
       scenario: 'privacy-shield',
       colorStyle: 'modern-muted',
     },
-    note: '92% 高遮蔽梅花冰裂水波纹，遮挡对楼视线同时保留柔和天青漫射光。',
+    note: '高遮蔽梅花冰裂水波纹，柔化窗外杂景。',
   },
   {
     id: 'saved-3',
     type: 'scheme',
-    title: '骑楼拱券（临街窄窗暮光角）',
+    title: '骑楼拱券 · 临街暮光',
     createdAt: '2026-11-12',
     sceneName: '临街窄窗无窗台',
     sillLabel: '平齐无窗台',
@@ -108,15 +108,15 @@ const INITIAL_SAVED_WORKS: SavedWorkItem[] = [
       scenario: 'night-vibe',
       colorStyle: 'classic-contrast',
     },
-    note: '恩宁路骑楼扇形拱券搭配免打孔夹持托板，在临街窄窗重构纵向建筑纵深。',
+    note: '恩宁路骑楼扇形拱券，重构临街窄窗纵深。',
   },
   {
     id: 'saved-4',
     type: 'diy-pattern',
-    title: '余荫菱花（低饱和琥珀书房角）',
+    title: '余荫菱花 · 琥珀书房',
     createdAt: '2026-11-12',
     sceneName: '老小区南向飘窗',
-    sillLabel: '内凹飘窗（深 52cm）',
+    sillLabel: '内凹飘窗 · 深52cm',
     patternId: 'diamond-lattice',
     glassTexture: 'crystal',
     regionColors: {
@@ -133,7 +133,7 @@ const INITIAL_SAVED_WORKS: SavedWorkItem[] = [
       scenario: 'reading-work',
       colorStyle: 'modern-muted',
     },
-    note: '余荫山房菱花套方几何格搭配浅焙燕麦黄，兼顾书房采光通透度与棱面光影。',
+    note: '余荫山房菱花套方几何格，兼顾采光与棱面光影。',
   },
 ];
 
@@ -144,10 +144,10 @@ const WORKFLOW_STEPS: {
   mobileLabel: string;
   icon: React.FC<{ className?: string }>;
 }[] = [
-  { id: 'capture', stepNum: '壹', label: '拾窗校准', mobileLabel: '拾窗', icon: Camera },
-  { id: 'preview', stepNum: '贰', label: '光影预览', mobileLabel: '光影', icon: Sun },
-  { id: 'diy', stepNum: '叁', label: '纹样工坊', mobileLabel: '工坊', icon: Palette },
-  { id: 'materials', stepNum: '肆', label: '物料清单', mobileLabel: '清单', icon: ShoppingBag },
+  { id: 'capture', stepNum: '壹', label: '拾窗', mobileLabel: '拾窗', icon: Camera },
+  { id: 'preview', stepNum: '贰', label: '光影', mobileLabel: '光影', icon: Sun },
+  { id: 'diy', stepNum: '叁', label: '工坊', mobileLabel: '工坊', icon: Palette },
+  { id: 'materials', stepNum: '肆', label: '清单', mobileLabel: '清单', icon: ShoppingBag },
 ];
 
 export default function App() {
@@ -227,7 +227,7 @@ export default function App() {
     setBannerNotice(msg);
     setTimeout(() => {
       setBannerNotice((prev) => (prev === msg ? null : prev));
-    }, 2800);
+    }, 2400);
   };
 
   const getTodayDateStr = () => new Date().toISOString().slice(0, 10);
@@ -242,7 +242,7 @@ export default function App() {
     setDiyRegionColors(nextSchemes[0].regionColors);
     setDiyDimensionsCm(selectedScene.defaultDimensionsCm);
     setActiveTab('preview');
-    showNotice(`已为「${selectedScene.name}」生成 3 套满洲窗改造方案`);
+    showNotice('已生成 3 套光影方案');
   };
 
   const handleSelectScheme = (schemeId: string) => {
@@ -266,12 +266,12 @@ export default function App() {
 
   const handleApplyDiyToPreview = () => {
     const patternName =
-      PATTERN_TEMPLATES.find((p) => p.id === diyPatternId)?.name || '自定义满洲纹';
+      PATTERN_TEMPLATES.find((p) => p.id === diyPatternId)?.name || '自定满洲纹';
     const updatedSchemes = schemes.map((s) =>
       s.id === activeSchemeId
         ? {
             ...s,
-            title: `${patternName}（自定彩玻方案）`,
+            title: `${patternName} · 自定配色`,
             patternId: diyPatternId,
             glassTexture: diyTexture,
             regionColors: { ...diyRegionColors },
@@ -280,7 +280,7 @@ export default function App() {
     );
     setSchemes(updatedSchemes);
     setActiveTab('preview');
-    showNotice('已将自定义纹样应用至光影预览');
+    showNotice('已应用至光影预览');
   };
 
   const handleSaveCurrentScheme = () => {
@@ -293,7 +293,7 @@ export default function App() {
     const newEntry: SavedWorkItem = {
       id: `scheme-${Date.now()}`,
       type: 'scheme',
-      title: `${current.title}`,
+      title: current.title,
       createdAt: getTodayDateStr(),
       sceneName: selectedScene.name,
       sillLabel: selectedScene.sillLabel,
@@ -309,8 +309,8 @@ export default function App() {
 
     setSavedWorks([newEntry, ...savedWorks]);
     setJustSavedHeader(true);
-    setTimeout(() => setJustSavedHeader(false), 2000);
-    showNotice(`已收入方案藏珍：「${newEntry.title}」`);
+    setTimeout(() => setJustSavedHeader(false), 1800);
+    showNotice('已收藏');
   };
 
   const handleSaveDiyWork = (customTitle: string) => {
@@ -335,26 +335,26 @@ export default function App() {
       itemIds: [...selectedItemIds],
       totalPrice,
       preferences: { ...preferences },
-      note: `工坊定制配色（${patternMeta.traditionalName}），实测窗幅 ${diyDimensionsCm.width}×${diyDimensionsCm.height}cm。`,
+      note: `${patternMeta.name} ${diyDimensionsCm.width}×${diyDimensionsCm.height}cm`,
     };
 
     setSavedWorks([newEntry, ...savedWorks]);
-    showNotice(`已收入方案藏珍：「${customTitle}」`);
+    showNotice('已收藏作品');
   };
 
   const handleLoadWorkToPreview = (work: SavedWorkItem) => {
     const customScheme: RenovationScheme = {
       id: 'scheme-a',
-      code: '藏珍方案',
+      code: '藏珍',
       title: work.title,
-      subtitle: `${work.sceneName}（${work.sillLabel}）`,
+      subtitle: work.sceneName,
       patternId: work.patternId,
       glassTexture: work.glassTexture,
       regionColors: { ...work.regionColors },
       itemIds: [...work.itemIds],
       designNote: work.note,
-      privacyRating: '85% 定制遮蔽',
-      lightPlayRating: '全天候满洲窗彩影',
+      privacyRating: '85% 遮蔽',
+      lightPlayRating: '满洲窗彩影',
       estimatedMinutes: 15,
     };
     setSchemes([customScheme, ...schemes.slice(1)]);
@@ -363,7 +363,7 @@ export default function App() {
     setPreferences({ ...work.preferences });
     setDiyDimensionsCm({ ...work.dimensionsCm });
     setActiveTab('preview');
-    showNotice(`已载入藏珍方案：「${work.title}」`);
+    showNotice(`已载入「${work.title}」`);
   };
 
   const handleLoadWorkToDiy = (work: SavedWorkItem) => {
@@ -372,7 +372,6 @@ export default function App() {
     setDiyRegionColors({ ...work.regionColors });
     setDiyDimensionsCm({ ...work.dimensionsCm });
     setActiveTab('diy');
-    showNotice(`已载入「${work.title}」至纹样工坊`);
   };
 
   const handleDuplicateWork = (workId: string) => {
@@ -381,16 +380,16 @@ export default function App() {
     const copy: SavedWorkItem = {
       ...target,
       id: `copy-${Date.now()}`,
-      title: `${target.title}（副本）`,
+      title: `${target.title} 副本`,
       createdAt: getTodayDateStr(),
     };
     setSavedWorks([copy, ...savedWorks]);
-    showNotice(`已复制方案：「${target.title}」`);
+    showNotice('已复制');
   };
 
   const handleDeleteWork = (workId: string) => {
     setSavedWorks(savedWorks.filter((w) => w.id !== workId));
-    showNotice('已从方案藏珍中移除');
+    showNotice('已移除');
   };
 
   const activeScheme =
@@ -411,42 +410,35 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F2EB] text-[#1C1916] text-[0.875rem] pb-[68px] md:pb-0">
-      {/* Top Wood-Inlaid Editorial Workbench Header */}
+      {/* Minimal Editorial Top Bar */}
       <header className="sticky top-0 z-30 border-b border-[#DED7C8] bg-[#F5F2EB]/92 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto min-h-[54px] md:min-h-[64px] flex items-center justify-between gap-4 px-5 sm:px-8 py-2">
-          {/* Brand Lockup */}
+        <div className="max-w-6xl mx-auto min-h-[52px] md:min-h-[60px] flex items-center justify-between gap-4 px-5 sm:px-8 py-2">
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               setActiveTab('capture');
             }}
-            className="inline-flex items-center gap-2.5 shrink-0 group"
+            className="inline-flex items-center gap-2 shrink-0"
           >
             <svg
               viewBox="0 0 22 22"
               aria-hidden="true"
-              className="w-6 h-6 rounded-[4px] border border-[#3A2416] shadow-[0_1px_2px_rgba(28,25,22,0.16)] shrink-0"
+              className="w-5 h-5 rounded-[4px] border border-[#3A2416] shadow-2xs shrink-0"
             >
               <rect x="0" y="0" width="11" height="11" fill="#B8332A" />
               <rect x="11" y="0" width="11" height="11" fill="#E09F3E" />
               <rect x="0" y="11" width="11" height="11" fill="#1D4E89" />
               <rect x="11" y="11" width="11" height="11" fill="#2A6F4E" />
-              <rect x="6.5" y="6.5" width="9" height="9" fill="#FCFBF8" fillOpacity="0.18" stroke="#3A2416" strokeWidth="1" />
               <line x1="11" y1="0" x2="11" y2="22" stroke="#3A2416" strokeWidth="1.4" />
               <line x1="0" y1="11" x2="22" y2="11" stroke="#3A2416" strokeWidth="1.4" />
             </svg>
-            <div className="flex items-baseline gap-2">
-              <span className="font-serif-cn text-[1.1875rem] md:text-[1.25rem] font-semibold tracking-tight text-[#1C1916]">
-                一隅
-              </span>
-              <span className="hidden sm:inline-block text-[0.75rem] text-[#686056] border-l border-[#DED7C8] pl-2">
-                西关满洲窗轻改造工作台
-              </span>
-            </div>
+            <span className="font-serif-cn text-[1.125rem] font-semibold tracking-tight text-[#1C1916]">
+              一隅
+            </span>
           </a>
 
-          {/* 4-Stage Sequential Renovation Workflow Navigation */}
+          {/* Compact 4-Step Workflow */}
           <nav
             aria-label="主工作流导航"
             className="hidden md:flex items-center p-1 bg-[#EBE5DA]/90 border border-[#DED7C8] shadow-tray-inset rounded-lg"
@@ -458,24 +450,22 @@ export default function App() {
                   {idx > 0 && (
                     <span
                       aria-hidden="true"
-                      className="w-3 h-[1px] bg-[#DED7C8] mx-0.5 shrink-0"
+                      className="w-2.5 h-[1px] bg-[#DED7C8] mx-0.5 shrink-0"
                     />
                   )}
                   <button
                     type="button"
                     onClick={() => setActiveTab(item.id)}
                     aria-current={isCurrent ? 'page' : undefined}
-                    className={`min-h-[36px] px-3.5 py-1.5 rounded-[6px] inline-flex items-center gap-1.5 text-[0.8125rem] cursor-pointer ${
+                    className={`min-h-[34px] px-3.5 py-1 rounded-[6px] inline-flex items-center gap-1.5 text-[0.8125rem] cursor-pointer ${
                       isCurrent
-                        ? 'bg-[#1C1916] text-[#FCFBF8] font-medium shadow-[0_1px_3px_rgba(28,25,22,0.2)]'
-                        : 'text-[#686056] hover:text-[#1C1916] hover:bg-[#FCFBF8]/50'
+                        ? 'bg-[#1C1916] text-[#FCFBF8] font-medium shadow-xs'
+                        : 'text-[#686056] hover:text-[#1C1916]'
                     }`}
                   >
                     <span
-                      className={`font-serif-cn text-[0.75rem] px-1.5 py-0.5 rounded-[3px] leading-none ${
-                        isCurrent
-                          ? 'bg-[#8C2D28] text-[#FCFBF8]'
-                          : 'bg-[#DED7C8]/70 text-[#686056]'
+                      className={`font-serif-cn text-[0.6875rem] ${
+                        isCurrent ? 'text-[#E6C280]' : 'text-[#8C2D28]/75'
                       }`}
                     >
                       {item.stepNum}
@@ -487,13 +477,13 @@ export default function App() {
             })}
           </nav>
 
-          {/* Right Archive & Save Actions (Separated from Sequential Steps) */}
+          {/* Compact Right Actions */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('library')}
               aria-current={activeTab === 'library' ? 'page' : undefined}
-              className={`hidden md:inline-flex min-h-[36px] items-center gap-1.5 px-3 py-1.5 rounded-md border text-[0.75rem] font-medium cursor-pointer ${
+              className={`hidden md:inline-flex min-h-[34px] items-center gap-1.5 px-3 py-1 rounded-md border text-[0.75rem] font-medium cursor-pointer ${
                 activeTab === 'library'
                   ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916]'
                   : 'bg-[#FCFBF8] text-[#1C1916] border-[#DED7C8] shadow-surface-inset hover:bg-white'
@@ -504,14 +494,8 @@ export default function App() {
                   activeTab === 'library' ? 'text-[#E6C280]' : 'text-[#8C2D28]'
                 }`}
               />
-              <span>方案藏珍</span>
-              <span
-                className={`font-mono-num text-[0.6875rem] px-1.5 py-0.2 rounded-[3px] ${
-                  activeTab === 'library'
-                    ? 'bg-[#FCFBF8]/15 text-[#FCFBF8]'
-                    : 'bg-[#EBE5DA] text-[#686056]'
-                }`}
-              >
+              <span>藏珍</span>
+              <span className="font-mono-num text-[0.6875rem] opacity-75">
                 {savedWorks.length}
               </span>
             </button>
@@ -520,7 +504,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleSaveCurrentScheme}
-                className={`min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md border text-[0.75rem] font-medium cursor-pointer ${
+                className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md border text-[0.75rem] font-medium cursor-pointer ${
                   justSavedHeader
                     ? 'bg-[#2B6B4F] text-[#FCFBF8] border-[#2B6B4F]'
                     : 'bg-[#FCFBF8] hover:bg-white border-[#DED7C8] shadow-surface-inset text-[#1C1916]'
@@ -528,13 +512,13 @@ export default function App() {
               >
                 {justSavedHeader ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#FCFBF8]" />
-                    <span>已入藏珍</span>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>已藏</span>
                   </>
                 ) : (
                   <>
                     <Bookmark className="w-3.5 h-3.5 text-[#8C2D28]" />
-                    <span>收入藏珍</span>
+                    <span>收藏</span>
                   </>
                 )}
               </button>
@@ -543,14 +527,14 @@ export default function App() {
         </div>
       </header>
 
-      {/* Non-Layout-Shifting Floating Toast Notification */}
+      {/* Non-Layout-Shifting Floating Toast */}
       {bannerNotice && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 w-full max-w-md flex justify-center"
+          className="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4"
         >
-          <div className="inline-flex items-center gap-2 bg-[#1C1916]/95 backdrop-blur-md text-[#FCFBF8] border border-[#C69D53]/40 shadow-[0_10px_24px_-6px_rgba(28,25,22,0.35)] text-[0.75rem] py-2 px-4 rounded-md font-medium">
+          <div className="inline-flex items-center gap-2 bg-[#1C1916]/95 backdrop-blur-md text-[#FCFBF8] border border-[#C69D53]/40 shadow-lg text-[0.75rem] py-1.5 px-3.5 rounded-md font-medium whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-[#E6C280] shrink-0" />
             <span>{bannerNotice}</span>
           </div>
@@ -576,6 +560,7 @@ export default function App() {
             corners={corners}
             schemes={schemes}
             activeSchemeId={activeSchemeId}
+            colorStyle={preferences.colorStyle}
             onSelectScheme={handleSelectScheme}
             onChangeGlassTexture={(nextTexture) => {
               setDiyTexture(nextTexture);
@@ -634,15 +619,11 @@ export default function App() {
         )}
       </main>
 
-      {/* Desktop Architectural Footer */}
-      <footer className="hidden md:block border-t border-[#DED7C8] bg-[#F5F2EB] py-7 px-6 mt-12">
-        <div className="max-w-6xl mx-auto px-4 flex items-center justify-between gap-4 text-[0.75rem] text-[#686056]">
-          <div className="flex items-center gap-3">
-            <span className="font-serif-cn font-semibold text-[#1C1916]">一隅</span>
-            <span className="text-[#DED7C8]">|</span>
-            <span>广式满洲窗租房窗边轻改造与 24 小时彩玻光影工作台</span>
-          </div>
-          <div className="flex items-center gap-4">
+      {/* Quiet Footer */}
+      <footer className="hidden md:block border-t border-[#DED7C8] bg-[#F5F2EB] py-5 px-6 mt-10">
+        <div className="max-w-6xl mx-auto px-4 flex items-center justify-between text-[0.75rem] text-[#686056]">
+          <span className="font-serif-cn text-[#1C1916]">一隅 · 满洲窗轻改造</span>
+          <div className="flex items-center gap-5">
             {WORKFLOW_STEPS.map((step) => (
               <button
                 key={step.id}
@@ -650,16 +631,15 @@ export default function App() {
                 onClick={() => setActiveTab(step.id)}
                 className="hover:text-[#1C1916] cursor-pointer"
               >
-                {step.stepNum} · {step.label}
+                {step.label}
               </button>
             ))}
-            <span className="text-[#DED7C8]">|</span>
             <button
               type="button"
               onClick={() => setActiveTab('library')}
               className="hover:text-[#1C1916] cursor-pointer"
             >
-              方案藏珍 ({savedWorks.length})
+              藏珍
             </button>
           </div>
         </div>
@@ -669,7 +649,7 @@ export default function App() {
       <nav
         aria-label="移动端底部导航栏"
         data-testid="mobile-bottom-tabbar"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-[62px] bg-[#FCFBF8]/95 backdrop-blur-xl border-t border-[#DED7C8] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] grid grid-cols-5 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-[60px] bg-[#FCFBF8]/95 backdrop-blur-xl border-t border-[#DED7C8] grid grid-cols-5 items-center"
       >
         {ALL_MOBILE_TABS.map((item) => {
           const isCurrent = activeTab === item.id;
@@ -681,11 +661,11 @@ export default function App() {
               onClick={() => setActiveTab(item.id)}
               aria-current={isCurrent ? 'page' : undefined}
               className={`relative h-full min-h-[44px] flex flex-col items-center justify-center gap-1 cursor-pointer ${
-                isCurrent ? 'text-[#8C2D28]' : 'text-[#686056] hover:text-[#1C1916]'
+                isCurrent ? 'text-[#8C2D28]' : 'text-[#686056]'
               }`}
             >
               {isCurrent && (
-                <span className="absolute top-0 inset-x-5 h-[2px] bg-[#8C2D28] rounded-b-full" />
+                <span className="absolute top-0 inset-x-5 h-[2px] bg-[#8C2D28]" />
               )}
               <IconComponent
                 className={`w-[18px] h-[18px] ${

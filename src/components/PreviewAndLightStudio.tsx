@@ -8,6 +8,7 @@ import {
   Bookmark,
 } from 'lucide-react';
 import {
+  ColorStyle,
   GlassTexture,
   PATTERN_TEMPLATES,
   QuadCorners,
@@ -18,6 +19,10 @@ import {
   calculateSunlightState,
   computePerspectiveMatrix3d,
 } from '../utils/yiyuLogic';
+import {
+  REAL_WINDOW_ASSETS,
+  getColorStyleCssFilter,
+} from '../utils/realWindows';
 import { ManchurianPatternSvg } from './ManchurianPatternSvg';
 
 interface PreviewAndLightStudioProps {
@@ -25,6 +30,7 @@ interface PreviewAndLightStudioProps {
   corners: QuadCorners;
   schemes: RenovationScheme[];
   activeSchemeId: string;
+  colorStyle?: ColorStyle;
   onSelectScheme: (schemeId: string) => void;
   onChangeGlassTexture?: (texture: GlassTexture) => void;
   hour: number;
@@ -41,6 +47,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
   corners,
   schemes,
   activeSchemeId,
+  colorStyle = 'classic-contrast',
   onSelectScheme,
   onChangeGlassTexture,
   hour,
@@ -154,68 +161,81 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
   const cCenter = activeScheme.regionColors.center || '#B8332A';
   const cPetal = activeScheme.regionColors.petal || '#E09F3E';
   const cCorner = activeScheme.regionColors.corner || '#1D4E89';
+  const cBorder = activeScheme.regionColors.border || '#2A6F4E';
+
+  const realWindowAsset = REAL_WINDOW_ASSETS[activeScheme.patternId];
+  const isCustomDiyScheme = activeScheme.title.includes('自定');
+  const realWindowDayFilter = `${getColorStyleCssFilter(colorStyle)} ${
+    hour >= 15.5
+      ? 'sepia(0.14) brightness(1.02)'
+      : hour < 10.5
+      ? 'hue-rotate(-4deg) brightness(1.05)'
+      : 'brightness(1.08)'
+  } ${
+    activeScheme.glassTexture === 'frosted-matte'
+      ? 'blur(0.6px) contrast(0.94)'
+      : activeScheme.glassTexture === 'water-ripple'
+      ? 'contrast(1.05)'
+      : 'contrast(1.08)'
+  }`;
+  const realWindowNightFilter = 'brightness(0.42) contrast(1.16) saturate(0.92)';
 
   return (
-    <div className="space-y-6 lg:space-y-8">
-      {/* Editorial Section Header & Mode Controls */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#DED7C8]">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-[0.75rem] text-[#8C2D28] font-medium">
-            <span className="font-serif-cn px-1.5 py-0.5 bg-[#8C2D28]/10 border border-[#8C2D28]/25 rounded-[3px] leading-none">
-              工序贰
-            </span>
-            <span>{activeScheme.code}</span>
-            <span className="text-[#DED7C8]">|</span>
-            <span className="text-[#686056]">{scene.name}</span>
-          </div>
-          <h1 className="font-serif-cn text-[clamp(1.375rem,1.1rem+1.1vw,1.875rem)] font-semibold text-[#1C1916] tracking-tight">
+    <div className="space-y-5 lg:space-y-6">
+      {/* Compact Single-Row Top Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2.5 min-w-0">
+          <h1 className="font-serif-cn text-[1.25rem] sm:text-[1.375rem] font-semibold text-[#1C1916] truncate">
             {activeScheme.title}
           </h1>
+          <span className="hidden sm:inline text-[0.75rem] font-mono-num text-[#686056]">
+            {sunState.formattedTime} · {sunState.colorTempK}K
+          </span>
         </div>
 
-        {/* Day/Night & Before/After Controls */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        {/* Day/Night & Compare Controls */}
+        <div className="flex items-center gap-2 shrink-0">
           <div className="inline-flex items-center p-1 bg-[#EBE5DA]/90 border border-[#DED7C8] shadow-tray-inset rounded-lg">
             <button
               type="button"
               onClick={() => onToggleNightMode(false)}
-              className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 text-[0.75rem] font-medium rounded-md cursor-pointer ${
+              className={`min-h-[32px] inline-flex items-center gap-1.5 px-3 text-[0.75rem] font-medium rounded-md cursor-pointer ${
                 !isNightMode
                   ? 'bg-[#1C1916] text-[#FCFBF8] shadow-xs'
                   : 'text-[#686056] hover:text-[#1C1916]'
               }`}
             >
               <Sun className="w-3.5 h-3.5 text-[#E09F3E]" />
-              <span>日间日光</span>
+              <span>日间</span>
             </button>
             <button
               type="button"
               onClick={() => onToggleNightMode(true)}
-              className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 text-[0.75rem] font-medium rounded-md cursor-pointer ${
+              className={`min-h-[32px] inline-flex items-center gap-1.5 px-3 text-[0.75rem] font-medium rounded-md cursor-pointer ${
                 isNightMode
                   ? 'bg-[#1C1916] text-[#FCFBF8] shadow-xs'
                   : 'text-[#686056] hover:text-[#1C1916]'
               }`}
             >
               <Moon className="w-3.5 h-3.5 text-[#E6C280]" />
-              <span>夜间暖灯</span>
+              <span>夜间</span>
             </button>
           </div>
 
           <button
             type="button"
             onClick={handleToggleCompare}
-            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 text-[0.75rem] font-medium rounded-lg border cursor-pointer ${
+            className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 text-[0.75rem] font-medium rounded-lg border cursor-pointer ${
               isComparing
                 ? 'bg-[#8C2D28] text-[#FCFBF8] border-[#8C2D28]'
                 : 'bg-[#FCFBF8] border-[#DED7C8] shadow-surface-inset text-[#1C1916] hover:bg-white'
             }`}
           >
             <SplitSquareHorizontal className="w-3.5 h-3.5" />
-            <span>{isComparing ? '退出前后对比' : '改造前后对比'}</span>
+            <span>{isComparing ? '退出' : '对比'}</span>
           </button>
         </div>
-      </header>
+      </div>
 
       {/* Main 12-Col Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -274,10 +294,10 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                   filter: isNightMode
                     ? 'brightness(0.24) contrast(1.1) saturate(0.75)'
                     : hour >= 15.5
-                    ? 'sepia(0.14) saturate(1.06) brightness(0.96)'
+                    ? 'sepia(0.12) saturate(1.05) brightness(0.97)'
                     : hour < 10.5
                     ? 'brightness(1.01) contrast(1.02)'
-                    : 'brightness(1.04) contrast(1.03)',
+                    : 'brightness(1.03) contrast(1.02)',
                   transition: 'filter 250ms ease',
                 }}
               />
@@ -301,9 +321,9 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                       }
                       baseFrequency={
                         activeScheme.glassTexture === 'water-ripple'
-                          ? '0.015 0.056'
+                          ? '0.018 0.058'
                           : activeScheme.glassTexture === 'frosted-matte'
-                          ? '0.36 0.36'
+                          ? '0.38 0.38'
                           : '0.012 0.022'
                       }
                       numOctaves={activeScheme.glassTexture === 'crystal' ? 1 : 2}
@@ -315,10 +335,10 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                       in2="outdoorGlassNoise"
                       scale={
                         activeScheme.glassTexture === 'water-ripple'
-                          ? 16
+                          ? 18
                           : activeScheme.glassTexture === 'frosted-matte'
-                          ? 7.5
-                          : 3.2
+                          ? 11
+                          : 3.5
                       }
                       xChannelSelector="R"
                       yChannelSelector="G"
@@ -328,10 +348,10 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                       in="refractedScene"
                       stdDeviation={
                         activeScheme.glassTexture === 'frosted-matte'
-                          ? 4.4
+                          ? 5.2
                           : activeScheme.glassTexture === 'water-ripple'
-                          ? 1.15
-                          : 0.35
+                          ? 1.65
+                          : 0.4
                       }
                     />
                   </filter>
@@ -361,18 +381,18 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                         0.46 0.38 0.16 0 0.04
                         0.42 0.36 0.14 0 0.02
                         0.34 0.30 0.12 0 -0.02
-                        0    0    0    0.85 0
+                        0    0    0    0.72 0
                       "
                       result="warmGrain"
                     />
                     <feComponentTransfer in="warmGrain">
-                      <feFuncR type="linear" slope="1.35" intercept="-0.16" />
-                      <feFuncG type="linear" slope="1.32" intercept="-0.15" />
-                      <feFuncB type="linear" slope="1.26" intercept="-0.14" />
+                      <feFuncR type="linear" slope="1.25" intercept="-0.12" />
+                      <feFuncG type="linear" slope="1.22" intercept="-0.11" />
+                      <feFuncB type="linear" slope="1.18" intercept="-0.10" />
                     </feComponentTransfer>
                   </filter>
 
-                  {/* Filter B: Oblique Sunlit Micro-Dust Motes, Antique Seed Bubbles & Weathered Patina */}
+                  {/* Filter B: Oblique Sunlit Micro-Dust Motes & Seed Bubbles */}
                   <filter
                     id={microDustFilterId}
                     x="0%"
@@ -395,7 +415,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                         0 0 0 0 1.0
                         0 0 0 0 0.95
                         0 0 0 0 0.84
-                        1.1 1.1 0.8 0 -2.18
+                        1.1 1.1 0.8 0 -2.22
                       "
                       result="sparseDustMotes"
                     />
@@ -410,10 +430,10 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                       in="ageCloud"
                       type="matrix"
                       values="
-                        0 0 0 0 0.92
-                        0 0 0 0 0.83
-                        0 0 0 0 0.68
-                        0.45 0.35 0.2 0 -0.22
+                        0 0 0 0 0.96
+                        0 0 0 0 0.90
+                        0 0 0 0 0.78
+                        0.32 0.25 0.15 0 -0.18
                       "
                       result="weatheredMist"
                     />
@@ -423,10 +443,11 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     </feMerge>
                   </filter>
 
-                  <radialGradient id={cornerPatinaGradId} cx="50%" cy="46%" r="62%">
+                  {/* Soft realistic sash rebate perimeter shading (no dirty black ring) */}
+                  <radialGradient id={cornerPatinaGradId} cx="50%" cy="46%" r="68%">
                     <stop offset="0%" stopColor="#FFF8E7" stopOpacity="0" />
-                    <stop offset="68%" stopColor="#3B2614" stopOpacity="0.12" />
-                    <stop offset="100%" stopColor="#1C1006" stopOpacity="0.54" />
+                    <stop offset="78%" stopColor="#3B2614" stopOpacity="0.05" />
+                    <stop offset="100%" stopColor="#1C1006" stopOpacity="0.22" />
                   </radialGradient>
 
                   {/* Filter C: 3D Surface Relief Luster */}
@@ -477,14 +498,96 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                         type="linear"
                         slope={
                           glassOptics.reliefMode === 'ice-crackle-ridges'
-                            ? '1.45'
-                            : '1.18'
+                            ? '1.35'
+                            : '1.12'
                         }
                       />
                     </feComponentTransfer>
                   </filter>
                 </defs>
               </svg>
+
+              {/* Coordinated Side Bay Window Sashes for Old Community Bay Window (左右两侧斜飘窗联动压花玻璃) */}
+              {!scene.customImageUrl && scene.id === 'old-community-bay' && (
+                <div className="absolute inset-0 pointer-events-none">
+                  {/* Left Side Bay Sash (3 vertical panes between existing wooden bars) */}
+                  {[
+                    'polygon(35.0% 16.5%, 39.2% 17.6%, 39.2% 31.8%, 35.0% 31.5%)',
+                    'polygon(35.0% 32.8%, 39.2% 32.9%, 39.2% 48.0%, 35.0% 48.2%)',
+                    'polygon(35.0% 49.3%, 39.2% 49.2%, 39.2% 63.3%, 35.0% 64.2%)',
+                  ].map((clipPoly, idx) => (
+                    <div
+                      key={`left-sash-${idx}`}
+                      style={{ clipPath: clipPoly }}
+                      className="absolute inset-0"
+                    >
+                      <img
+                        src={activePhotoUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover"
+                        style={{
+                          filter: `url(#${sceneRefractFilterId}) brightness(${
+                            isNightMode ? 0.35 : 1.16
+                          })`,
+                        }}
+                      />
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          backgroundColor: idx === 1 ? cPetal : cBorder,
+                          opacity: isNightMode ? 0.25 : 0.32,
+                          mixBlendMode: isNightMode ? 'screen' : 'multiply',
+                        }}
+                      />
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          boxShadow: 'inset 0 0 6px rgba(28,16,8,0.45)',
+                        }}
+                      />
+                    </div>
+                  ))}
+
+                  {/* Right Side Bay Sash (upper 2 panes above potted plant) */}
+                  {[
+                    'polygon(71.5% 17.5%, 75.8% 16.1%, 75.8% 31.2%, 71.5% 31.8%)',
+                    'polygon(71.5% 33.0%, 75.8% 32.3%, 75.8% 47.6%, 71.5% 47.8%)',
+                  ].map((clipPoly, idx) => (
+                    <div
+                      key={`right-sash-${idx}`}
+                      style={{ clipPath: clipPoly }}
+                      className="absolute inset-0"
+                    >
+                      <img
+                        src={activePhotoUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover"
+                        style={{
+                          filter: `url(#${sceneRefractFilterId}) brightness(${
+                            isNightMode ? 0.35 : 1.16
+                          })`,
+                        }}
+                      />
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          backgroundColor: idx === 1 ? cPetal : cBorder,
+                          opacity: isNightMode ? 0.25 : 0.32,
+                          mixBlendMode: isNightMode ? 'screen' : 'multiply',
+                        }}
+                      />
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          boxShadow: 'inset 0 0 6px rgba(28,16,8,0.45)',
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Subtle Interior Chromatic Bounce Wash */}
               {!isNightMode && sunState.rayOpacity > 0 && (
@@ -494,9 +597,9 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     background: `radial-gradient(circle at ${(winLeft + winRight) / 2 + sunState.offsetX * 0.25}% ${Math.min(
                       85,
                       winBottom + 12
-                    )}%, ${cPetal}24 0%, ${cCenter}14 36%, transparent 72%)`,
+                    )}%, ${cPetal}28 0%, ${cCenter}18 36%, transparent 72%)`,
                     mixBlendMode: 'soft-light',
-                    opacity: Math.min(0.8, sunState.rayOpacity),
+                    opacity: Math.min(0.85, sunState.rayOpacity),
                   }}
                 />
               )}
@@ -506,7 +609,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                 style={{ clipPath: windowClipPolygon }}
                 className="absolute inset-0 w-full h-full pointer-events-none"
               >
-                {/* 1. Real Exterior Scene Refracted through Rolled/Frosted Glass */}
+                {/* 1. Real Exterior Scene Refracted through Rolled/Frosted Cathedral Glass (Luminous Backlit Sky & Trees) */}
                 <img
                   src={activePhotoUrl}
                   alt=""
@@ -515,11 +618,23 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                   className="absolute inset-0 w-full h-full object-cover"
                   style={{
                     filter: isNightMode
-                      ? `url(#${sceneRefractFilterId}) brightness(0.32) contrast(1.06) saturate(0.75)`
-                      : `url(#${sceneRefractFilterId}) brightness(1.1) contrast(0.95) saturate(1.04)`,
+                      ? `url(#${sceneRefractFilterId}) brightness(0.34) contrast(1.06) saturate(0.75)`
+                      : `url(#${sceneRefractFilterId}) brightness(1.22) contrast(0.90) saturate(0.92)`,
                     transform: 'scale(1.012)',
                   }}
                 />
+
+                {/* Warm Daylight Sky Backlight Diffusion (Prevents dark trees from turning colored glass muddy black) */}
+                {!isNightMode && (
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, rgba(255, 252, 242, 0.34) 0%, rgba(255, 246, 226, 0.22) 55%, rgba(255, 240, 215, 0.16) 100%)',
+                      mixBlendMode: 'screen',
+                    }}
+                  />
+                )}
 
                 {/* Exterior Night Dusk Tint behind Stained Glass */}
                 {isNightMode && (
@@ -532,56 +647,115 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                   />
                 )}
 
-                {/* 2. Primary Stained-Glass Spectral Absorption */}
-                <div
-                  style={{
-                    width: `${stageSize.width}px`,
-                    height: `${stageSize.height}px`,
-                    transformOrigin: '0 0',
-                    transform: perspectiveMatrix,
-                    opacity: isNightMode ? 0.58 : 0.86,
-                    filter: isNightMode ? 'none' : 'saturate(1.32) contrast(1.06)',
-                    mixBlendMode: isNightMode ? 'screen' : 'multiply',
-                  }}
-                  className={`absolute top-0 left-0 grid ${gridClass}`}
-                >
-                  {Array.from({ length: paneCount }).map((_, paneIdx) => (
-                    <div key={paneIdx} className="w-full h-full">
-                      <ManchurianPatternSvg
-                        patternId={activeScheme.patternId}
-                        regionColors={activeScheme.regionColors}
-                        glassTexture={activeScheme.glassTexture}
-                        renderMode="window-overlay"
-                      />
+                {/* 2. Authentic Perspective-Warped Real Cantonese Manchurian Window Photo (or Custom DIY SVG if user edited colors in Workshop) */}
+                {!isCustomDiyScheme ? (
+                  <>
+                    <div
+                      style={{
+                        width: `${stageSize.width}px`,
+                        height: `${stageSize.height}px`,
+                        transformOrigin: '0 0',
+                        transform: perspectiveMatrix,
+                        opacity: isNightMode
+                          ? 0.92
+                          : activeScheme.glassTexture === 'crystal'
+                          ? 0.86
+                          : 0.94,
+                      }}
+                      className={`absolute top-0 left-0 grid ${gridClass}`}
+                    >
+                      {Array.from({ length: paneCount }).map((_, paneIdx) => (
+                        <div key={paneIdx} className="w-full h-full overflow-hidden">
+                          <img
+                            src={realWindowAsset.src}
+                            alt={realWindowAsset.origin}
+                            className="w-full h-full object-fill"
+                            style={{
+                              filter: isNightMode
+                                ? realWindowNightFilter
+                                : realWindowDayFilter,
+                              transition: 'filter 250ms ease',
+                            }}
+                          />
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
 
-                {/* 3. Luminous Transmitted Color in Sky & Sunlit Foliage */}
-                {!isNightMode && (
-                  <div
-                    style={{
-                      width: `${stageSize.width}px`,
-                      height: `${stageSize.height}px`,
-                      transformOrigin: '0 0',
-                      transform: perspectiveMatrix,
-                      opacity: activeScheme.glassTexture === 'crystal' ? 0.48 : 0.56,
-                      filter: 'saturate(1.35)',
-                      mixBlendMode: 'overlay',
-                    }}
-                    className={`absolute top-0 left-0 grid ${gridClass}`}
-                  >
-                    {Array.from({ length: paneCount }).map((_, paneIdx) => (
-                      <div key={paneIdx} className="w-full h-full">
-                        <ManchurianPatternSvg
-                          patternId={activeScheme.patternId}
-                          regionColors={activeScheme.regionColors}
-                          glassTexture={activeScheme.glassTexture}
-                          renderMode="window-overlay"
-                        />
+                    {/* Natural Outdoor Sky Luminance Passing Through Real Stained Glass */}
+                    {!isNightMode && (
+                      <img
+                        src={activePhotoUrl}
+                        alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
+                        className="absolute inset-0 w-full h-full object-cover"
+                        style={{
+                          filter: `url(#${sceneRefractFilterId}) brightness(1.18)`,
+                          mixBlendMode: 'soft-light',
+                          opacity:
+                            activeScheme.glassTexture === 'crystal'
+                              ? 0.52
+                              : activeScheme.glassTexture === 'water-ripple'
+                              ? 0.42
+                              : 0.34,
+                        }}
+                      />
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div
+                      style={{
+                        width: `${stageSize.width}px`,
+                        height: `${stageSize.height}px`,
+                        transformOrigin: '0 0',
+                        transform: perspectiveMatrix,
+                        opacity: isNightMode ? 0.54 : 0.64,
+                        filter: isNightMode
+                          ? 'none'
+                          : 'brightness(1.14) saturate(1.32) contrast(1.04)',
+                        mixBlendMode: isNightMode ? 'screen' : 'multiply',
+                      }}
+                      className={`absolute top-0 left-0 grid ${gridClass}`}
+                    >
+                      {Array.from({ length: paneCount }).map((_, paneIdx) => (
+                        <div key={paneIdx} className="w-full h-full">
+                          <ManchurianPatternSvg
+                            patternId={activeScheme.patternId}
+                            regionColors={activeScheme.regionColors}
+                            glassTexture={activeScheme.glassTexture}
+                            renderMode="window-overlay"
+                          />
+                        </div>
+                      ))}
+                    </div>
+
+                    {!isNightMode && (
+                      <div
+                        style={{
+                          width: `${stageSize.width}px`,
+                          height: `${stageSize.height}px`,
+                          transformOrigin: '0 0',
+                          transform: perspectiveMatrix,
+                          opacity: 0.28,
+                          filter: 'saturate(1.4) brightness(1.08)',
+                          mixBlendMode: 'screen',
+                        }}
+                        className={`absolute top-0 left-0 grid ${gridClass}`}
+                      >
+                        {Array.from({ length: paneCount }).map((_, paneIdx) => (
+                          <div key={paneIdx} className="w-full h-full">
+                            <ManchurianPatternSvg
+                              patternId={activeScheme.patternId}
+                              regionColors={activeScheme.regionColors}
+                              glassTexture={activeScheme.glassTexture}
+                              renderMode="light-projection"
+                            />
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
+                    )}
+                  </>
                 )}
 
                 {/* 4. Thick-Glass Refracted Edge Ghosting Layer */}
@@ -594,34 +768,34 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     transform: `${perspectiveMatrix} translate3d(${Number(
                       (
                         glassOptics.ghostOffsetX *
-                          (sunState.offsetX >= 0 ? 1 : -1) +
-                        sunState.offsetX * 0.04
+                          0.35 *
+                          (sunState.offsetX >= 0 ? 1 : -1)
                       ).toFixed(2)
-                    )}px, ${glassOptics.ghostOffsetY}px, 0) scale(1.008)`,
-                    backdropFilter: `blur(${glassOptics.ghostBackdropBlurPx}px) saturate(1.18) brightness(1.04)`,
-                    WebkitBackdropFilter: `blur(${glassOptics.ghostBackdropBlurPx}px) saturate(1.18) brightness(1.04)`,
-                    opacity: glassOptics.ghostEdgeOpacity,
+                    )}px, ${Number((glassOptics.ghostOffsetY * 0.35).toFixed(2))}px, 0) scale(1.002)`,
+                    backdropFilter: `blur(${glassOptics.ghostBackdropBlurPx}px) saturate(1.12)`,
+                    WebkitBackdropFilter: `blur(${glassOptics.ghostBackdropBlurPx}px) saturate(1.12)`,
+                    opacity: Number((glassOptics.ghostEdgeOpacity * 0.32).toFixed(2)),
                     mixBlendMode: isNightMode ? 'screen' : 'soft-light',
                     maskImage:
-                      'radial-gradient(ellipse 82% 84% at 50% 50%, rgba(0,0,0,0.26) 30%, rgba(0,0,0,0.88) 78%, rgba(0,0,0,0.98) 100%)',
+                      'radial-gradient(ellipse 88% 88% at 50% 50%, rgba(0,0,0,0.08) 55%, rgba(0,0,0,0.72) 86%, rgba(0,0,0,0.92) 100%)',
                     WebkitMaskImage:
-                      'radial-gradient(ellipse 82% 84% at 50% 50%, rgba(0,0,0,0.26) 30%, rgba(0,0,0,0.88) 78%, rgba(0,0,0,0.98) 100%)',
+                      'radial-gradient(ellipse 88% 88% at 50% 50%, rgba(0,0,0,0.08) 55%, rgba(0,0,0,0.72) 86%, rgba(0,0,0,0.92) 100%)',
                   }}
                   className={`absolute top-0 left-0 grid ${gridClass}`}
                 >
                   {Array.from({ length: paneCount }).map((_, paneIdx) => (
-                    <div key={paneIdx} className="w-full h-full">
-                      <ManchurianPatternSvg
-                        patternId={activeScheme.patternId}
-                        regionColors={activeScheme.regionColors}
-                        glassTexture={activeScheme.glassTexture}
-                        renderMode="light-projection"
+                    <div key={paneIdx} className="w-full h-full overflow-hidden">
+                      <img
+                        src={realWindowAsset.src}
+                        alt=""
+                        aria-hidden="true"
+                        className="w-full h-full object-fill"
                       />
                     </div>
                   ))}
                 </div>
 
-                {/* 5. Grazing Fresnel Glass Reflection */}
+                {/* 5. Grazing Fresnel Glass Reflection & Subtle Top Sky Backlight */}
                 <div
                   style={{
                     width: `${stageSize.width}px`,
@@ -629,16 +803,16 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     transformOrigin: '0 0',
                     transform: perspectiveMatrix,
                     background: isNightMode
-                      ? `linear-gradient(135deg, rgba(255,236,195,0.1) 0%, rgba(255,255,255,0) 45%, rgba(255,220,165,0.06) 100%)`
+                      ? `linear-gradient(135deg, rgba(255,236,195,0.12) 0%, rgba(255,255,255,0) 45%, rgba(255,220,165,0.08) 100%)`
                       : `linear-gradient(${
                           122 + Math.round(sunState.offsetX * 0.2)
-                        }deg, rgba(255,255,255,0) 14%, rgba(255,252,244,${Number(
-                          (glassOptics.fresnelSheenOpacity * 0.72).toFixed(2)
+                        }deg, rgba(255,255,255,0) 12%, rgba(255,253,246,${Number(
+                          (glassOptics.fresnelSheenOpacity * 0.78).toFixed(2)
                         )}) 22%, rgba(255,252,244,${Number(
-                          (glassOptics.fresnelSheenOpacity * 0.12).toFixed(2)
-                        )}) 30%, rgba(255,255,255,0) 48%, rgba(255,252,244,${Number(
-                          (glassOptics.fresnelSheenOpacity * 0.34).toFixed(2)
-                        )}) 64%, rgba(255,255,255,0) 74%)`,
+                          (glassOptics.fresnelSheenOpacity * 0.14).toFixed(2)
+                        )}) 32%, rgba(255,255,255,0) 48%, rgba(255,252,244,${Number(
+                          (glassOptics.fresnelSheenOpacity * 0.36).toFixed(2)
+                        )}) 64%, rgba(255,255,255,0) 76%)`,
                   }}
                   className="absolute top-0 left-0"
                 />
@@ -652,7 +826,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     height: `${stageSize.height}px`,
                     transformOrigin: '0 0',
                     transform: perspectiveMatrix,
-                    opacity: glassOptics.reliefLusterOpacity,
+                    opacity: Number((glassOptics.reliefLusterOpacity * 0.55).toFixed(2)),
                     mixBlendMode:
                       glassOptics.reliefMode === 'ice-crackle-ridges'
                         ? 'screen'
@@ -665,20 +839,20 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                   {Array.from({ length: paneCount }).map((_, paneIdx) => (
                     <div
                       key={paneIdx}
-                      className="relative w-full h-full"
+                      className="relative w-full h-full overflow-hidden"
                       style={{ filter: `url(#${reliefLusterFilterId})` }}
                     >
-                      <ManchurianPatternSvg
-                        patternId={activeScheme.patternId}
-                        regionColors={activeScheme.regionColors}
-                        glassTexture={activeScheme.glassTexture}
-                        renderMode="window-overlay"
+                      <img
+                        src={realWindowAsset.src}
+                        alt=""
+                        aria-hidden="true"
+                        className="w-full h-full object-fill"
                       />
                     </div>
                   ))}
                 </div>
 
-                {/* 5.5. SVG Aged Glass Mineral Grain, Micro-Dust Specks & Weathered Corner Patina */}
+                {/* 5.5. SVG Aged Glass Mineral Grain & Subtle Rebate Vignette */}
                 <div
                   data-testid="glass-patina-grain-layer"
                   style={{
@@ -695,7 +869,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     aria-hidden="true"
                     className="absolute inset-0 w-full h-full"
                     style={{
-                      opacity: glassOptics.patinaGrainOpacity,
+                      opacity: Number((glassOptics.patinaGrainOpacity * 0.72).toFixed(2)),
                       mixBlendMode: 'overlay',
                     }}
                   >
@@ -714,7 +888,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     aria-hidden="true"
                     className="absolute inset-0 w-full h-full"
                     style={{
-                      opacity: glassOptics.microDustSpeckOpacity,
+                      opacity: Number((glassOptics.microDustSpeckOpacity * 0.75).toFixed(2)),
                       mixBlendMode: isNightMode ? 'soft-light' : 'screen',
                       maskImage: `radial-gradient(ellipse 88% 82% at ${
                         50 + Math.round(sunState.offsetX * 0.35)
@@ -739,7 +913,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     aria-hidden="true"
                     className="absolute inset-0 w-full h-full"
                     style={{
-                      opacity: glassOptics.cornerAgeVignetteOpacity,
+                      opacity: Number((glassOptics.cornerAgeVignetteOpacity * 0.55).toFixed(2)),
                       mixBlendMode: 'multiply',
                     }}
                   >
@@ -753,31 +927,33 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                   </svg>
                 </div>
 
-                {/* 6. 100% Solid 3D Carved Teak/Rosewood Muntin Woodwork */}
-                <div
-                  style={{
-                    width: `${stageSize.width}px`,
-                    height: `${stageSize.height}px`,
-                    transformOrigin: '0 0',
-                    transform: perspectiveMatrix,
-                    opacity: 0.96,
-                    mixBlendMode: 'normal',
-                  }}
-                  className={`absolute top-0 left-0 grid ${gridClass}`}
-                >
-                  {Array.from({ length: paneCount }).map((_, paneIdx) => (
-                    <div key={paneIdx} className="w-full h-full">
-                      <ManchurianPatternSvg
-                        patternId={activeScheme.patternId}
-                        regionColors={activeScheme.regionColors}
-                        glassTexture={activeScheme.glassTexture}
-                        renderMode="muntin-frame"
-                      />
-                    </div>
-                  ))}
-                </div>
+                {/* 6. Custom DIY SVG Muntin Woodwork (only for custom DIY schemes; real window photos already have authentic carved wood frames) */}
+                {isCustomDiyScheme && (
+                  <div
+                    style={{
+                      width: `${stageSize.width}px`,
+                      height: `${stageSize.height}px`,
+                      transformOrigin: '0 0',
+                      transform: perspectiveMatrix,
+                      opacity: 0.98,
+                      mixBlendMode: 'normal',
+                    }}
+                    className={`absolute top-0 left-0 grid ${gridClass}`}
+                  >
+                    {Array.from({ length: paneCount }).map((_, paneIdx) => (
+                      <div key={paneIdx} className="w-full h-full">
+                        <ManchurianPatternSvg
+                          patternId={activeScheme.patternId}
+                          regionColors={activeScheme.regionColors}
+                          glassTexture={activeScheme.glassTexture}
+                          renderMode="muntin-frame"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-                {/* 7. Recessed Sash Rebate Inner Frame Shadow */}
+                {/* 7. Recessed Sash Rebate Inner Frame Shadow (Seats Glass Deep Inside Real Window Frame) */}
                 <div
                   style={{
                     width: `${stageSize.width}px`,
@@ -785,13 +961,35 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     transformOrigin: '0 0',
                     transform: perspectiveMatrix,
                     boxShadow:
-                      'inset 0 7px 15px rgba(24,14,6,0.78), inset 0 -5px 12px rgba(24,14,6,0.58), inset 6px 0 14px rgba(24,14,6,0.58), inset -6px 0 14px rgba(24,14,6,0.58)',
+                      'inset 0 4px 9px rgba(24,14,6,0.65), inset 0 -3px 8px rgba(24,14,6,0.48), inset 4px 0 9px rgba(24,14,6,0.48), inset -4px 0 9px rgba(24,14,6,0.48)',
                   }}
                   className="absolute top-0 left-0"
                 />
               </div>
 
-              {/* 8. Foreground Sill Plant Occlusion Layer for Urban Village Flat Window */}
+              {/* 8A. Foreground Brass Teapot & Potted Plant Occlusion Layer for Old Community Bay Window */}
+              {!scene.customImageUrl && scene.id === 'old-community-bay' && (
+                <img
+                  src={activePhotoUrl}
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                  style={{
+                    clipPath:
+                      'polygon(64.5% 56.2%, 67.2% 55.5%, 67.2% 64.0%, 64.2% 64.0%)',
+                    filter: isNightMode
+                      ? 'brightness(0.24) contrast(1.1) saturate(0.75)'
+                      : hour >= 15.5
+                      ? 'sepia(0.12) saturate(1.05) brightness(0.97)'
+                      : hour < 10.5
+                      ? 'brightness(1.01) contrast(1.02)'
+                      : 'brightness(1.03) contrast(1.02)',
+                  }}
+                />
+              )}
+
+              {/* 8B. Foreground Sill Plant Occlusion Layer for Urban Village Flat Window */}
               {!scene.customImageUrl && scene.id === 'urban-village-flat' && (
                 <img
                   src={activePhotoUrl}
@@ -805,10 +1003,10 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     filter: isNightMode
                       ? 'brightness(0.24) contrast(1.1) saturate(0.75)'
                       : hour >= 15.5
-                      ? 'sepia(0.14) saturate(1.06) brightness(0.96)'
+                      ? 'sepia(0.12) saturate(1.05) brightness(0.97)'
                       : hour < 10.5
                       ? 'brightness(1.01) contrast(1.02)'
-                      : 'brightness(1.04) contrast(1.03)',
+                      : 'brightness(1.03) contrast(1.02)',
                   }}
                 />
               )}
@@ -819,74 +1017,95 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                   data-testid="sunlight-projection-overlay"
                   className="absolute inset-0 pointer-events-none"
                 >
+                  {/* Volumetric Tyndall Colored Air Rays */}
                   <div
                     style={{
                       clipPath: shaftPolygon,
-                      background: `linear-gradient(180deg, ${cPetal}32 0%, ${cCenter}20 34%, ${cCorner}10 64%, transparent 100%)`,
-                      filter: 'blur(14px)',
+                      background: `linear-gradient(180deg, ${cPetal}38 0%, ${cCenter}24 38%, ${cCorner}14 68%, transparent 100%)`,
+                      filter: 'blur(12px)',
                       mixBlendMode: 'screen',
-                      opacity: Math.min(0.62, sunState.rayOpacity * 0.72),
+                      opacity: Math.min(0.68, sunState.rayOpacity * 0.78),
                       transition: 'clip-path 150ms ease, opacity 150ms ease',
                     }}
                     className="absolute inset-0"
                   />
 
+                  {/* Crisp Chromatic Caustic Pattern Projected onto Wooden Sill / Desk Surface */}
                   <div
                     style={{
-                      left: `${Math.max(-6, Math.min(62, winLeft - 10 + sunState.offsetX * 0.65))}%`,
-                      top: `${Math.min(72, winBottom - 5 + sunState.offsetY * 0.08)}%`,
-                      width: `${Math.max(36, winWidth * 1.24)}%`,
-                      height: `${Math.max(18, winHeight * 0.42)}%`,
-                      opacity: Math.min(0.76, sunState.rayOpacity * 0.8),
-                      transform: `perspective(480px) rotateX(68deg) skewX(${sunState.skewDeg * 0.9}deg)`,
-                      filter: 'blur(8px) saturate(1.65) brightness(1.14)',
+                      left: `${Math.max(-6, Math.min(62, winLeft - 8 + sunState.offsetX * 0.65))}%`,
+                      top: `${Math.min(72, winBottom - 3 + sunState.offsetY * 0.08)}%`,
+                      width: `${Math.max(36, winWidth * 1.22)}%`,
+                      height: `${Math.max(18, winHeight * 0.44)}%`,
+                      opacity: Math.min(0.82, sunState.rayOpacity * 0.9),
+                      transform: `perspective(460px) rotateX(68deg) skewX(${sunState.skewDeg * 0.85}deg)`,
+                      filter: 'blur(5px) saturate(1.75) brightness(1.22)',
                       mixBlendMode: 'screen',
                       maskImage:
-                        'radial-gradient(ellipse 68% 62% at 50% 44%, rgba(0,0,0,0.95) 16%, rgba(0,0,0,0.45) 54%, rgba(0,0,0,0) 88%)',
+                        'radial-gradient(ellipse 72% 66% at 50% 42%, rgba(0,0,0,0.98) 20%, rgba(0,0,0,0.55) 60%, rgba(0,0,0,0) 92%)',
                       WebkitMaskImage:
-                        'radial-gradient(ellipse 68% 62% at 50% 44%, rgba(0,0,0,0.95) 16%, rgba(0,0,0,0.45) 54%, rgba(0,0,0,0) 88%)',
+                        'radial-gradient(ellipse 72% 66% at 50% 42%, rgba(0,0,0,0.98) 20%, rgba(0,0,0,0.55) 60%, rgba(0,0,0,0) 92%)',
                       transition: 'left 150ms ease, top 150ms ease, transform 150ms ease, opacity 150ms ease',
                     }}
                     className={`absolute grid ${gridClass}`}
                   >
                     {Array.from({ length: paneCount }).map((_, idx) => (
-                      <div key={idx} className="w-full h-full">
-                        <ManchurianPatternSvg
-                          patternId={activeScheme.patternId}
-                          regionColors={activeScheme.regionColors}
-                          glassTexture={activeScheme.glassTexture}
-                          renderMode="light-projection"
-                        />
+                      <div key={idx} className="w-full h-full overflow-hidden">
+                        {!isCustomDiyScheme ? (
+                          <img
+                            src={realWindowAsset.src}
+                            alt=""
+                            aria-hidden="true"
+                            className="w-full h-full object-fill"
+                          />
+                        ) : (
+                          <ManchurianPatternSvg
+                            patternId={activeScheme.patternId}
+                            regionColors={activeScheme.regionColors}
+                            glassTexture={activeScheme.glassTexture}
+                            renderMode="light-projection"
+                          />
+                        )}
                       </div>
                     ))}
                   </div>
 
+                  {/* Secondary Grounded Pattern Caustic Texture Blent onto Wood/Plaster */}
                   <div
                     style={{
-                      left: `${Math.max(-4, Math.min(62, winLeft - 8 + sunState.offsetX * 0.65))}%`,
-                      top: `${Math.min(72, winBottom - 4 + sunState.offsetY * 0.08)}%`,
-                      width: `${Math.max(34, winWidth * 1.15)}%`,
-                      height: `${Math.max(16, winHeight * 0.38)}%`,
-                      opacity: Math.min(0.65, sunState.rayOpacity * 0.72),
-                      transform: `perspective(480px) rotateX(68deg) skewX(${sunState.skewDeg * 0.9}deg)`,
-                      filter: `blur(${glassOptics.diffuseBlurPx + 2.8}px) saturate(1.45)`,
-                      mixBlendMode: 'soft-light',
+                      left: `${Math.max(-4, Math.min(62, winLeft - 7 + sunState.offsetX * 0.65))}%`,
+                      top: `${Math.min(72, winBottom - 2 + sunState.offsetY * 0.08)}%`,
+                      width: `${Math.max(34, winWidth * 1.16)}%`,
+                      height: `${Math.max(16, winHeight * 0.40)}%`,
+                      opacity: Math.min(0.72, sunState.rayOpacity * 0.78),
+                      transform: `perspective(460px) rotateX(68deg) skewX(${sunState.skewDeg * 0.85}deg)`,
+                      filter: `blur(${Math.max(2.2, glassOptics.diffuseBlurPx)}px) saturate(1.55)`,
+                      mixBlendMode: 'overlay',
                       maskImage:
-                        'radial-gradient(ellipse 64% 58% at 50% 46%, rgba(0,0,0,0.92) 22%, rgba(0,0,0,0.38) 58%, rgba(0,0,0,0) 86%)',
+                        'radial-gradient(ellipse 68% 60% at 50% 44%, rgba(0,0,0,0.95) 24%, rgba(0,0,0,0.45) 62%, rgba(0,0,0,0) 88%)',
                       WebkitMaskImage:
-                        'radial-gradient(ellipse 64% 58% at 50% 46%, rgba(0,0,0,0.92) 22%, rgba(0,0,0,0.38) 58%, rgba(0,0,0,0) 86%)',
+                        'radial-gradient(ellipse 68% 60% at 50% 44%, rgba(0,0,0,0.95) 24%, rgba(0,0,0,0.45) 62%, rgba(0,0,0,0) 88%)',
                       transition: 'left 150ms ease, top 150ms ease, transform 150ms ease, opacity 150ms ease',
                     }}
                     className={`absolute grid ${gridClass}`}
                   >
                     {Array.from({ length: paneCount }).map((_, idx) => (
-                      <div key={idx} className="w-full h-full">
-                        <ManchurianPatternSvg
-                          patternId={activeScheme.patternId}
-                          regionColors={activeScheme.regionColors}
-                          glassTexture={activeScheme.glassTexture}
-                          renderMode="light-projection"
-                        />
+                      <div key={idx} className="w-full h-full overflow-hidden">
+                        {!isCustomDiyScheme ? (
+                          <img
+                            src={realWindowAsset.src}
+                            alt=""
+                            aria-hidden="true"
+                            className="w-full h-full object-fill"
+                          />
+                        ) : (
+                          <ManchurianPatternSvg
+                            patternId={activeScheme.patternId}
+                            regionColors={activeScheme.regionColors}
+                            glassTexture={activeScheme.glassTexture}
+                            renderMode="light-projection"
+                          />
+                        )}
                       </div>
                     ))}
                   </div>
@@ -924,13 +1143,22 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                       WebkitMaskImage:
                         'radial-gradient(ellipse at center, rgba(0,0,0,0.95) 25%, rgba(0,0,0,0) 82%)',
                     }}
-                    className="absolute"
+                    className="absolute overflow-hidden"
                   >
-                    <ManchurianPatternSvg
-                      patternId={activeScheme.patternId}
-                      regionColors={activeScheme.regionColors}
-                      renderMode="light-projection"
-                    />
+                    {!isCustomDiyScheme ? (
+                      <img
+                        src={realWindowAsset.src}
+                        alt=""
+                        aria-hidden="true"
+                        className="w-full h-full object-fill"
+                      />
+                    ) : (
+                      <ManchurianPatternSvg
+                        patternId={activeScheme.patternId}
+                        regionColors={activeScheme.regionColors}
+                        renderMode="light-projection"
+                      />
+                    )}
                   </div>
                 </div>
               )}
@@ -949,39 +1177,14 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
             )}
           </div>
 
-          {/* Solar Optics Telemetry & Time Scrubber Card */}
-          <div className="p-4 bg-[#FCFBF8] border border-[#DED7C8] rounded-xl shadow-surface-inset space-y-4">
-            {/* Optical Telemetry Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#DED7C8]">
-              <div className="flex items-center gap-2">
-                <span className="font-mono-num text-[0.875rem] font-semibold text-[#1C1916] px-2 py-0.5 bg-[#EBE5DA] rounded-[4px]">
-                  {sunState.formattedTime}
-                </span>
-                <span className="text-[0.8125rem] font-medium text-[#1C1916]">
-                  {sunState.ambientLabel}
-                </span>
-              </div>
-              <div className="flex items-center gap-3 text-[0.75rem] text-[#686056]">
-                <span>
-                  方位：<strong className="font-medium text-[#1C1916]">{sunState.solarAzimuthLabel}</strong>
-                </span>
-                {!isNightMode && (
-                  <span>
-                    太阳高度角：<strong className="font-mono-num font-medium text-[#1C1916]">{sunState.solarElevationDeg}°</strong>
-                  </span>
-                )}
-                <span>
-                  色温：<strong className="font-mono-num font-medium text-[#8C2D28]">{sunState.colorTempK}K</strong>
-                </span>
-              </div>
-            </div>
-
+          {/* Compact Solar Time Scrubber */}
+          <div className="p-3.5 bg-[#FCFBF8] border border-[#DED7C8] rounded-xl shadow-surface-inset space-y-3">
             <div className="grid grid-cols-4 gap-2">
               {[
-                { label: '晨光 08:30', val: 8.5, night: false },
-                { label: '正午 13:00', val: 13.0, night: false },
-                { label: '夕照 16:30', val: 16.5, night: false },
-                { label: '夜阑 21:00', val: 16.5, night: true },
+                { label: '晨光', val: 8.5, night: false },
+                { label: '正午', val: 13.0, night: false },
+                { label: '夕照', val: 16.5, night: false },
+                { label: '夜阑', val: 16.5, night: true },
               ].map((preset) => {
                 const active =
                   preset.night === isNightMode &&
@@ -994,10 +1197,10 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                       onToggleNightMode(preset.night);
                       if (!preset.night) onChangeHour(preset.val);
                     }}
-                    className={`min-h-[36px] px-2 py-1.5 text-[0.75rem] rounded-md border cursor-pointer text-center ${
+                    className={`min-h-[34px] px-2 py-1 text-[0.75rem] rounded-md border cursor-pointer text-center ${
                       active
                         ? 'bg-[#1C1916] text-[#FCFBF8] font-medium border-[#1C1916]'
-                        : 'bg-[#F5F2EB]/70 border-[#DED7C8] text-[#686056] hover:text-[#1C1916] hover:bg-[#F5F2EB]'
+                        : 'bg-[#F5F2EB]/70 border-[#DED7C8] text-[#686056] hover:text-[#1C1916]'
                     }`}
                   >
                     {preset.label}
@@ -1028,9 +1231,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
 
             {isComparing && (
               <div className="pt-2 border-t border-[#DED7C8] flex items-center gap-3">
-                <span className="text-[0.75rem] font-medium text-[#8C2D28] whitespace-nowrap">
-                  对比卷轴位置
-                </span>
+                <span className="text-[0.75rem] font-medium text-[#8C2D28]">对比</span>
                 <input
                   type="range"
                   min={0}
@@ -1040,131 +1241,99 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                   aria-label="改造前后对比比例滑块"
                   className="flex-1 h-4 cursor-pointer"
                 />
-                <span className="text-[0.75rem] font-mono-num text-[#686056] w-10 text-right">
+                <span className="text-[0.75rem] font-mono-num text-[#686056] w-9 text-right">
                   {compareSplitPct}%
                 </span>
               </div>
             )}
           </div>
 
-          {/* 3-Scheme Architectural Switcher Strip */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-[0.75rem] text-[#686056]">
-              <span>切换系统生成的三套轻改造方案</span>
-              <span>点击卡片即时切换花窗纹样与器物组合</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {schemes.map((scheme) => {
-                const isSelected = scheme.id === activeScheme.id;
-                const schemeCost = SOFT_FURNISHING_CATALOG.filter((i) =>
-                  scheme.itemIds.includes(i.id)
-                ).reduce((acc, i) => acc + i.price, 0);
-                const schemePattern = PATTERN_TEMPLATES.find(
-                  (p) => p.id === scheme.patternId
-                );
+          {/* Minimal 3-Scheme Switcher Strip */}
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+            {schemes.map((scheme) => {
+              const isSelected = scheme.id === activeScheme.id;
+              const schemeCost = SOFT_FURNISHING_CATALOG.filter((i) =>
+                scheme.itemIds.includes(i.id)
+              ).reduce((acc, i) => acc + i.price, 0);
+              const schemePattern = PATTERN_TEMPLATES.find(
+                (p) => p.id === scheme.patternId
+              );
 
-                return (
-                  <button
-                    key={scheme.id}
-                    type="button"
-                    onClick={() => onSelectScheme(scheme.id)}
-                    className={`text-left p-3 rounded-lg border transition-all flex items-center gap-3 cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916] shadow-md'
-                        : 'bg-[#FCFBF8] border-[#DED7C8] shadow-surface-inset hover:bg-white text-[#1C1916]'
-                    }`}
-                  >
-                    <div className="w-11 h-14 rounded-[2px] overflow-hidden border border-[#3A2416]/75 shrink-0 bg-[#F5F2EB]">
-                      <ManchurianPatternSvg
-                        patternId={scheme.patternId}
-                        regionColors={scheme.regionColors}
-                      />
+              return (
+                <button
+                  key={scheme.id}
+                  type="button"
+                  onClick={() => onSelectScheme(scheme.id)}
+                  className={`text-left p-2.5 rounded-lg border transition-all flex flex-col sm:flex-row items-center gap-2.5 cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916] shadow-sm'
+                      : 'bg-[#FCFBF8] border-[#DED7C8] shadow-surface-inset hover:bg-white text-[#1C1916]'
+                  }`}
+                >
+                  <div className="w-9 h-11 rounded-[2px] overflow-hidden border border-[#3A2416]/75 shrink-0 bg-[#1C1916]">
+                    <img
+                      src={REAL_WINDOW_ASSETS[scheme.patternId].src}
+                      alt={schemePattern?.name || '广式满洲窗'}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 w-full text-center sm:text-left">
+                    <div className="text-[0.75rem] font-serif-cn font-semibold truncate">
+                      {schemePattern?.name}
                     </div>
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div
-                        className={`text-[0.6875rem] ${
-                          isSelected ? 'text-[#E6C280]' : 'text-[#8C2D28]'
-                        }`}
-                      >
-                        {scheme.code}
-                      </div>
-                      <div className="text-[0.8125rem] font-serif-cn font-semibold truncate">
-                        {schemePattern?.name}
-                      </div>
-                      <div className="flex items-center justify-between text-[0.6875rem] pt-0.5">
-                        <span className={isSelected ? 'text-[#FCFBF8]/75' : 'text-[#686056]'}>
-                          {scheme.privacyRating.split(' ')[0]}遮蔽
-                        </span>
-                        <span
-                          className={`font-mono-num font-semibold ${
-                            isSelected ? 'text-[#E6C280]' : 'text-[#1C1916]'
-                          }`}
-                        >
-                          ¥{schemeCost}
-                        </span>
-                      </div>
+                    <div
+                      className={`text-[0.75rem] font-mono-num mt-0.5 ${
+                        isSelected ? 'text-[#E6C280]' : 'text-[#686056]'
+                      }`}
+                    >
+                      ¥{schemeCost}
                     </div>
-                  </button>
-                );
-              })}
-            </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Right 4 Cols: Architectural Specification Ledger & Editorial Design Note */}
+        {/* Right 4 Cols: Quiet Specification Panel */}
         <aside className="lg:col-span-4 bg-[#FCFBF8] border border-[#DED7C8] rounded-xl p-5 shadow-surface-inset space-y-5">
-          {/* Top Specimen & Core Specs */}
-          <div className="flex items-start gap-3.5 pb-4 border-b border-[#DED7C8]">
-            <div className="w-14 h-[72px] shrink-0 rounded-[2px] overflow-hidden border border-[#3A2416] shadow-xs bg-[#F5F2EB]">
-              <ManchurianPatternSvg
-                patternId={activeScheme.patternId}
-                regionColors={activeScheme.regionColors}
-                glassTexture={activeScheme.glassTexture}
-              />
+          {/* Specimen & Motif Title */}
+          <div className="flex items-center gap-3.5 pb-4 border-b border-[#DED7C8]">
+            <div className="w-12 h-16 shrink-0 rounded-[2px] overflow-hidden border border-[#3A2416] bg-[#1C1916]">
+              {!isCustomDiyScheme ? (
+                <img
+                  src={realWindowAsset.src}
+                  alt={realWindowAsset.origin}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <ManchurianPatternSvg
+                  patternId={activeScheme.patternId}
+                  regionColors={activeScheme.regionColors}
+                  glassTexture={activeScheme.glassTexture}
+                />
+              )}
             </div>
-            <div className="space-y-1.5 min-w-0 flex-1">
-              <div className="text-[0.6875rem] font-medium text-[#8C2D28]">
-                {patternMeta.traditionalName}
+            <div className="space-y-1 min-w-0">
+              <div className="font-serif-cn text-[0.9375rem] font-semibold text-[#1C1916] truncate">
+                {patternMeta.name}
               </div>
-              <h2 className="font-serif-cn text-[1rem] font-semibold text-[#1C1916] leading-snug">
-                {activeScheme.title}
-              </h2>
-              <div className="flex flex-wrap gap-1.5 pt-0.5">
-                <span className="text-[0.6875rem] px-2 py-0.5 rounded-[3px] bg-[#EBE5DA] text-[#1C1916]">
-                  {activeScheme.privacyRating}
-                </span>
-                <span className="text-[0.6875rem] px-2 py-0.5 rounded-[3px] bg-[#EBE5DA] text-[#1C1916]">
-                  {activeScheme.estimatedMinutes} 分钟免打孔
-                </span>
+              <div className="text-[0.75rem] text-[#686056]">
+                {activeScheme.privacyRating.split(' ')[0]}遮蔽 · {activeScheme.estimatedMinutes}分钟
               </div>
             </div>
           </div>
 
-          {/* Editorial Design Note (Restored from RenovationScheme.designNote) */}
-          <blockquote className="p-3.5 rounded-lg bg-[#F5F2EB] border-l-2 border-[#8C2D28] space-y-1">
-            <div className="text-[0.6875rem] font-medium text-[#8C2D28]">
-              设计手记 · {activeScheme.lightPlayRating}
-            </div>
-            <p className="font-serif-cn text-[0.8125rem] text-[#1C1916] leading-relaxed">
-              {activeScheme.designNote}
-            </p>
-          </blockquote>
-
           {/* Glass Texture Switcher */}
           {onChangeGlassTexture && (
-            <div className="space-y-2 pt-1">
-              <div className="flex items-center justify-between text-[0.75rem] text-[#686056]">
-                <span>彩玻基材折射机理</span>
-                <span className="text-[#1C1916] font-medium">
-                  {glassOptics.textureLabel}
-                </span>
-              </div>
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#EBE5DA]/90 border border-[#DED7C8] shadow-tray-inset rounded-lg">
+            <div className="space-y-2">
+              <div className="text-[0.75rem] text-[#686056]">材质</div>
+              <div className="grid grid-cols-3 gap-1 p-1 bg-[#EBE5DA]/90 border border-[#DED7C8] shadow-tray-inset rounded-lg">
                 {(
                   [
-                    { id: 'water-ripple', label: '岭南水波纹' },
-                    { id: 'crystal', label: '清透彩玻' },
-                    { id: 'frosted-matte', label: '柔光细磨砂' },
+                    { id: 'water-ripple', label: '水波纹' },
+                    { id: 'crystal', label: '清透玻' },
+                    { id: 'frosted-matte', label: '细磨砂' },
                   ] as const
                 ).map((tex) => (
                   <button
@@ -1184,43 +1353,30 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
             </div>
           )}
 
-          {/* Soft Furnishing Items with Category, Dimensions & Price */}
-          <div className="space-y-2.5 pt-2 border-t border-[#DED7C8]">
-            <div className="flex items-center justify-between text-[0.75rem]">
-              <span className="font-medium text-[#1C1916]">
-                方案配套软装器物（{matchedItems.length} 件）
-              </span>
-              <span className="font-mono-num font-semibold text-[#8C2D28]">
-                合计 ¥{totalSchemePrice}
+          {/* Clean Item List */}
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between text-[0.75rem] text-[#686056]">
+              <span>搭配（{matchedItems.length}）</span>
+              <span className="font-mono-num font-semibold text-[#1C1916]">
+                ¥{totalSchemePrice}
               </span>
             </div>
 
             <div className="divide-y divide-[#DED7C8] border-y border-[#DED7C8]">
               {matchedItems.map((item) => (
-                <div key={item.id} className="py-2.5 space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[0.6875rem] px-1.5 py-0.5 rounded-[3px] bg-[#EBE5DA] text-[#686056] shrink-0">
-                        {item.categoryLabel}
-                      </span>
-                      <span className="text-[0.8125rem] font-medium text-[#1C1916] truncate">
-                        {item.name}
-                      </span>
-                    </div>
-                    <span className="text-[0.8125rem] font-mono-num font-semibold text-[#1C1916] shrink-0">
-                      ¥{item.price}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-[0.6875rem] text-[#686056]">
-                    <span className="truncate">{item.dimensions}</span>
-                    <span className="text-[#2B6B4F] shrink-0">{item.tags[0]}</span>
-                  </div>
+                <div key={item.id} className="py-2.5 flex items-center justify-between gap-3">
+                  <span className="text-[0.8125rem] text-[#1C1916] truncate">
+                    {item.name}
+                  </span>
+                  <span className="text-[0.8125rem] font-mono-num text-[#686056] shrink-0">
+                    ¥{item.price}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Workbench Action Suite */}
+          {/* Compact Action Buttons */}
           <div className="space-y-2 pt-1">
             <button
               type="button"
@@ -1228,25 +1384,25 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
               className="w-full min-h-[44px] py-2.5 px-4 bg-[#8C2D28] hover:bg-[#762420] text-[#FCFBF8] text-[0.8125rem] font-medium rounded-lg shadow-sm flex items-center justify-center gap-2 cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4 text-[#E6C280]" />
-              <span>核对免打孔物料清单（¥{totalSchemePrice}）</span>
+              <span>物料清单 ¥{totalSchemePrice}</span>
             </button>
 
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={onOpenDiyWithCurrent}
-                className="min-h-[40px] py-2 px-3 bg-[#F5F2EB] hover:bg-[#EBE5DA] border border-[#DED7C8] text-[#1C1916] text-[0.75rem] font-medium rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"
+                className="min-h-[38px] py-2 px-3 bg-[#F5F2EB] hover:bg-[#EBE5DA] border border-[#DED7C8] text-[#1C1916] text-[0.75rem] font-medium rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5 text-[#8C2D28]" />
-                <span>纹样工坊调色</span>
+                <span>工坊调色</span>
               </button>
               <button
                 type="button"
                 onClick={onSaveCurrentScheme}
-                className="min-h-[40px] py-2 px-3 bg-[#F5F2EB] hover:bg-[#EBE5DA] border border-[#DED7C8] text-[#1C1916] text-[0.75rem] font-medium rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"
+                className="min-h-[38px] py-2 px-3 bg-[#F5F2EB] hover:bg-[#EBE5DA] border border-[#DED7C8] text-[#1C1916] text-[0.75rem] font-medium rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Bookmark className="w-3.5 h-3.5 text-[#8C2D28]" />
-                <span>收入方案藏珍</span>
+                <span>收藏方案</span>
               </button>
             </div>
           </div>
