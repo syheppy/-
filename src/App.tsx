@@ -416,93 +416,124 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F2EB] text-[#1C1916] text-[0.875rem] pb-[68px] md:pb-0">
       {/* Minimal Editorial Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#DED7C8] bg-[#F5F2EB]/92 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto min-h-[52px] md:min-h-[60px] flex items-center justify-between gap-4 px-5 sm:px-8 py-2">
+      <header className="sticky top-0 z-30 border-b border-[#DED7C8]/90 bg-[#F5F2EB]/92 backdrop-blur-xl">
+        <div className="max-w-6xl mx-auto h-[54px] grid grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
+          {/* Left: Lingnan Begonia Seal Mark + Brand */}
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               setActiveTab('capture');
             }}
-            className="inline-flex items-center gap-2 shrink-0"
+            className="justify-self-start inline-flex items-center gap-2.5 shrink-0 group"
           >
             <svg
-              viewBox="0 0 22 22"
+              viewBox="0 0 24 24"
               aria-hidden="true"
-              className="w-5 h-5 rounded-[4px] border border-[#3A2416] shadow-2xs shrink-0"
+              className="w-[22px] h-[22px] shrink-0 transition-transform duration-200 group-hover:scale-105"
             >
-              <rect x="0" y="0" width="11" height="11" fill="#B8332A" />
-              <rect x="11" y="0" width="11" height="11" fill="#E09F3E" />
-              <rect x="0" y="11" width="11" height="11" fill="#1D4E89" />
-              <rect x="11" y="11" width="11" height="11" fill="#2A6F4E" />
-              <line x1="11" y1="0" x2="11" y2="22" stroke="#3A2416" strokeWidth="1.4" />
-              <line x1="0" y1="11" x2="22" y2="11" stroke="#3A2416" strokeWidth="1.4" />
+              {/* Lacquer-Red Seal Frame */}
+              <rect
+                x="1"
+                y="1"
+                width="22"
+                height="22"
+                rx="4"
+                fill="#8C2D28"
+              />
+              {/* Delicate Inner Hairline */}
+              <rect
+                x="3.2"
+                y="3.2"
+                width="17.6"
+                height="17.6"
+                rx="2.4"
+                fill="none"
+                stroke="#F5E5C0"
+                strokeOpacity="0.45"
+                strokeWidth="0.7"
+              />
+              {/* Cantonese Quatrefoil Begonia Window Opening */}
+              <path
+                d="M12 5.4 C13.9 5.4 15 6.8 14.5 8.9 C16.6 9.4 18.6 10.5 18.6 12 C18.6 13.5 16.6 14.6 14.5 15.1 C15 17.2 13.9 18.6 12 18.6 C10.1 18.6 9 17.2 9.5 15.1 C7.4 14.6 5.4 13.5 5.4 12 C5.4 10.5 7.4 9.4 9.5 8.9 C9 6.8 10.1 5.4 12 5.4 Z"
+                fill="none"
+                stroke="#FCFBF8"
+                strokeWidth="1.25"
+                strokeLinejoin="round"
+              />
+              <circle cx="12" cy="12" r="1.45" fill="#E6C280" />
             </svg>
             <span className="font-serif-cn text-[1.125rem] font-semibold tracking-tight text-[#1C1916]">
               一隅
             </span>
           </a>
 
-          {/* Compact 4-Step Workflow */}
+          {/* Center: Clean Editorial Underline Nav (Strictly Centered) */}
           <nav
             aria-label="主工作流导航"
-            className="hidden md:flex items-center p-1 bg-[#EBE5DA]/90 border border-[#DED7C8] shadow-tray-inset rounded-lg"
+            className="hidden md:flex items-center h-full gap-8"
           >
-            {WORKFLOW_STEPS.map((item, idx) => {
+            {WORKFLOW_STEPS.map((item) => {
               const isCurrent = activeTab === item.id;
               return (
-                <React.Fragment key={item.id}>
-                  {idx > 0 && (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  className={`relative h-full inline-flex items-center px-1 text-[0.875rem] tracking-wide cursor-pointer ${
+                    isCurrent
+                      ? 'text-[#1C1916] font-semibold'
+                      : 'text-[#686056] hover:text-[#1C1916] font-normal'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isCurrent && (
                     <span
                       aria-hidden="true"
-                      className="w-2.5 h-[1px] bg-[#DED7C8] mx-0.5 shrink-0"
+                      className="absolute bottom-[-1px] inset-x-0 h-[2px] bg-[#8C2D28] rounded-full"
                     />
                   )}
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    aria-current={isCurrent ? 'page' : undefined}
-                    className={`min-h-[34px] px-3.5 py-1 rounded-[6px] inline-flex items-center gap-1.5 text-[0.8125rem] cursor-pointer ${
-                      isCurrent
-                        ? 'bg-[#1C1916] text-[#FCFBF8] font-medium shadow-xs'
-                        : 'text-[#686056] hover:text-[#1C1916]'
-                    }`}
-                  >
-                    <span
-                      className={`font-serif-cn text-[0.6875rem] ${
-                        isCurrent ? 'text-[#E6C280]' : 'text-[#8C2D28]/75'
-                      }`}
-                    >
-                      {item.stepNum}
-                    </span>
-                    <span>{item.label}</span>
-                  </button>
-                </React.Fragment>
+                </button>
               );
             })}
           </nav>
 
-          {/* Compact Right Archive Link */}
-          <div className="flex items-center shrink-0">
+          {/* Right: Lightweight Unboxed Archive Link */}
+          <div className="justify-self-end flex items-center h-full shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('library')}
               aria-current={activeTab === 'library' ? 'page' : undefined}
-              className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md border text-[0.75rem] font-medium cursor-pointer ${
+              className={`group relative h-full inline-flex items-center gap-1.5 px-1 text-[0.8125rem] cursor-pointer ${
                 activeTab === 'library'
-                  ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916]'
-                  : 'bg-[#FCFBF8] text-[#1C1916] border-[#DED7C8] shadow-surface-inset hover:bg-white'
+                  ? 'text-[#1C1916] font-semibold'
+                  : 'text-[#686056] hover:text-[#1C1916] font-medium'
               }`}
             >
               <FolderHeart
-                className={`w-3.5 h-3.5 ${
-                  activeTab === 'library' ? 'text-[#E6C280]' : 'text-[#8C2D28]'
+                className={`w-[15px] h-[15px] transition-colors ${
+                  activeTab === 'library'
+                    ? 'text-[#8C2D28]'
+                    : 'text-[#686056] group-hover:text-[#8C2D28]'
                 }`}
               />
               <span>藏珍</span>
-              <span className="font-mono-num text-[0.6875rem] opacity-75">
+              <span
+                className={`px-1.5 py-0.5 rounded-full font-mono-num text-[0.6875rem] leading-none transition-colors ${
+                  activeTab === 'library'
+                    ? 'bg-[#8C2D28] text-[#FCFBF8]'
+                    : 'bg-[#E6DFD1] text-[#686056] group-hover:text-[#1C1916]'
+                }`}
+              >
                 {savedWorks.length}
               </span>
+              {activeTab === 'library' && (
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-[-1px] inset-x-0 h-[2px] bg-[#8C2D28] rounded-full"
+                />
+              )}
             </button>
           </div>
         </div>
