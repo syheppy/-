@@ -50,6 +50,7 @@ import {
   ColorStyle,
   GlassTexture,
   PatternId,
+  QuadCorners,
   STAINED_GLASS_COLORS,
 } from './yiyuLogic';
 
@@ -65,6 +66,8 @@ export interface RealWindowMeta {
   shortOrigin: string;
   aspectMode: WindowAspectMode;
   canCropHalfOnNarrow: boolean;
+  /** True pixel aspect ratio string (width / height) of the rectified museum window */
+  naturalAspect: string;
   /** Authentic optical caustic colors [primary, secondary, accent, warm/neutral] */
   dominantColors: [string, string, string, string];
 }
@@ -93,6 +96,7 @@ export const REAL_WINDOW_ASSETS: Record<PatternId, RealWindowMeta> = {
     shortOrigin: '西关满洲窗实拍',
     aspectMode: 'pair',
     canCropHalfOnNarrow: true,
+    naturalAspect: '760 / 980',
     dominantColors: ['#C83830', '#E3A43B', '#2464C2', '#3B8A56'],
   },
   octagon: {
@@ -105,6 +109,7 @@ export const REAL_WINDOW_ASSETS: Record<PatternId, RealWindowMeta> = {
     shortOrigin: '蚀刻车花彩窗实拍',
     aspectMode: 'single',
     canCropHalfOnNarrow: false,
+    naturalAspect: '720 / 920',
     dominantColors: ['#B32B24', '#1F48B8', '#D19B2C', '#2B7A4B'],
   },
   'diamond-lattice': {
@@ -117,6 +122,7 @@ export const REAL_WINDOW_ASSETS: Record<PatternId, RealWindowMeta> = {
     shortOrigin: '余荫山房实拍',
     aspectMode: 'single',
     canCropHalfOnNarrow: false,
+    naturalAspect: '720 / 960',
     dominantColors: ['#29A8E8', '#1D4ED8', '#8BD9F7', '#F2EFE9'],
   },
   'arch-transom': {
@@ -129,6 +135,7 @@ export const REAL_WINDOW_ASSETS: Record<PatternId, RealWindowMeta> = {
     shortOrigin: '余荫山房拱券实拍',
     aspectMode: 'single',
     canCropHalfOnNarrow: false,
+    naturalAspect: '640 / 1020',
     dominantColors: ['#D95B26', '#E8B638', '#2260C8', '#2BA884'],
   },
   sunburst: {
@@ -141,6 +148,7 @@ export const REAL_WINDOW_ASSETS: Record<PatternId, RealWindowMeta> = {
     shortOrigin: '余荫山房花窗实拍',
     aspectMode: 'single',
     canCropHalfOnNarrow: false,
+    naturalAspect: '680 / 960',
     dominantColors: ['#C4363A', '#F0B23A', '#2678D4', '#2EA88E'],
   },
   'ruyi-calyx': {
@@ -153,6 +161,7 @@ export const REAL_WINDOW_ASSETS: Record<PatternId, RealWindowMeta> = {
     shortOrigin: '清晖园实拍',
     aspectMode: 'pair',
     canCropHalfOnNarrow: false,
+    naturalAspect: '720 / 820',
     dominantColors: ['#C83B52', '#2656E8', '#E8EEF5', '#F4EFE6'],
   },
   swastika: {
@@ -164,7 +173,8 @@ export const REAL_WINDOW_ASSETS: Record<PatternId, RealWindowMeta> = {
     origin: '卢家大屋 · 铁花卷草蓝玻满洲窗',
     shortOrigin: '铁花蓝玻实拍',
     aspectMode: 'pair',
-    canCropHalfOnNarrow: true,
+    canCropHalfOnNarrow: false,
+    naturalAspect: '840 / 760',
     dominantColors: ['#264BB5', '#B04238', '#C69546', '#336E52'],
   },
   'ice-crack': {
@@ -177,6 +187,7 @@ export const REAL_WINDOW_ASSETS: Record<PatternId, RealWindowMeta> = {
     shortOrigin: '磨砂海棠实拍',
     aspectMode: 'pair',
     canCropHalfOnNarrow: true,
+    naturalAspect: '700 / 940',
     dominantColors: ['#A82C32', '#E8D9BE', '#2446A8', '#F2EBE0'],
   },
 };
@@ -207,9 +218,15 @@ export interface WindowSashLayout {
 export function resolveWindowSashLayout(
   meta: RealWindowMeta,
   winWidthPx: number,
-  winHeightPx: number
+  winHeightPx: number,
+  corners?: QuadCorners
 ): WindowSashLayout {
   const ratio = winWidthPx / Math.max(1, winHeightPx);
+  // Do not crop half on perspective-foreshortened side-wall windows (e.g. urban-village-flat where top rail slopes strongly)
+  const isPerspectiveSideWall = corners
+    ? Math.abs(corners.tr.y - corners.tl.y) >= 6 || Math.abs(corners.br.y - corners.bl.y) >= 6
+    : false;
+
   if (meta.aspectMode === 'single') {
     return {
       paneCols: ratio > 1.05 ? 2 : 1,
@@ -218,7 +235,8 @@ export function resolveWindowSashLayout(
   }
   return {
     paneCols: 1,
-    cropHalfSingleSash: meta.canCropHalfOnNarrow && ratio < 0.56,
+    cropHalfSingleSash:
+      meta.canCropHalfOnNarrow && !isPerspectiveSideWall && ratio < 0.56,
   };
 }
 

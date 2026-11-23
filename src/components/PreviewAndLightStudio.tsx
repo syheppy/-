@@ -164,7 +164,8 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
   const sashLayout = resolveWindowSashLayout(
     realWindowAsset,
     (winWidth / 100) * stageSize.width,
-    (winHeight / 100) * stageSize.height
+    (winHeight / 100) * stageSize.height,
+    corners
   );
   const paneCount = sashLayout.paneCols;
   const gridClass =
@@ -703,7 +704,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                         src={realWindowAsset.glassSrc}
                         alt=""
                         aria-hidden="true"
-                        className="w-full h-full object-cover object-center"
+                        className="w-full h-full object-fill"
                       />
                     </div>
                   ))}
@@ -760,7 +761,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                         src={realWindowAsset.glassSrc}
                         alt=""
                         aria-hidden="true"
-                        className="w-full h-full object-cover object-center"
+                        className="w-full h-full object-fill"
                       />
                     </div>
                   ))}

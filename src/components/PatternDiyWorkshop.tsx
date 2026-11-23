@@ -261,11 +261,14 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
             </div>
 
             {effectiveStageLayout === 'single' ? (
-              <div className="w-full max-w-[248px] sm:max-w-[268px] space-y-2">
+              <div className="w-full max-w-[260px] space-y-2 flex flex-col items-center">
                 <div
                   key={`${patternId}-${glassTexture}`}
-                  style={backlitBackdropStyle}
-                  className="relative isolate w-full aspect-[4/5] shadow-[0_16px_34px_-12px_rgba(28,25,22,0.34)] rounded-[3px] overflow-hidden border-2 border-[#3A2416] optical-crossfade"
+                  style={{
+                    ...backlitBackdropStyle,
+                    aspectRatio: realWindowAsset.naturalAspect,
+                  }}
+                  className="relative isolate w-full max-h-[330px] shadow-[0_16px_34px_-12px_rgba(28,25,22,0.34)] rounded-[3px] overflow-hidden border-2 border-[#3A2416] optical-crossfade"
                 >
                   <RealManchurianWindowLayer
                     patternId={patternId}

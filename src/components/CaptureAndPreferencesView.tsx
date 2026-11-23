@@ -159,7 +159,8 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
   const sashLayout = resolveWindowSashLayout(
     realWindowAsset,
     (winWidth / 100) * stageSize.width,
-    (winHeight / 100) * stageSize.height
+    (winHeight / 100) * stageSize.height,
+    corners
   );
   const paneCount = sashLayout.paneCols;
   const gridClass =

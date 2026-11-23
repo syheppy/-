@@ -91,23 +91,8 @@ export const RealManchurianWindowLayer: React.FC<RealManchurianWindowLayerProps>
     if (!cached) return;
 
     const rect = containerRef.current.getBoundingClientRect();
-    const cx = (e.clientX - rect.left) / Math.max(1, rect.width);
-    const cy = (e.clientY - rect.top) / Math.max(1, rect.height);
-
-    // Map click coordinate accurately through object-cover aspect cropping
-    const containerAspect = rect.width / Math.max(1, rect.height);
-    const imgAspect = cached.width / Math.max(1, cached.height);
-    let u = cx;
-    let v = cy;
-    if (containerAspect > imgAspect) {
-      // Top/bottom cropped
-      const visibleH = imgAspect / containerAspect;
-      v = (1 - visibleH) / 2 + cy * visibleH;
-    } else {
-      // Left/right cropped
-      const visibleW = containerAspect / imgAspect;
-      u = (1 - visibleW) / 2 + cx * visibleW;
-    }
+    const u = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const v = (e.clientY - rect.top) / Math.max(1, rect.height);
 
     const px = Math.max(0, Math.min(cached.width - 1, Math.floor(u * cached.width)));
     const py = Math.max(0, Math.min(cached.height - 1, Math.floor(v * cached.height)));
@@ -164,7 +149,7 @@ export const RealManchurianWindowLayer: React.FC<RealManchurianWindowLayerProps>
             alt=""
             aria-hidden="true"
             draggable={false}
-            className="absolute inset-0 w-full h-full object-cover object-center optical-layer-transition"
+            className="absolute inset-0 w-full h-full object-fill optical-layer-transition"
             style={{
               opacity: glassOpacity,
               filter: combinedGlassFilter || undefined,
@@ -203,7 +188,7 @@ export const RealManchurianWindowLayer: React.FC<RealManchurianWindowLayerProps>
                 y="0"
                 width="100"
                 height="100"
-                preserveAspectRatio="xMidYMid slice"
+                preserveAspectRatio="none"
                 filter={`url(#${recolorFilterId})`}
               />
             </svg>
@@ -214,7 +199,7 @@ export const RealManchurianWindowLayer: React.FC<RealManchurianWindowLayerProps>
               alt=""
               aria-hidden="true"
               draggable={false}
-              className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+              className="absolute inset-0 w-full h-full object-fill pointer-events-none"
               style={{
                 mixBlendMode: 'overlay',
                 opacity: glassTexture === 'frosted-matte' ? 0.56 : 0.78,
@@ -250,7 +235,7 @@ export const RealManchurianWindowLayer: React.FC<RealManchurianWindowLayerProps>
               y="0"
               width="100"
               height="100"
-              preserveAspectRatio="xMidYMid slice"
+              preserveAspectRatio="none"
               filter={`url(#${highlightFilterId})`}
             />
           </svg>
@@ -261,7 +246,7 @@ export const RealManchurianWindowLayer: React.FC<RealManchurianWindowLayerProps>
           src={asset.woodSrc}
           alt={asset.origin}
           draggable={false}
-          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+          className="absolute inset-0 w-full h-full object-fill pointer-events-none"
           style={{
             opacity: 0.99,
             filter: woodFilter || undefined,
