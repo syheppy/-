@@ -199,7 +199,19 @@ export default function App() {
       const raw = localStorage.getItem('yiyu_saved_works_v2');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Deduplicate any legacy repeated saved schemes (e.g. repeated '浮光掠影 · 极简低成本焕新')
+          const seen = new Set<string>();
+          const deduped: SavedWorkItem[] = [];
+          for (const item of parsed as SavedWorkItem[]) {
+            const key = `${item.type}|${item.title}|${item.patternId}|${item.sceneName}|${item.glassTexture}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              deduped.push(item);
+            }
+          }
+          if (deduped.length > 0) return deduped;
+        }
       }
     } catch {
       // ignore
@@ -292,8 +304,17 @@ export default function App() {
     );
     const totalPrice = items.reduce((sum, i) => sum + i.price, 0);
 
+    const existingIdx = savedWorks.findIndex(
+      (w) =>
+        w.type === 'scheme' &&
+        w.patternId === current.patternId &&
+        w.sceneName === selectedScene.name &&
+        w.glassTexture === current.glassTexture &&
+        Boolean(w.useCustomColors) === Boolean(current.useCustomColors)
+    );
+
     const newEntry: SavedWorkItem = {
-      id: `scheme-${Date.now()}`,
+      id: existingIdx >= 0 ? savedWorks[existingIdx].id : `scheme-${Date.now()}`,
       type: 'scheme',
       title: current.title,
       createdAt: getTodayDateStr(),
@@ -310,8 +331,15 @@ export default function App() {
       note: current.designNote,
     };
 
-    setSavedWorks([newEntry, ...savedWorks]);
-    showNotice('已收藏');
+    if (existingIdx >= 0) {
+      const next = [...savedWorks];
+      next.splice(existingIdx, 1);
+      setSavedWorks([newEntry, ...next]);
+      showNotice('已更新收藏');
+    } else {
+      setSavedWorks([newEntry, ...savedWorks]);
+      showNotice('已收藏');
+    }
   };
 
   const handleSaveDiyWork = (customTitle: string) => {
@@ -322,8 +350,17 @@ export default function App() {
     const patternMeta =
       PATTERN_TEMPLATES.find((p) => p.id === diyPatternId) || PATTERN_TEMPLATES[0];
 
+    const existingIdx = savedWorks.findIndex(
+      (w) =>
+        w.type === 'diy-pattern' &&
+        w.title === customTitle &&
+        w.patternId === diyPatternId &&
+        w.sceneName === selectedScene.name &&
+        w.glassTexture === diyTexture
+    );
+
     const newEntry: SavedWorkItem = {
-      id: `diy-${Date.now()}`,
+      id: existingIdx >= 0 ? savedWorks[existingIdx].id : `diy-${Date.now()}`,
       type: 'diy-pattern',
       title: customTitle,
       createdAt: getTodayDateStr(),
@@ -340,8 +377,15 @@ export default function App() {
       note: `${patternMeta.name} ${diyDimensionsCm.width}×${diyDimensionsCm.height}cm`,
     };
 
-    setSavedWorks([newEntry, ...savedWorks]);
-    showNotice('已收藏作品');
+    if (existingIdx >= 0) {
+      const next = [...savedWorks];
+      next.splice(existingIdx, 1);
+      setSavedWorks([newEntry, ...next]);
+      showNotice('已更新作品');
+    } else {
+      setSavedWorks([newEntry, ...savedWorks]);
+      showNotice('已收藏作品');
+    }
   };
 
   const handleLoadWorkToPreview = (work: SavedWorkItem) => {

@@ -27,6 +27,7 @@ import {
   resolveWindowSashLayout,
 } from '../utils/realWindows';
 import { RealManchurianWindowLayer } from './RealManchurianWindowLayer';
+import flatPlantFgUrl from '../assets/images/flat_plant_fg.webp';
 
 interface CaptureAndPreferencesViewProps {
   selectedScene: WindowScenePreset;
@@ -392,9 +393,61 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                     }}
                   />
 
-                  {/* 2. Dual-Layer Translucent Stained Glass + Opaque Real Carved Rosewood */}
+                  {/* 2A. Optical Transmission Stained-Glass Plane (True Subtractive Multiply) */}
                   <div
-                    key={previewCrossfadeKey}
+                    key={`${previewCrossfadeKey}-glass`}
+                    style={{
+                      width: `${stageSize.width}px`,
+                      height: `${stageSize.height}px`,
+                      transformOrigin: '0 0',
+                      transform: perspectiveMatrix,
+                      mixBlendMode: 'multiply',
+                    }}
+                    className={`absolute top-0 left-0 grid ${gridClass} optical-crossfade`}
+                  >
+                    {Array.from({ length: paneCount }).map((_, paneIdx) => (
+                      <RealManchurianWindowLayer
+                        key={paneIdx}
+                        patternId={previewPatternId}
+                        glassTexture="water-ripple"
+                        mode="window"
+                        layer="glass"
+                        glassOpacity={preferences.colorStyle === 'frosted-clear' ? 0.84 : 0.94}
+                        glassFilter={colorStyleFilter}
+                        cropHalfSingleSash={sashLayout.cropHalfSingleSash}
+                      />
+                    ))}
+                  </div>
+
+                  {/* 2B. Subtle Frosted Daylight Scatter Pass */}
+                  <div
+                    key={`${previewCrossfadeKey}-scatter`}
+                    style={{
+                      width: `${stageSize.width}px`,
+                      height: `${stageSize.height}px`,
+                      transformOrigin: '0 0',
+                      transform: perspectiveMatrix,
+                      opacity: selectedScene.id === 'street-narrow-nosill' ? 0.24 : 0.16,
+                    }}
+                    className={`absolute top-0 left-0 grid ${gridClass} optical-crossfade`}
+                  >
+                    {Array.from({ length: paneCount }).map((_, paneIdx) => (
+                      <RealManchurianWindowLayer
+                        key={paneIdx}
+                        patternId={previewPatternId}
+                        glassTexture="water-ripple"
+                        mode="window"
+                        layer="glass"
+                        glassOpacity={1}
+                        glassFilter={colorStyleFilter}
+                        cropHalfSingleSash={sashLayout.cropHalfSingleSash}
+                      />
+                    ))}
+                  </div>
+
+                  {/* 2C. Decontaminated Carved Rosewood Frame & Mullions Plane */}
+                  <div
+                    key={`${previewCrossfadeKey}-wood`}
                     style={{
                       width: `${stageSize.width}px`,
                       height: `${stageSize.height}px`,
@@ -409,14 +462,28 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                         patternId={previewPatternId}
                         glassTexture="water-ripple"
                         mode="window"
-                        glassOpacity={preferences.colorStyle === 'frosted-clear' ? 0.84 : 0.92}
-                        glassFilter={colorStyleFilter}
+                        layer="wood"
                         cropHalfSingleSash={sashLayout.cropHalfSingleSash}
                       />
                     ))}
                   </div>
 
-                  {/* 3. Recessed Sash Rebate Inner Shadow */}
+                  {/* 2D. Physical Atmospheric Sky Halation / Light-Wrap Across Backlit Mullions */}
+                  <img
+                    src={activePhotoUrl}
+                    alt=""
+                    aria-hidden="true"
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                    style={{
+                      filter: 'blur(6px) brightness(1.14)',
+                      opacity: selectedScene.id === 'street-narrow-nosill' ? 0.11 : 0.16,
+                      mixBlendMode: 'screen',
+                      transform: 'scale(1.015)',
+                    }}
+                  />
+
+                  {/* 3. Subtle Recessed Architectural Top-Lintel Shadow */}
                   <div
                     style={{
                       width: `${stageSize.width}px`,
@@ -424,36 +491,18 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                       transformOrigin: '0 0',
                       transform: perspectiveMatrix,
                       boxShadow:
-                        'inset 0 6px 12px rgba(20,12,6,0.65), inset 0 -4px 10px rgba(20,12,6,0.48), inset 5px 0 11px rgba(20,12,6,0.48), inset -5px 0 11px rgba(20,12,6,0.48)',
+                        'inset 0 3px 6px rgba(28,18,10,0.28), inset 0 -1px 4px rgba(28,18,10,0.16), inset 2px 0 4px rgba(28,18,10,0.18), inset -2px 0 4px rgba(28,18,10,0.18)',
                     }}
                     className="absolute top-0 left-0"
                   />
                 </div>
 
-                {!selectedScene.customImageUrl && selectedScene.id === 'old-community-bay' && (
-                  <img
-                    src={activePhotoUrl}
-                    alt=""
-                    aria-hidden="true"
-                    referrerPolicy="no-referrer"
-                    className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                    style={{
-                      clipPath:
-                        'polygon(65.2% 58.5%, 67.4% 58.0%, 67.4% 63.6%, 65.2% 63.6%)',
-                    }}
-                  />
-                )}
                 {!selectedScene.customImageUrl && selectedScene.id === 'urban-village-flat' && (
                   <img
-                    src={activePhotoUrl}
+                    src={flatPlantFgUrl}
                     alt=""
                     aria-hidden="true"
-                    referrerPolicy="no-referrer"
                     className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                    style={{
-                      clipPath:
-                        'polygon(88.5% 54.0%, 100% 54.0%, 100% 72.0%, 88.5% 72.0%)',
-                    }}
                   />
                 )}
               </>

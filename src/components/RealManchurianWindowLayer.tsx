@@ -13,6 +13,8 @@ export interface RealManchurianWindowLayerProps {
   useCustomColors?: boolean;
   /** 'window' = translucent over real room outdoor sky/trees; 'specimen' = backlit showcase in DIY/cards */
   mode?: 'window' | 'specimen';
+  /** Render both layers together (default) or split glass vs wood so parent perspective planes can apply optical multiply! */
+  layer?: 'all' | 'glass' | 'wood';
   /** CSS filter applied to glass layer (color style / time-of-day warmth / texture blur) */
   glassFilter?: string;
   /** CSS filter applied to opaque carved wood frame (e.g. night dimming / subtle warmth) */
@@ -40,6 +42,7 @@ export const RealManchurianWindowLayer: React.FC<RealManchurianWindowLayerProps>
   regionColors,
   useCustomColors = false,
   mode = 'window',
+  layer = 'all',
   glassFilter,
   woodFilter,
   glassOpacity = 1,
@@ -133,6 +136,9 @@ export const RealManchurianWindowLayer: React.FC<RealManchurianWindowLayerProps>
     ? 'absolute top-0 left-0 w-[200%] h-full'
     : 'absolute inset-0 w-full h-full';
 
+  const renderGlass = layer === 'all' || layer === 'glass';
+  const renderWood = layer === 'all' || layer === 'wood';
+
   return (
     <div
       ref={containerRef}
@@ -143,73 +149,74 @@ export const RealManchurianWindowLayer: React.FC<RealManchurianWindowLayerProps>
     >
       <div className={innerFrameClass}>
         {/* LAYER 1: Physically Translucent Stained Glass (lets outdoor sky & trees shine through!) */}
-        {!useCustomColors ? (
-          <img
-            src={asset.glassSrc}
-            alt=""
-            aria-hidden="true"
-            draggable={false}
-            className="absolute inset-0 w-full h-full object-fill optical-layer-transition"
-            style={{
-              opacity: glassOpacity,
-              filter: combinedGlassFilter || undefined,
-            }}
-          />
-        ) : (
-          <div
-            className="absolute inset-0 w-full h-full isolate optical-layer-transition"
-            style={{
-              opacity: glassOpacity,
-              filter: combinedGlassFilter || undefined,
-            }}
-          >
-            {/* Live GPU 4-Region Recolored Stained-Glass Channel */}
-            <svg
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full"
-            >
-              <defs>
-                <filter
-                  id={recolorFilterId}
-                  x="0%"
-                  y="0%"
-                  width="100%"
-                  height="100%"
-                  colorInterpolationFilters="sRGB"
-                >
-                  <feColorMatrix type="matrix" values={recolorMatrix} />
-                </filter>
-              </defs>
-              <image
-                href={asset.regionsSrc}
-                x="0"
-                y="0"
-                width="100"
-                height="100"
-                preserveAspectRatio="none"
-                filter={`url(#${recolorFilterId})`}
-              />
-            </svg>
-
-            {/* Real Photographed Cathedral Glass Patina, Hand-Rolled Ripples & Bevel Shading */}
+        {renderGlass &&
+          (!useCustomColors ? (
             <img
-              src={asset.lumaSrc}
+              src={asset.glassSrc}
               alt=""
               aria-hidden="true"
               draggable={false}
-              className="absolute inset-0 w-full h-full object-fill pointer-events-none"
+              className="absolute inset-0 w-full h-full object-fill optical-layer-transition"
               style={{
-                mixBlendMode: 'overlay',
-                opacity: glassTexture === 'frosted-matte' ? 0.56 : 0.78,
+                opacity: glassOpacity,
+                filter: combinedGlassFilter || undefined,
               }}
             />
-          </div>
-        )}
+          ) : (
+            <div
+              className="absolute inset-0 w-full h-full isolate optical-layer-transition"
+              style={{
+                opacity: glassOpacity,
+                filter: combinedGlassFilter || undefined,
+              }}
+            >
+              {/* Live GPU 4-Region Recolored Stained-Glass Channel */}
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full"
+              >
+                <defs>
+                  <filter
+                    id={recolorFilterId}
+                    x="0%"
+                    y="0%"
+                    width="100%"
+                    height="100%"
+                    colorInterpolationFilters="sRGB"
+                  >
+                    <feColorMatrix type="matrix" values={recolorMatrix} />
+                  </filter>
+                </defs>
+                <image
+                  href={asset.regionsSrc}
+                  x="0"
+                  y="0"
+                  width="100"
+                  height="100"
+                  preserveAspectRatio="none"
+                  filter={`url(#${recolorFilterId})`}
+                />
+              </svg>
+
+              {/* Real Photographed Cathedral Glass Patina, Hand-Rolled Ripples & Bevel Shading */}
+              <img
+                src={asset.lumaSrc}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="absolute inset-0 w-full h-full object-fill pointer-events-none"
+                style={{
+                  mixBlendMode: 'overlay',
+                  opacity: glassTexture === 'frosted-matte' ? 0.56 : 0.78,
+                }}
+              />
+            </div>
+          ))}
 
         {/* Optional subtle region zone shimmer in Workshop */}
-        {highlightRegion && (
+        {renderGlass && highlightRegion && (
           <svg
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
@@ -242,16 +249,18 @@ export const RealManchurianWindowLayer: React.FC<RealManchurianWindowLayerProps>
         )}
 
         {/* LAYER 2: Opaque Real Photographed Carved Rosewood Frame, Mullions & Etched Filigree */}
-        <img
-          src={asset.woodSrc}
-          alt={asset.origin}
-          draggable={false}
-          className="absolute inset-0 w-full h-full object-fill pointer-events-none"
-          style={{
-            opacity: 0.99,
-            filter: woodFilter || undefined,
-          }}
-        />
+        {renderWood && (
+          <img
+            src={asset.woodSrc}
+            alt={asset.origin}
+            draggable={false}
+            className="absolute inset-0 w-full h-full object-fill pointer-events-none"
+            style={{
+              opacity: 0.99,
+              filter: woodFilter || undefined,
+            }}
+          />
+        )}
       </div>
     </div>
   );

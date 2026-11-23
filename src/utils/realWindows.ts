@@ -122,8 +122,8 @@ export const REAL_WINDOW_ASSETS: Record<PatternId, RealWindowMeta> = {
     shortOrigin: '余荫山房实拍',
     aspectMode: 'single',
     canCropHalfOnNarrow: false,
-    naturalAspect: '720 / 960',
-    dominantColors: ['#29A8E8', '#1D4ED8', '#8BD9F7', '#F2EFE9'],
+    naturalAspect: '580 / 960',
+    dominantColors: ['#3B6CE8', '#2448C8', '#8CC8F7', '#F4F2EC'],
   },
   'arch-transom': {
     src: archTransomImg,
@@ -135,8 +135,8 @@ export const REAL_WINDOW_ASSETS: Record<PatternId, RealWindowMeta> = {
     shortOrigin: '余荫山房拱券实拍',
     aspectMode: 'single',
     canCropHalfOnNarrow: false,
-    naturalAspect: '680 / 940',
-    dominantColors: ['#D95B26', '#E8B638', '#2260C8', '#2BA884'],
+    naturalAspect: '520 / 960',
+    dominantColors: ['#DA3A2A', '#E09F38', '#2858DC', '#2CA882'],
   },
   sunburst: {
     src: sunburstImg,
@@ -149,7 +149,7 @@ export const REAL_WINDOW_ASSETS: Record<PatternId, RealWindowMeta> = {
     aspectMode: 'pair',
     canCropHalfOnNarrow: true,
     naturalAspect: '660 / 940',
-    dominantColors: ['#D8A032', '#1C85A8', '#E6DFD2', '#266C85'],
+    dominantColors: ['#D49B38', '#1484AD', '#E8E4DA', '#266C85'],
   },
   'ruyi-calyx': {
     src: ruyiCalyxImg,
@@ -161,8 +161,8 @@ export const REAL_WINDOW_ASSETS: Record<PatternId, RealWindowMeta> = {
     shortOrigin: '清晖园团寿实拍',
     aspectMode: 'single',
     canCropHalfOnNarrow: false,
-    naturalAspect: '680 / 820',
-    dominantColors: ['#C83B52', '#2656E8', '#E8EEF5', '#F4EFE6'],
+    naturalAspect: '700 / 860',
+    dominantColors: ['#D84862', '#2E5BF0', '#EAF0F6', '#F4EFE6'],
   },
   swastika: {
     src: swastikaImg,

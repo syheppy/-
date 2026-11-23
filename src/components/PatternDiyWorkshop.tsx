@@ -268,7 +268,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     ...backlitBackdropStyle,
                     aspectRatio: realWindowAsset.naturalAspect,
                   }}
-                  className="relative isolate w-full max-h-[330px] shadow-[0_16px_34px_-12px_rgba(28,25,22,0.34)] rounded-[3px] overflow-hidden border-2 border-[#3A2416] optical-crossfade"
+                  className="relative isolate h-[330px] w-auto max-w-full shadow-[0_16px_34px_-12px_rgba(28,25,22,0.34)] rounded-[3px] overflow-hidden border-2 border-[#3A2416] optical-crossfade"
                 >
                   <RealManchurianWindowLayer
                     patternId={patternId}

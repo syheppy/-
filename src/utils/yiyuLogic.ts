@@ -1101,18 +1101,34 @@ export function generateRenovationSchemes(
     'decor-suncatcher-chime',
   ];
 
-  const scenarioTitleMap: Record<UsageScenario, string> = {
-    'tea-daydream': '竹影茶歇 · 岭南午后慢时光',
-    'reading-work': '澄明书斋 · 柔光防眩阅读角',
-    'privacy-shield': '雾隐西关 · 遮蔽杂景留清光',
-    'night-vibe': '夜阑海棠 · 暖光微醺小酌隅',
+  const scenarioShortMap: Record<UsageScenario, string> = {
+    'tea-daydream': '竹影茶歇',
+    'reading-work': '澄明书斋',
+    'privacy-shield': '雾隐西关',
+    'night-vibe': '夜阑微醺',
   };
+
+  const sceneShortName =
+    scene.id === 'old-community-bay'
+      ? '南向飘窗'
+      : scene.id === 'urban-village-flat'
+      ? '单间平窗'
+      : scene.id === 'street-narrow-nosill'
+      ? '临街窄窗'
+      : scene.name.replace(/^实拍\s*·\s*/, '') || '定制窗景';
+
+  const getPatternShortName = (pid: PatternId) =>
+    (PATTERN_TEMPLATES.find((p) => p.id === pid)?.name || '满洲窗').replace(/纹$/, '');
+
+  const primaryName = getPatternShortName(primaryPatternId);
+  const secondaryName = getPatternShortName(secondaryPatternId);
+  const tertiaryName = getPatternShortName(tertiaryPatternId);
 
   return [
     {
       id: 'scheme-a',
       code: '方案一 · 首选推荐',
-      title: scenarioTitleMap[scenario],
+      title: `${scenarioShortMap[scenario]} · ${primaryName}${sceneShortName}`,
       subtitle: `适配${scene.sillLabel} · 精准贴合当前预算与喜好`,
       patternId: primaryPatternId,
       glassTexture: colorStyle === 'frosted-clear' ? 'frosted-matte' : 'water-ripple',
@@ -1128,13 +1144,13 @@ export function generateRenovationSchemes(
     {
       id: 'scheme-b',
       code: '方案二 · 轻盈光影',
-      title: '浮光掠影 · 极简低成本焕新',
+      title: `${secondaryName}清光 · ${sceneShortName}`,
       subtitle: '保留中央开阔视野 · 四周彩玻点缀氛围',
       patternId: secondaryPatternId,
       glassTexture: 'crystal',
       regionColors: getPalette(secondaryPatternId, colorStyle === 'classic-contrast' ? 'modern-muted' : colorStyle),
       itemIds: Array.from(new Set(schemeBItems)),
-      designNote: '中央八角/海棠留白保证阴天室内采光率，边缘广式彩玻在晴天形成画框式彩色投影。',
+      designNote: '中央通透留白保证阴天室内采光率，四周广式彩玻在晴天形成画框式彩色光影。',
       privacyRating: '70% 半透留白',
       lightPlayRating: '全天候通透 · 适合朝北或低楼层',
       estimatedMinutes: 10,
@@ -1142,7 +1158,7 @@ export function generateRenovationSchemes(
     {
       id: 'scheme-c',
       code: '方案三 · 深度广式美学',
-      title: '西关旧梦 · 全天候昼夜双景角',
+      title: `${tertiaryName}旧梦 · ${sceneShortName}`,
       subtitle: '日间彩玻滤光 · 夜间胡桃木灯影伴读',
       patternId: tertiaryPatternId,
       glassTexture: 'water-ripple',

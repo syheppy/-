@@ -25,6 +25,7 @@ import {
   resolveWindowSashLayout,
 } from '../utils/realWindows';
 import { RealManchurianWindowLayer } from './RealManchurianWindowLayer';
+import flatPlantFgUrl from '../assets/images/flat_plant_fg.webp';
 
 interface PreviewAndLightStudioProps {
   scene: WindowScenePreset;
@@ -646,9 +647,72 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                   />
                 )}
 
-                {/* 2. Dual-Layer Real Carved Rosewood + Translucent Stained Glass (Aspect-Adapted) */}
+                {/* 2A. Optical Transmission Stained-Glass Plane (True Subtractive Multiply over Outdoor Sky & Trees!) */}
                 <div
-                  key={windowCrossfadeKey}
+                  key={`${windowCrossfadeKey}-glass`}
+                  style={{
+                    width: `${stageSize.width}px`,
+                    height: `${stageSize.height}px`,
+                    transformOrigin: '0 0',
+                    transform: perspectiveMatrix,
+                    mixBlendMode: isNightMode ? 'normal' : 'multiply',
+                  }}
+                  className={`absolute top-0 left-0 grid ${gridClass} optical-crossfade`}
+                >
+                  {Array.from({ length: paneCount }).map((_, paneIdx) => (
+                    <RealManchurianWindowLayer
+                      key={paneIdx}
+                      patternId={activeScheme.patternId}
+                      glassTexture={activeScheme.glassTexture}
+                      regionColors={activeScheme.regionColors}
+                      useCustomColors={useCustomColors}
+                      mode="window"
+                      layer="glass"
+                      glassOpacity={isNightMode ? glassBaseOpacity * 0.78 : glassBaseOpacity}
+                      glassFilter={isNightMode ? glassNightFilter : glassDayFilter}
+                      cropHalfSingleSash={sashLayout.cropHalfSingleSash}
+                    />
+                  ))}
+                </div>
+
+                {/* 2B. Subtle Frosted Daylight Scatter Pass (keeps stained glass luminous over dark foliage/dusk) */}
+                {!isNightMode && (
+                  <div
+                    key={`${windowCrossfadeKey}-scatter`}
+                    style={{
+                      width: `${stageSize.width}px`,
+                      height: `${stageSize.height}px`,
+                      transformOrigin: '0 0',
+                      transform: perspectiveMatrix,
+                      opacity:
+                        activeScheme.glassTexture === 'frosted-matte'
+                          ? 0.28
+                          : scene.id === 'street-narrow-nosill'
+                          ? 0.24
+                          : 0.16,
+                    }}
+                    className={`absolute top-0 left-0 grid ${gridClass} optical-crossfade`}
+                  >
+                    {Array.from({ length: paneCount }).map((_, paneIdx) => (
+                      <RealManchurianWindowLayer
+                        key={paneIdx}
+                        patternId={activeScheme.patternId}
+                        glassTexture={activeScheme.glassTexture}
+                        regionColors={activeScheme.regionColors}
+                        useCustomColors={useCustomColors}
+                        mode="window"
+                        layer="glass"
+                        glassOpacity={1}
+                        glassFilter={glassDayFilter}
+                        cropHalfSingleSash={sashLayout.cropHalfSingleSash}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* 2C. Decontaminated Carved Rosewood Frame & Mullions Plane */}
+                <div
+                  key={`${windowCrossfadeKey}-wood`}
                   style={{
                     width: `${stageSize.width}px`,
                     height: `${stageSize.height}px`,
@@ -665,13 +729,29 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                       regionColors={activeScheme.regionColors}
                       useCustomColors={useCustomColors}
                       mode="window"
-                      glassOpacity={glassBaseOpacity}
-                      glassFilter={isNightMode ? glassNightFilter : glassDayFilter}
+                      layer="wood"
                       woodFilter={isNightMode ? woodNightFilter : woodDayFilter}
                       cropHalfSingleSash={sashLayout.cropHalfSingleSash}
                     />
                   ))}
                 </div>
+
+                {/* 2D. Physical Atmospheric Sky Halation / Light-Wrap Across Backlit Mullions */}
+                {!isNightMode && (
+                  <img
+                    src={activePhotoUrl}
+                    alt=""
+                    aria-hidden="true"
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                    style={{
+                      filter: `blur(6px) brightness(${(1.12 + noonFactor * 0.12).toFixed(2)})`,
+                      opacity: scene.id === 'street-narrow-nosill' ? 0.11 : 0.16,
+                      mixBlendMode: 'screen',
+                      transform: 'scale(1.015)',
+                    }}
+                  />
+                )}
 
                 {/* 3. Subtle Thick-Glass Edge Refraction Ghosting Layer (Glass Channel Only) */}
                 <div
@@ -842,7 +922,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                   </svg>
                 </div>
 
-                {/* 7. Recessed Architectural Sash Rebate Shadow */}
+                {/* 7. Subtle Recessed Architectural Top-Lintel Shadow (Zero Sticker Outline) */}
                 <div
                   style={{
                     width: `${stageSize.width}px`,
@@ -850,41 +930,20 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     transformOrigin: '0 0',
                     transform: perspectiveMatrix,
                     boxShadow:
-                      'inset 0 5px 10px rgba(20,12,6,0.62), inset 0 -3px 8px rgba(20,12,6,0.46), inset 4px 0 9px rgba(20,12,6,0.46), inset -4px 0 9px rgba(20,12,6,0.46)',
+                      'inset 0 3px 6px rgba(28,18,10,0.28), inset 0 -1px 4px rgba(28,18,10,0.16), inset 2px 0 4px rgba(28,18,10,0.18), inset -2px 0 4px rgba(28,18,10,0.18)',
                   }}
                   className="absolute top-0 left-0"
                 />
               </div>
 
-              {/* 8A. Foreground Brass Teapot Occlusion (Bay Window) */}
-              {!scene.customImageUrl && scene.id === 'old-community-bay' && (
-                <img
-                  src={activePhotoUrl}
-                  alt=""
-                  aria-hidden="true"
-                  referrerPolicy="no-referrer"
-                  className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                  style={{
-                    clipPath:
-                      'polygon(65.2% 58.5%, 67.4% 58.0%, 67.4% 63.6%, 65.2% 63.6%)',
-                    filter: isNightMode
-                      ? 'brightness(0.24) contrast(1.1) saturate(0.75)'
-                      : roomDayFilter,
-                  }}
-                />
-              )}
-
-              {/* 8B. Foreground Sill Plant Occlusion (Urban Village Flat) */}
+              {/* 8. Alpha-Matted Foreground Potted Plant Occlusion (Urban Village Flat — Zero White Box!) */}
               {!scene.customImageUrl && scene.id === 'urban-village-flat' && (
                 <img
-                  src={activePhotoUrl}
+                  src={flatPlantFgUrl}
                   alt=""
                   aria-hidden="true"
-                  referrerPolicy="no-referrer"
                   className="absolute inset-0 w-full h-full object-cover pointer-events-none"
                   style={{
-                    clipPath:
-                      'polygon(88.5% 54.0%, 100% 54.0%, 100% 72.0%, 88.5% 72.0%)',
                     filter: isNightMode
                       ? 'brightness(0.24) contrast(1.1) saturate(0.75)'
                       : roomDayFilter,
