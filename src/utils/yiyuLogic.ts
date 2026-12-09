@@ -253,7 +253,7 @@ export const WINDOW_SCENE_PRESETS: WindowScenePreset[] = [
     daylightStatus: '南向充足 · 10:00-16:00 漫射斜阳',
     orientation: '正南向 182°',
     outsideViewIssue: '旧木窗框午后直射刺眼，适合花格柔光滤镜',
-    imageUrl: '/src/assets/images/window_bay_sunlit_1794543959640.jpg',
+    imageUrl: './images/window_bay_sunlit_1794543959640.jpg',
     defaultCorners: {
       tl: { x: 43.4, y: 18.8 },
       tr: { x: 67.3, y: 18.8 },
@@ -271,7 +271,7 @@ export const WINDOW_SCENE_PRESETS: WindowScenePreset[] = [
     daylightStatus: '东向偏南 · 上午强光下午柔和',
     orientation: '东南向 115°',
     outsideViewIssue: '握手楼间距近，直视对楼防盗网与外立面',
-    imageUrl: '/src/assets/images/window_flat_rental_1794543959218.jpg',
+    imageUrl: './images/window_flat_rental_1794543959218.jpg',
     defaultCorners: {
       tl: { x: 76.5, y: 11.8 },
       tr: { x: 100.0, y: -3.2 },
@@ -289,7 +289,7 @@ export const WINDOW_SCENE_PRESETS: WindowScenePreset[] = [
     daylightStatus: '西向斜照 · 傍晚暮光浓烈',
     orientation: '西南偏西 245°',
     outsideViewIssue: '缺乏置物台面，夜间街灯易直入室内',
-    imageUrl: '/src/assets/images/window_narrow_dusk_1794543960728.jpg',
+    imageUrl: './images/window_narrow_dusk_1794543960728.jpg',
     defaultCorners: {
       tl: { x: 38.8, y: 9.0 },
       tr: { x: 62.1, y: 9.0 },
