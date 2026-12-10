@@ -1,20 +1,37 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# 一隅 · 满洲窗轻改造工作台
 
-# Run and deploy your AI Studio app
+面向租房与老屋窗景的**广式满洲窗轻改造与光影模拟工作台**。无需打孔动土，结合岭南传统套色蚀刻彩玻美学，帮助用户从实景拾窗、24 小时日光/夜灯模拟、四分区 DIY 调色裁切，到生成可带走的软装物料清单，一站式规划专属的岭南光影角落。
 
-This contains everything you need to run your app locally.
+> **在线预览**：https://syheppy.github.io/-/
 
-View your app in AI Studio: https://ai.studio/apps/8ed8bbd9-0368-4762-8f99-a1d701ca153f
+## 核心功能
 
-## Run Locally
+- **拾窗校准（壹 · 拾窗）**：支持老小区南向飘窗、城中村单间平窗、临街窄窗无窗台三种典型窗型预设，并支持本地相册上传或相机取景，四角透视校准精准贴合窗框，结合预算、使用场景与色系偏好一键生成 3 套改造方案。
+- **光影演播（贰 · 光影）**：采用双层实拍雕花木框 + 光学减色透射彩玻合成，支持 08:00–18:00 连续日光色温与窗台/墙面彩色光斑模拟、夜间 2700K 氛围灯效、水波纹/清透玻/细磨砂材质切换，以及原窗与改造后滑动对比。
+- **纹样工坊（叁 · 工坊）**：收录 8 款源自卢家大屋、余荫山房、顺德清晖园的广式满洲窗实拍纹样（十字海棠、万字不断、梅花冰裂、八角古钱、太阳放射、菱花套方、四合柿蒂、骑楼拱券），支持点击窗格实时四分区 GPU 调色与窗贴尺寸裁切算料。
+- **物料清单（肆 · 清单）**：自动汇总静电无胶窗贴、磁吸花格挂屏、无线氛围灯、折叠茶席等免打孔可带走软装，实时核算预算余量并支持一键导出清单文本。
+- **个人藏珍（藏珍）**：本地持久化收藏搭配方案与 DIY 纹样作品，支持随时回看预览、二次调色或复制微调。
 
-**Prerequisites:**  Node.js
+## 技术栈
 
+- React 19 + TypeScript + Vite 8
+- Tailwind CSS v4 + Lucide React
+- 纯前端 SVG `<feColorMatrix>` / `<feDisplacementMap>` 实时光学渲染与 CSS `matrix3d` 透视映射
+- GitHub Actions + GitHub Pages 自动构建部署
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## 本地运行
+
+```bash
+# 安装依赖
+npm install --legacy-peer-deps
+
+# 启动本地开发服务器（默认 http://localhost:3000/）
+npm run dev
+
+# 类型检查与单元测试
+npm run lint
+npx tsx --test src/utils/yiyuLogic.test.ts
+
+# 生产构建
+npm run build
+```
