@@ -185,30 +185,40 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
     activeStudioPanel === 'dimensions' ? 'grid' : stageLayout;
   const realWindowAsset = REAL_WINDOW_ASSETS[patternId];
 
-  // Soft sunlit architectural daylight backdrop behind the translucent specimen
+  // Soft sunlit architectural daylight backdrop behind the translucent specimen on the darkroom light-table
   const backlitBackdropStyle: React.CSSProperties = {
     background:
-      'radial-gradient(var(--in-oklab) ellipse 95% 85% at 50% 24%, #FFFDF8 0%, #EFE9DC 56%, #CFD7CB 100%)',
+      'radial-gradient(var(--in-oklab) ellipse 95% 85% at 50% 24%, #FFFDF7 0%, #EFE8DA 58%, #CFC7B8 100%)',
   };
 
   return (
     <div className="space-y-6">
       <h1 className="sr-only">纹样工坊</h1>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left 5 Cols: Real Interactive Cantonese Window Lightbox */}
-        <section className="lg:col-span-5 space-y-4">
-          <div className="bg-[#EBE5DA]/85 border border-[#DED7C8] shadow-tray-inset rounded-xl p-5 sm:p-6 flex flex-col items-center justify-center">
-            <div className="w-full flex items-center justify-between gap-2 mb-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
+        {/* Left 5 Cols: Real Interactive Cantonese Window Backlit Light-Table */}
+        <section className="lg:col-span-5 space-y-3.5">
+          <div className="relative overflow-hidden studio-panel rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-center">
+            {/* Soft Lightbox Ambient Glow Behind Window */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-10 top-16 bottom-16 rounded-full blur-3xl opacity-25"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(246,232,202,0.55) 0%, rgba(207,169,98,0.18) 55%, transparent 80%)',
+              }}
+            />
+
+            <div className="relative z-10 w-full flex items-center justify-between gap-2 mb-5">
               {/* Original vs Custom Color Live Toggle */}
-              <div className="inline-flex items-center p-0.5 bg-[#FCFBF8] border border-[#DED7C8] rounded-md text-[0.6875rem] shrink-0">
+              <div className="inline-flex items-center p-1 studio-tray rounded-xl text-[0.6875rem] shrink-0">
                 <button
                   type="button"
                   onClick={() => onChangeUseCustomColors(false)}
-                  className={`px-2 py-1 rounded-[4px] cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg cursor-pointer ${
                     !useCustomColors
-                      ? 'bg-[#1C1916] text-[#FCFBF8] font-medium'
-                      : 'text-[#686056] hover:text-[#1C1916]'
+                      ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35 font-medium'
+                      : 'text-[#8E8579] hover:text-[#F3ECE0]'
                   }`}
                 >
                   古窗原色
@@ -216,10 +226,10 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeUseCustomColors(true)}
-                  className={`px-2 py-1 rounded-[4px] cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg cursor-pointer ${
                     useCustomColors
-                      ? 'bg-[#8C2D28] text-[#FCFBF8] font-medium'
-                      : 'text-[#686056] hover:text-[#1C1916]'
+                      ? 'btn-lacquer text-[#F3ECE0] font-medium'
+                      : 'text-[#8E8579] hover:text-[#F3ECE0]'
                   }`}
                 >
                   自定调色
@@ -227,17 +237,17 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
               </div>
 
               {/* Single vs Tiled Grid Layout Toggle */}
-              <div className="inline-flex items-center p-0.5 bg-[#FCFBF8] border border-[#DED7C8] rounded-md text-[0.6875rem] shrink-0">
+              <div className="inline-flex items-center p-1 studio-tray rounded-xl text-[0.6875rem] shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     setActiveStudioPanel('color');
                     setStageLayout('single');
                   }}
-                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-[4px] cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg cursor-pointer ${
                     effectiveStageLayout === 'single'
-                      ? 'bg-[#1C1916] text-[#FCFBF8] font-medium'
-                      : 'text-[#686056]'
+                      ? 'bg-[#2B2621] text-[#CFA962] border border-[#CFA962]/35 font-medium'
+                      : 'text-[#8E8579] hover:text-[#F3ECE0]'
                   }`}
                 >
                   <Square className="w-3 h-3" />
@@ -246,10 +256,10 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                 <button
                   type="button"
                   onClick={() => setStageLayout('grid')}
-                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-[4px] cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg cursor-pointer ${
                     effectiveStageLayout === 'grid'
-                      ? 'bg-[#1C1916] text-[#FCFBF8] font-medium'
-                      : 'text-[#686056]'
+                      ? 'bg-[#2B2621] text-[#CFA962] border border-[#CFA962]/35 font-medium'
+                      : 'text-[#8E8579] hover:text-[#F3ECE0]'
                   }`}
                 >
                   <Grid className="w-3 h-3" />
@@ -261,14 +271,14 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
             </div>
 
             {effectiveStageLayout === 'single' ? (
-              <div className="w-full max-w-[260px] space-y-2 flex flex-col items-center">
+              <div className="relative z-10 w-full max-w-[270px] space-y-3 flex flex-col items-center">
                 <div
                   key={`${patternId}-${glassTexture}`}
                   style={{
                     ...backlitBackdropStyle,
                     aspectRatio: realWindowAsset.naturalAspect,
                   }}
-                  className="relative isolate h-[330px] w-auto max-w-full shadow-[0_16px_34px_-12px_rgba(28,25,22,0.34)] rounded-[3px] overflow-hidden border-2 border-[#3A2416] optical-crossfade"
+                  className="relative isolate h-[340px] w-auto max-w-full shadow-[0_24px_48px_-14px_rgba(0,0,0,0.85),0_0_28px_-8px_rgba(243,230,204,0.22)] rounded-[4px] overflow-hidden border border-[#F3ECE0]/22 optical-crossfade"
                 >
                   <RealManchurianWindowLayer
                     patternId={patternId}
@@ -290,18 +300,18 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     }}
                   />
                 </div>
-                <div className="text-center text-[0.6875rem] text-[#686056] truncate">
+                <div className="text-center text-[0.75rem] text-[#9D9386] tracking-[0.04em] truncate">
                   {realWindowAsset.origin}
                 </div>
               </div>
             ) : (
-              <div className="w-full max-w-[268px] space-y-2">
+              <div className="relative z-10 w-full max-w-[272px] space-y-3">
                 <div
                   style={{
                     gridTemplateColumns: `repeat(${paneCols}, minmax(0, 1fr))`,
                     gridTemplateRows: `repeat(${paneRows}, minmax(0, 1fr))`,
                   }}
-                  className="w-full aspect-[4/5] grid gap-1 p-1.5 bg-[#3A2416] rounded-[4px] shadow-[0_16px_34px_-12px_rgba(28,25,22,0.34)]"
+                  className="w-full aspect-[4/5] grid gap-1 p-1.5 bg-[#2A1A10] border border-[#F3ECE0]/15 rounded-md shadow-[0_24px_48px_-14px_rgba(0,0,0,0.85)]"
                 >
                   {Array.from({ length: paneCols * paneRows }).map((_, idx) => (
                     <div
@@ -319,17 +329,17 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     </div>
                   ))}
                 </div>
-                <div className="text-center text-[0.6875rem] font-mono-num text-[#686056]">
-                  {widthInput}×{heightInput}cm · {paneCols * paneRows} 幅
+                <div className="text-center text-[0.75rem] font-mono-num text-[#CFA962]">
+                  {widthInput}×{heightInput} cm · {paneCols * paneRows} 幅满铺
                 </div>
               </div>
             )}
 
-            <div className="mt-4 w-full pt-3 border-t border-[#DED7C8] flex items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-[#1C1916] min-w-0">
+            <div className="relative z-10 mt-5 w-full pt-3.5 border-t border-[#F3ECE0]/[0.08] flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2 text-[0.75rem] font-medium text-[#F3ECE0] min-w-0">
                 <span
                   style={{ backgroundColor: regionColors[selectedRegion] || activeColorHex }}
-                  className="w-3 h-3 rounded-[2px] border border-[#3A2416]/45 shrink-0"
+                  className="w-3.5 h-3.5 rounded-[3px] glass-chip border border-white/25 shrink-0"
                 />
                 <span className="truncate">{selectedRegionMeta.label}</span>
               </div>
@@ -339,7 +349,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                   onClick={handleUndoColor}
                   disabled={colorHistory.length === 0}
                   aria-label="撤销"
-                  className="min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-[0.75rem] rounded-md bg-[#FCFBF8] border border-[#DED7C8] text-[#1C1916] hover:bg-white disabled:opacity-40 cursor-pointer"
+                  className="min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-[0.75rem] rounded-lg bg-[#12100E] border border-[#F3ECE0]/10 text-[#F3ECE0] hover:border-[#CFA962]/40 disabled:opacity-35 cursor-pointer"
                 >
                   <Undo2 className="w-3 h-3" />
                   <span>撤销</span>
@@ -348,7 +358,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                   type="button"
                   onClick={handleResetToOriginalMuseum}
                   aria-label="重置"
-                  className="min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-[0.75rem] rounded-md bg-[#FCFBF8] border border-[#DED7C8] text-[#686056] hover:text-[#1C1916] cursor-pointer"
+                  className="min-h-[30px] inline-flex items-center gap-1 px-2.5 py-1 text-[0.75rem] rounded-lg bg-[#12100E] border border-[#F3ECE0]/10 text-[#9D9386] hover:text-[#F3ECE0] hover:border-[#CFA962]/40 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>原色</span>
@@ -357,8 +367,8 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
             </div>
           </div>
 
-          {/* 4 Interactive Region Chips — Click highlights & targets that exact zone on the real window */}
-          <div className="grid grid-cols-4 gap-1.5">
+          {/* 4 Interactive Region Chips */}
+          <div className="grid grid-cols-4 gap-2">
             {currentTemplate.regions.map((reg) => {
               const isSelected = selectedRegion === reg.id;
               const fillHex = regionColors[reg.id] || '#F2EFE9';
@@ -367,15 +377,15 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                   key={reg.id}
                   type="button"
                   onClick={() => handleSelectRegionTab(reg.id)}
-                  className={`min-h-[38px] px-2 py-1.5 rounded-lg border flex items-center justify-center gap-1.5 text-[0.75rem] cursor-pointer ${
+                  className={`min-h-[40px] px-2 py-1.5 rounded-xl border flex items-center justify-center gap-1.5 text-[0.75rem] cursor-pointer ${
                     isSelected
-                      ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916] font-medium'
-                      : 'bg-[#FCFBF8] border-[#DED7C8] text-[#1C1916] hover:bg-white'
+                      ? 'bg-[#2B2621] text-[#F3ECE0] border-[#CFA962]/55 font-medium shadow-sm'
+                      : 'bg-[#181512] border-[#F3ECE0]/[0.08] text-[#A99F91] hover:text-[#F3ECE0] hover:border-[#F3ECE0]/20'
                   }`}
                 >
                   <span
                     style={{ backgroundColor: fillHex }}
-                    className="w-3 h-3.5 rounded-[2px] border border-[#3A2416]/40 shrink-0"
+                    className="w-3 h-3.5 rounded-[2px] glass-chip border border-white/25 shrink-0"
                   />
                   <span className="truncate">{reg.label}</span>
                 </button>
@@ -384,7 +394,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
           </div>
 
           {/* Glass Texture Switch */}
-          <div className="grid grid-cols-3 gap-1 p-1 bg-[#EBE5DA]/90 border border-[#DED7C8] shadow-tray-inset rounded-lg">
+          <div className="grid grid-cols-3 gap-1 p-1 studio-tray rounded-xl">
             {(
               [
                 { id: 'water-ripple', label: '水波纹' },
@@ -396,10 +406,10 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                 key={tex.id}
                 type="button"
                 onClick={() => onChangeGlassTexture(tex.id)}
-                className={`min-h-[34px] px-2 text-[0.75rem] rounded-md cursor-pointer ${
+                className={`min-h-[36px] px-2 text-[0.75rem] rounded-lg cursor-pointer ${
                   glassTexture === tex.id
-                    ? 'bg-[#1C1916] text-[#FCFBF8] font-medium shadow-xs'
-                    : 'text-[#686056] hover:text-[#1C1916]'
+                    ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35 font-medium shadow-sm'
+                    : 'text-[#8E8579] hover:text-[#F3ECE0]'
                 }`}
               >
                 {tex.label}
@@ -408,17 +418,17 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
           </div>
         </section>
 
-        {/* Right 7 Cols: Unboxed Editorial Controls (Task P1-2) */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="flex items-center justify-between gap-4 border-b border-[#DED7C8]">
+        {/* Right 7 Cols: Craftsman Specimen & Blueprint Drawer */}
+        <div className="lg:col-span-7 studio-panel rounded-2xl p-6 space-y-6">
+          <div className="flex items-center justify-between gap-4 border-b border-[#F3ECE0]/[0.08]">
             <div className="flex items-center gap-6">
               <button
                 type="button"
                 onClick={() => setActiveStudioPanel('color')}
-                className={`pb-3 text-[0.875rem] font-serif-cn font-semibold border-b-2 cursor-pointer ${
+                className={`pb-3.5 text-[0.9375rem] font-serif-cn font-semibold border-b-2 cursor-pointer ${
                   activeStudioPanel === 'color'
-                    ? 'border-[#8C2D28] text-[#1C1916]'
-                    : 'border-transparent text-[#686056] hover:text-[#1C1916]'
+                    ? 'border-[#CFA962] text-[#F3ECE0]'
+                    : 'border-transparent text-[#8E8579] hover:text-[#F3ECE0]'
                 }`}
               >
                 纹样配色
@@ -426,10 +436,10 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveStudioPanel('dimensions')}
-                className={`pb-3 text-[0.875rem] font-serif-cn font-semibold border-b-2 cursor-pointer ${
+                className={`pb-3.5 text-[0.9375rem] font-serif-cn font-semibold border-b-2 cursor-pointer ${
                   activeStudioPanel === 'dimensions'
-                    ? 'border-[#8C2D28] text-[#1C1916]'
-                    : 'border-transparent text-[#686056] hover:text-[#1C1916]'
+                    ? 'border-[#CFA962] text-[#F3ECE0]'
+                    : 'border-transparent text-[#8E8579] hover:text-[#F3ECE0]'
                 }`}
               >
                 尺寸裁切
@@ -439,17 +449,17 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
             <button
               type="button"
               onClick={onApplyToPreview}
-              className="mb-2 min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 text-[0.75rem] font-medium text-[#FCFBF8] bg-[#8C2D28] rounded-md hover:bg-[#762420] shrink-0 cursor-pointer"
+              className="mb-2.5 min-h-[36px] inline-flex items-center gap-1.5 px-4 py-1 text-[0.75rem] font-medium text-[#F3ECE0] btn-lacquer rounded-xl shrink-0 cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#E6C280]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#F2D59B]" />
               <span>应用至光影</span>
             </button>
           </div>
 
           {activeStudioPanel === 'color' ? (
             <div className="space-y-6">
-              {/* 8 Real Cantonese Stained-Glass Motifs */}
-              <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
+              {/* 8 Real Cantonese Stained-Glass Motifs on Dark Museum Wells */}
+              <div className="grid grid-cols-4 gap-2.5">
                 {PATTERN_TEMPLATES.map((tmpl) => {
                   const active = tmpl.id === patternId;
                   return (
@@ -466,13 +476,13 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                           setCustomTitle(`${tmpl.name} · 定制彩窗`);
                         }
                       }}
-                      className={`p-2 rounded-lg border flex flex-col items-center gap-1.5 cursor-pointer ${
+                      className={`p-2.5 rounded-xl border flex flex-col items-center gap-2 transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916] shadow-xs'
-                          : 'bg-[#FCFBF8]/80 border-[#DED7C8] text-[#1C1916] hover:bg-[#FCFBF8]'
+                          ? 'bg-[#2B2621] text-[#F3ECE0] border-[#CFA962]/55 shadow-[0_8px_20px_-10px_rgba(0,0,0,0.8)]'
+                          : 'bg-[#13110F] border-[#F3ECE0]/[0.07] text-[#A99F91] hover:text-[#F3ECE0] hover:border-[#F3ECE0]/22'
                       }`}
                     >
-                      <div className="w-11 h-14 rounded-[2px] overflow-hidden border border-[#3A2416]/75 shrink-0 bg-[#1C1916]">
+                      <div className="w-12 h-15 rounded-[3px] overflow-hidden border border-[#F3ECE0]/15 shrink-0 bg-[#0B0908]">
                         <img
                           src={REAL_WINDOW_ASSETS[tmpl.id].src}
                           alt={tmpl.name}
@@ -487,16 +497,16 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                 })}
               </div>
 
-              {/* Stained-Glass Palette — Live Recolors Active Region Directly */}
-              <div className="space-y-3 pt-5 border-t border-[#DED7C8]">
+              {/* Backlit Cathedral Stained-Glass Palette */}
+              <div className="space-y-3.5 pt-5 border-t border-[#F3ECE0]/[0.08]">
                 <div className="flex items-center justify-between gap-2 text-[0.75rem]">
-                  <span className="text-[#1C1916] font-medium">
+                  <span className="text-[#F3ECE0] font-medium">
                     {activeSwatchMeta.name}
-                    <span className="text-[#686056] font-mono-num ml-2 font-normal">
+                    <span className="text-[#CFA962] font-mono-num ml-2 font-normal">
                       透光 {Math.round(activeSwatchMeta.transmittance * 100)}%
                     </span>
                   </span>
-                  <div className="flex items-center gap-1.5 text-[#686056]">
+                  <div className="flex items-center gap-1 p-0.5 studio-tray rounded-lg text-[#8E8579]">
                     {(
                       [
                         { id: 'classic-contrast', label: '撞色' },
@@ -508,10 +518,10 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                         key={preset.id}
                         type="button"
                         onClick={() => handleApplyPalettePreset(preset.id)}
-                        className={`px-2 py-0.5 rounded-[4px] cursor-pointer ${
+                        className={`px-2.5 py-0.5 rounded-md cursor-pointer ${
                           useCustomColors && activeTonePreset === preset.id
-                            ? 'bg-[#1C1916] text-[#FCFBF8] font-medium'
-                            : 'hover:text-[#1C1916]'
+                            ? 'bg-[#2B2621] text-[#CFA962] font-medium'
+                            : 'hover:text-[#F3ECE0]'
                         }`}
                       >
                         {preset.label}
@@ -530,15 +540,15 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                         type="button"
                         aria-label={`选择 ${swatch.name}`}
                         onClick={() => handleSelectColorSwatch(swatch.hex)}
-                        className={`p-2 rounded-lg border flex flex-col items-center gap-1 cursor-pointer ${
+                        className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                           isCurrentColor
-                            ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916]'
-                            : 'bg-[#FCFBF8]/80 border-[#DED7C8] text-[#1C1916] hover:bg-[#FCFBF8]'
+                            ? 'bg-[#2B2621] text-[#F3ECE0] border-[#CFA962]/65 shadow-[0_6px_16px_-6px_rgba(207,169,98,0.28)]'
+                            : 'bg-[#13110F] border-[#F3ECE0]/[0.07] text-[#A99F91] hover:text-[#F3ECE0] hover:border-[#F3ECE0]/22'
                         }`}
                       >
                         <span
                           style={{ backgroundColor: swatch.hex }}
-                          className="w-7 h-7 rounded-[4px] border border-[#3A2416]/35"
+                          className="w-8 h-8 rounded-md glass-chip border border-white/20"
                         />
                         <span className="text-[0.6875rem] truncate w-full text-center">
                           {swatch.name.replace(
@@ -558,7 +568,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                 <div>
                   <label
                     htmlFor="diy-window-width"
-                    className="block text-[0.75rem] text-[#686056] mb-1"
+                    className="block text-[0.75rem] text-[#9D9386] mb-1.5"
                   >
                     总宽 (cm)
                   </label>
@@ -575,14 +585,14 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                         onChangeDimensionsCm({ width: val, height: dimensionsCm.height });
                       }
                     }}
-                    className="w-full min-h-[40px] px-3 py-1.5 text-[0.875rem] font-mono-num bg-[#FCFBF8] border border-[#DED7C8] rounded-lg"
+                    className="w-full min-h-[42px] px-3 py-1.5 text-[0.875rem] font-mono-num text-[#F3ECE0] studio-tray rounded-xl"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="diy-window-height"
-                    className="block text-[0.75rem] text-[#686056] mb-1"
+                    className="block text-[0.75rem] text-[#9D9386] mb-1.5"
                   >
                     总高 (cm)
                   </label>
@@ -599,14 +609,14 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                         onChangeDimensionsCm({ width: dimensionsCm.width, height: val });
                       }
                     }}
-                    className="w-full min-h-[40px] px-3 py-1.5 text-[0.875rem] font-mono-num bg-[#FCFBF8] border border-[#DED7C8] rounded-lg"
+                    className="w-full min-h-[42px] px-3 py-1.5 text-[0.875rem] font-mono-num text-[#F3ECE0] studio-tray rounded-xl"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="diy-pane-cols"
-                    className="block text-[0.75rem] text-[#686056] mb-1"
+                    className="block text-[0.75rem] text-[#9D9386] mb-1.5"
                   >
                     分列
                   </label>
@@ -614,7 +624,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     id="diy-pane-cols"
                     value={paneCols}
                     onChange={(e) => setPaneCols(Number(e.target.value))}
-                    className="w-full min-h-[40px] px-2.5 py-1.5 text-[0.8125rem] bg-[#FCFBF8] border border-[#DED7C8] rounded-lg"
+                    className="w-full min-h-[42px] px-2.5 py-1.5 text-[0.8125rem] text-[#F3ECE0] bg-[#100E0C] border border-[#F3ECE0]/10 rounded-xl"
                   >
                     <option value={1}>1列</option>
                     <option value={2}>2列</option>
@@ -626,7 +636,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                 <div>
                   <label
                     htmlFor="diy-pane-rows"
-                    className="block text-[0.75rem] text-[#686056] mb-1"
+                    className="block text-[0.75rem] text-[#9D9386] mb-1.5"
                   >
                     分行
                   </label>
@@ -634,7 +644,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     id="diy-pane-rows"
                     value={paneRows}
                     onChange={(e) => setPaneRows(Number(e.target.value))}
-                    className="w-full min-h-[40px] px-2.5 py-1.5 text-[0.8125rem] bg-[#FCFBF8] border border-[#DED7C8] rounded-lg"
+                    className="w-full min-h-[42px] px-2.5 py-1.5 text-[0.8125rem] text-[#F3ECE0] bg-[#100E0C] border border-[#F3ECE0]/10 rounded-xl"
                   >
                     <option value={1}>1行</option>
                     <option value={2}>2行</option>
@@ -646,27 +656,27 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
               {!cuttingSpecs.isValid ? (
                 <div
                   role="alert"
-                  className="p-3 rounded-lg bg-[#8C2D28]/10 border border-[#8C2D28]/25 text-[0.75rem] text-[#8C2D28]"
+                  className="p-3.5 rounded-xl bg-[#B83830]/15 border border-[#B83830]/40 text-[0.75rem] text-[#F3A8A2]"
                 >
                   {cuttingSpecs.errorMessage}
                 </div>
               ) : (
-                <dl className="grid grid-cols-3 bg-[#FCFBF8] border border-[#DED7C8] rounded-lg divide-x divide-[#DED7C8]">
-                  <div className="p-3">
-                    <dt className="text-[0.6875rem] text-[#686056]">单幅</dt>
-                    <dd className="text-[0.875rem] font-mono-num font-semibold text-[#1C1916] mt-0.5">
-                      {cuttingSpecs.singlePaneWidthCm}×{cuttingSpecs.singlePaneHeightCm}cm
+                <dl className="grid grid-cols-3 studio-tray rounded-xl divide-x divide-[#F3ECE0]/[0.08]">
+                  <div className="p-3.5">
+                    <dt className="text-[0.6875rem] text-[#8E8579]">单幅裁切</dt>
+                    <dd className="text-[0.9375rem] font-mono-num font-semibold text-[#F3ECE0] mt-1">
+                      {cuttingSpecs.singlePaneWidthCm}×{cuttingSpecs.singlePaneHeightCm} cm
                     </dd>
                   </div>
-                  <div className="p-3">
-                    <dt className="text-[0.6875rem] text-[#686056]">面积</dt>
-                    <dd className="text-[0.875rem] font-mono-num font-semibold text-[#1C1916] mt-0.5">
+                  <div className="p-3.5">
+                    <dt className="text-[0.6875rem] text-[#8E8579]">总用膜面积</dt>
+                    <dd className="text-[0.9375rem] font-mono-num font-semibold text-[#F3ECE0] mt-1">
                       {cuttingSpecs.totalAreaSqM.toFixed(2)} ㎡
                     </dd>
                   </div>
-                  <div className="p-3">
-                    <dt className="text-[0.6875rem] text-[#686056]">预估膜费</dt>
-                    <dd className="text-[0.875rem] font-mono-num font-semibold text-[#8C2D28] mt-0.5">
+                  <div className="p-3.5">
+                    <dt className="text-[0.6875rem] text-[#8E8579]">预估膜费</dt>
+                    <dd className="text-[0.9375rem] font-mono-num font-semibold text-[#CFA962] mt-1">
                       ¥{cuttingSpecs.estimatedFilmCost}
                     </dd>
                   </div>
@@ -684,7 +694,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     setCustomTitle(e.target.value);
                   }}
                   placeholder="作品名称"
-                  className="w-full min-h-[40px] px-3 py-1.5 text-[0.8125rem] bg-[#FCFBF8] border border-[#DED7C8] rounded-lg"
+                  className="w-full min-h-[42px] px-3.5 py-2 text-[0.8125rem] text-[#F3ECE0] placeholder:text-[#6E665C] studio-tray rounded-xl"
                 />
 
                 <div className="grid grid-cols-2 gap-2.5">
@@ -692,16 +702,16 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     type="button"
                     onClick={handleCopySpecs}
                     disabled={!cuttingSpecs.isValid}
-                    className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[0.8125rem] font-medium text-[#1C1916] bg-[#FCFBF8] border border-[#DED7C8] rounded-lg hover:bg-white disabled:opacity-40 cursor-pointer"
+                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[0.8125rem] font-medium text-[#F3ECE0] bg-[#141210] border border-[#F3ECE0]/12 rounded-xl hover:border-[#CFA962]/40 disabled:opacity-40 cursor-pointer"
                   >
                     {copiedSpecs ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#2B6B4F]" />
+                        <Check className="w-3.5 h-3.5 text-[#3F9E74]" />
                         <span>已复制</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5 text-[#8C2D28]" />
+                        <Copy className="w-3.5 h-3.5 text-[#CFA962]" />
                         <span>复制参数</span>
                       </>
                     )}
@@ -711,16 +721,16 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                     type="button"
                     onClick={handleSaveDiy}
                     disabled={!cuttingSpecs.isValid}
-                    className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[0.8125rem] font-medium text-[#FCFBF8] bg-[#1C1916] hover:bg-[#2F2B26] disabled:opacity-40 rounded-lg cursor-pointer"
+                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[0.8125rem] font-medium text-[#F3ECE0] btn-lacquer disabled:opacity-40 rounded-xl cursor-pointer"
                   >
                     {savedToast ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#E6C280]" />
+                        <Check className="w-3.5 h-3.5 text-[#F2D59B]" />
                         <span>已收藏</span>
                       </>
                     ) : (
                       <>
-                        <BookmarkPlus className="w-3.5 h-3.5 text-[#E6C280]" />
+                        <BookmarkPlus className="w-3.5 h-3.5 text-[#F2D59B]" />
                         <span>收藏作品</span>
                       </>
                     )}

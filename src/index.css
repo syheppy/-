@@ -5,16 +5,23 @@
     --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
     --font-mono: 'JetBrains Mono', monospace;
-    --color-canvas: #F5F2EB;
-    --color-surface: #FCFBF8;
-    --color-tray: #EBE5DA;
-    --color-hairline: #DED7C8;
+
+    /* 方案 A · 琉璃暗室 (Museum Lightbox) Design Tokens */
+    --color-canvas: #12100E;
+    --color-surface: #1A1714;
+    --color-surface-elevated: #221E1A;
+    --color-tray: #0E0C0A;
+    --color-hairline: rgba(243, 236, 224, 0.09);
+    --color-hairline-strong: rgba(243, 236, 224, 0.16);
     --color-wood: #3A2416;
-    --color-ink: #1C1916;
-    --color-muted: #686056;
-    --color-lacquer: #8C2D28;
-    --color-jade: #2B6B4F;
-    --color-brass: #C69D53;
+    --color-ink: #F3ECE0;
+    --color-muted: #9D9386;
+    --color-subtle: #6E665C;
+    --color-lacquer: #B83830;
+    --color-lacquer-hover: #CC4239;
+    --color-jade: #3F9E74;
+    --color-brass: #CFA962;
+
     --in-oklab: ;
     --in-oklch: ;
   }
@@ -26,6 +33,11 @@
     }
   }
 
+  html {
+    color-scheme: dark;
+    background-color: var(--color-canvas);
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
@@ -33,6 +45,7 @@
     line-height: 1.5;
     text-align: start;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4 {
@@ -53,13 +66,14 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Natural interactive feedback & keyboard accessibility (:focus-visible) */
+  /* Tactile interactive feedback & crisp brass keyboard focus */
   :where(button) {
     transition:
-      box-shadow 150ms ease-out,
-      background-color 150ms ease-out,
-      border-color 150ms ease-out,
-      color 150ms ease-out,
+      box-shadow 160ms ease-out,
+      background-color 160ms ease-out,
+      border-color 160ms ease-out,
+      color 160ms ease-out,
+      opacity 160ms ease-out,
       scale 150ms ease-out;
   }
 
@@ -68,11 +82,11 @@
   }
 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-lacquer);
+    outline: 2px solid var(--color-brass);
     outline-offset: 2px;
   }
 
-  /* Bespoke Editorial Range Slider */
+  /* Bespoke Astronomical Solar Kelvin Range Slider */
   input[type='range'] {
     -webkit-appearance: none;
     appearance: none;
@@ -81,9 +95,25 @@
 
   input[type='range']::-webkit-slider-runnable-track {
     height: 6px;
-    border-radius: 3px;
-    background: #DED7C8;
-    box-shadow: inset 0 1px 2px rgba(28, 25, 22, 0.12);
+    border-radius: 9999px;
+    background: rgba(243, 236, 224, 0.14);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+
+  input[type='range'].solar-spectrum-slider::-webkit-slider-runnable-track {
+    height: 7px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      90deg,
+      #7BA8D9 0%,
+      #DCE9F5 26%,
+      #FFF4D9 50%,
+      #E8A24A 78%,
+      #B84B28 100%
+    );
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.45),
+      0 0 12px -2px rgba(207, 169, 98, 0.28);
   }
 
   input[type='range']::-webkit-slider-thumb {
@@ -91,63 +121,139 @@
     appearance: none;
     width: 18px;
     height: 18px;
-    border-radius: 4px;
-    background: #8C2D28;
-    border: 2px solid #FCFBF8;
-    box-shadow: 0 1px 4px rgba(28, 25, 22, 0.32);
-    margin-top: -6px;
-    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, #F7E2B3 0%, #CFA962 55%, #8E6A2C 100%);
+    border: 2px solid #12100E;
+    box-shadow:
+      0 0 0 1px rgba(243, 236, 224, 0.35),
+      0 3px 10px rgba(0, 0, 0, 0.65);
+    margin-top: -5.5px;
+    transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms ease;
   }
 
   input[type='range']:not(:disabled):hover::-webkit-slider-thumb {
-    transform: scale(1.08);
+    transform: scale(1.14);
+    box-shadow:
+      0 0 0 2px rgba(207, 169, 98, 0.55),
+      0 4px 14px rgba(207, 169, 98, 0.35);
   }
 
   input[type='range']::-moz-range-track {
     height: 6px;
-    border-radius: 3px;
-    background: #DED7C8;
-    box-shadow: inset 0 1px 2px rgba(28, 25, 22, 0.12);
+    border-radius: 9999px;
+    background: rgba(243, 236, 224, 0.14);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+
+  input[type='range'].solar-spectrum-slider::-moz-range-track {
+    height: 7px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      90deg,
+      #7BA8D9 0%,
+      #DCE9F5 26%,
+      #FFF4D9 50%,
+      #E8A24A 78%,
+      #B84B28 100%
+    );
   }
 
   input[type='range']::-moz-range-thumb {
     width: 18px;
     height: 18px;
-    border-radius: 4px;
-    background: #8C2D28;
-    border: 2px solid #FCFBF8;
-    box-shadow: 0 1px 4px rgba(28, 25, 22, 0.32);
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, #F7E2B3 0%, #CFA962 55%, #8E6A2C 100%);
+    border: 2px solid #12100E;
+    box-shadow:
+      0 0 0 1px rgba(243, 236, 224, 0.35),
+      0 3px 10px rgba(0, 0, 0, 0.65);
   }
 }
 
 @layer utilities {
-  /* Recessed stone tray / matte depth */
-  .shadow-tray-inset {
-    box-shadow:
-      inset 0 1px 2px rgba(28, 25, 22, 0.08),
-      inset 0 0 0 1px rgba(28, 25, 22, 0.04);
+  /* Fine mineral plaster / analog darkroom film grain */
+  .atelier-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
   }
 
-  /* Tactile alabaster surface with subtle top bevel & soft inner depth */
-  .shadow-surface-inset {
+  /* Smoked teak studio surface with specular top rim */
+  .studio-panel {
+    background: linear-gradient(180deg, rgba(31, 27, 23, 0.92) 0%, rgba(23, 20, 17, 0.96) 100%);
+    border: 1px solid rgba(243, 236, 224, 0.085);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.92),
-      inset 0 -1px 2px rgba(28, 25, 22, 0.04),
-      0 1px 3px rgba(28, 25, 22, 0.05);
+      inset 0 1px 0 rgba(255, 250, 240, 0.06),
+      0 18px 42px -22px rgba(0, 0, 0, 0.72);
   }
 
-  /* Recessed input / select field */
-  .shadow-input-inset {
+  /* Recessed obsidian control tray */
+  .studio-tray {
+    background: rgba(12, 10, 9, 0.85);
+    border: 1px solid rgba(243, 236, 224, 0.075);
     box-shadow:
-      inset 0 1px 2px rgba(28, 25, 22, 0.07),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+      inset 0 2px 5px rgba(0, 0, 0, 0.55),
+      0 1px 0 rgba(255, 250, 240, 0.04);
   }
 
-  /* Architectural photo & simulation frame */
+  /* Obsidian frosted-glass floating HUD */
+  .studio-glass-hud {
+    background: rgba(20, 17, 15, 0.76);
+    backdrop-filter: blur(22px) saturate(1.4);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    border: 1px solid rgba(243, 236, 224, 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 250, 240, 0.11),
+      0 12px 32px -10px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Backlit cathedral stained-glass sample chip */
+  .glass-chip {
+    position: relative;
+    background-image: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.04) 48%,
+      rgba(0, 0, 0, 0.22) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.48),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.34),
+      0 3px 8px -2px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Primary glazed cinnabar lacquer CTA */
+  .btn-lacquer {
+    background: linear-gradient(180deg, #C63F36 0%, #9E2A23 100%);
+    border: 1px solid rgba(255, 214, 194, 0.18);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 226, 212, 0.26),
+      0 10px 24px -10px rgba(184, 56, 48, 0.65);
+  }
+  .btn-lacquer:hover {
+    background: linear-gradient(180deg, #D4473D 0%, #AC3028 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 226, 212, 0.34),
+      0 14px 28px -10px rgba(198, 63, 54, 0.78);
+  }
+
+  /* Museum photo & light simulation stage frame */
   .shadow-stage-inset {
     box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-      0 12px 28px -12px rgba(28, 25, 22, 0.24);
+      inset 0 0 0 1px rgba(243, 236, 224, 0.12),
+      0 28px 64px -22px rgba(0, 0, 0, 0.88),
+      0 8px 20px -8px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Legacy utility aliases preserved cleanly for darkroom theme */
+  .shadow-tray-inset {
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.55),
+      0 1px 0 rgba(255, 250, 240, 0.04);
+  }
+
+  .shadow-surface-inset {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 250, 240, 0.07),
+      0 8px 20px -10px rgba(0, 0, 0, 0.55);
   }
 
   /* Optical cross-dissolve (opacity-only so inline transform: matrix3d() is never overridden) */

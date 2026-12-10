@@ -247,43 +247,43 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
     Math.min(1, 0.52 + sunState.rayOpacity * 0.55) * causticChromaScale;
 
   return (
-    <div className="space-y-5 lg:space-y-6">
-      {/* Compact Single-Row Top Bar */}
+    <div className="space-y-5">
+      {/* Compact Darkroom Studio Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-baseline gap-2.5 min-w-0">
-          <h1 className="font-serif-cn text-[1.25rem] sm:text-[1.375rem] font-semibold text-[#1C1916] truncate">
+        <div className="flex items-baseline gap-3 min-w-0">
+          <h1 className="font-serif-cn text-[1.35rem] sm:text-[1.5rem] font-semibold tracking-[0.03em] text-[#F3ECE0] truncate">
             {activeScheme.title}
           </h1>
-          <span className="hidden sm:inline text-[0.75rem] font-mono-num text-[#686056]">
-            {sunState.formattedTime} · {sunState.colorTempK}K
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-[0.75rem] font-mono-num text-[#CFA962]/90">
+            <span>{isNightMode ? '夜阑 2700K' : `${sunState.formattedTime} · ${sunState.colorTempK}K`}</span>
           </span>
         </div>
 
         {/* Day/Night & Compare Controls */}
         <div className="flex items-center gap-2 shrink-0">
-          <div className="inline-flex items-center p-1 bg-[#EBE5DA]/90 border border-[#DED7C8] shadow-tray-inset rounded-lg">
+          <div className="inline-flex items-center p-1 studio-tray rounded-xl">
             <button
               type="button"
               onClick={() => onToggleNightMode(false)}
-              className={`min-h-[32px] inline-flex items-center gap-1.5 px-3 text-[0.75rem] font-medium rounded-md cursor-pointer ${
+              className={`min-h-[32px] inline-flex items-center gap-1.5 px-3 text-[0.75rem] font-medium rounded-lg cursor-pointer ${
                 !isNightMode
-                  ? 'bg-[#1C1916] text-[#FCFBF8] shadow-xs'
-                  : 'text-[#686056] hover:text-[#1C1916]'
+                  ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35 shadow-sm'
+                  : 'text-[#8E8579] hover:text-[#F3ECE0]'
               }`}
             >
-              <Sun className="w-3.5 h-3.5 text-[#E09F3E]" />
+              <Sun className="w-3.5 h-3.5 text-[#E8B85A]" />
               <span>日间</span>
             </button>
             <button
               type="button"
               onClick={() => onToggleNightMode(true)}
-              className={`min-h-[32px] inline-flex items-center gap-1.5 px-3 text-[0.75rem] font-medium rounded-md cursor-pointer ${
+              className={`min-h-[32px] inline-flex items-center gap-1.5 px-3 text-[0.75rem] font-medium rounded-lg cursor-pointer ${
                 isNightMode
-                  ? 'bg-[#1C1916] text-[#FCFBF8] shadow-xs'
-                  : 'text-[#686056] hover:text-[#1C1916]'
+                  ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35 shadow-sm'
+                  : 'text-[#8E8579] hover:text-[#F3ECE0]'
               }`}
             >
-              <Moon className="w-3.5 h-3.5 text-[#E6C280]" />
+              <Moon className="w-3.5 h-3.5 text-[#CFA962]" />
               <span>夜间</span>
             </button>
           </div>
@@ -291,22 +291,22 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
           <button
             type="button"
             onClick={handleToggleCompare}
-            className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 text-[0.75rem] font-medium rounded-lg border cursor-pointer ${
+            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 text-[0.75rem] font-medium rounded-xl cursor-pointer ${
               isComparing
-                ? 'bg-[#8C2D28] text-[#FCFBF8] border-[#8C2D28]'
-                : 'bg-[#FCFBF8] border-[#DED7C8] shadow-surface-inset text-[#1C1916] hover:bg-white'
+                ? 'btn-lacquer text-[#F3ECE0]'
+                : 'studio-glass-hud text-[#F3ECE0] hover:border-[#CFA962]/45'
             }`}
           >
-            <SplitSquareHorizontal className="w-3.5 h-3.5" />
-            <span>{isComparing ? '退出' : '对比'}</span>
+            <SplitSquareHorizontal className="w-3.5 h-3.5 text-[#CFA962]" />
+            <span>{isComparing ? '退出对比' : '原窗对比'}</span>
           </button>
         </div>
       </div>
 
-      {/* Main 12-Col Architectural Stage + Unboxed Quiet Spec Column */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left 8 Cols: Isolated Architectural Light Stage + Clean Solar Axis + 3-Scheme Strip */}
-        <div className="lg:col-span-8 space-y-5">
+      {/* Main 12-Col Architectural Stage + Smoked-Teak Optical Inspector */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
+        {/* Left 8 Cols: Museum Light Stage + Bespoke Astronomical Solar Dial + 3-Scheme Gallery */}
+        <div className="lg:col-span-8 space-y-4">
           <div
             ref={stageRef}
             data-testid="light-simulation-stage"
@@ -326,7 +326,7 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
             }}
             onPointerUp={() => setIsDraggingSplit(false)}
             onPointerCancel={() => setIsDraggingSplit(false)}
-            className={`relative isolate w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#1C1916] border border-[#3A2416]/22 shadow-stage-inset select-none ${
+            className={`relative isolate w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#0D0B0A] border border-[#F3ECE0]/12 shadow-stage-inset select-none ${
               isComparing ? 'cursor-ew-resize touch-none' : ''
             }`}
           >
@@ -1169,74 +1169,90 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
               )}
             </div>
 
-            {/* Interactive Touch-Friendly Comparison Divider Handle */}
+            {/* Interactive Brass-Blade Comparison Divider Handle */}
             {isComparing && (
               <div
                 style={{ left: `${100 - compareSplitPct}%` }}
-                className="absolute z-30 top-0 bottom-0 w-0.5 bg-[#FCFBF8] shadow-[0_0_8px_rgba(0,0,0,0.5)] flex items-center justify-center"
+                className="absolute z-30 top-0 bottom-0 w-px bg-[#E8C984] shadow-[0_0_12px_rgba(207,169,98,0.85)] flex items-center justify-center"
               >
-                <div className="px-2.5 py-1 rounded-md bg-[#1C1916]/90 backdrop-blur-md text-[#FCFBF8] border border-[#C69D53]/60 text-[0.6875rem] font-medium whitespace-nowrap shadow-md">
+                <div className="px-3 py-1.5 rounded-full studio-glass-hud text-[#F3ECE0] border-[#CFA962]/60 text-[0.6875rem] font-medium whitespace-nowrap">
                   原窗 ⇆ 满洲窗
                 </div>
               </div>
             )}
           </div>
 
-          {/* Unboxed Architectural Solar Timeline */}
-          <div className="pt-1 space-y-3">
-            <div className="grid grid-cols-4 gap-2">
-              {[
-                { label: '晨光', val: 8.5, night: false },
-                { label: '正午', val: 13.0, night: false },
-                { label: '夕照', val: 16.5, night: false },
-                { label: '夜阑', val: 16.5, night: true },
-              ].map((preset) => {
-                const active =
-                  preset.night === isNightMode &&
-                  (preset.night || Math.abs(hour - preset.val) < 0.3);
-                return (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => {
-                      onToggleNightMode(preset.night);
-                      if (!preset.night) onChangeHour(preset.val);
-                    }}
-                    className={`min-h-[34px] px-2 py-1 text-[0.75rem] rounded-md border cursor-pointer text-center ${
-                      active
-                        ? 'bg-[#1C1916] text-[#FCFBF8] font-medium border-[#1C1916]'
-                        : 'bg-[#FCFBF8]/80 border-[#DED7C8] text-[#686056] hover:text-[#1C1916] hover:bg-[#FCFBF8]'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
+          {/* Bespoke Astronomical Solar Dial & Kelvin Scrubber (日晷色温光影轴) */}
+          <div className="studio-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="grid grid-cols-4 gap-1.5 flex-1 sm:flex-initial">
+                {[
+                  { label: '晨光', val: 8.5, night: false },
+                  { label: '正午', val: 13.0, night: false },
+                  { label: '夕照', val: 16.5, night: false },
+                  { label: '夜阑', val: 16.5, night: true },
+                ].map((preset) => {
+                  const active =
+                    preset.night === isNightMode &&
+                    (preset.night || Math.abs(hour - preset.val) < 0.3);
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => {
+                        onToggleNightMode(preset.night);
+                        if (!preset.night) onChangeHour(preset.val);
+                      }}
+                      className={`min-h-[32px] px-3 py-1 text-[0.75rem] rounded-lg border cursor-pointer text-center ${
+                        active
+                          ? 'bg-[#2B2621] text-[#CFA962] font-semibold border-[#CFA962]/50 shadow-sm'
+                          : 'bg-[#12100E]/70 border-[#F3ECE0]/[0.08] text-[#9D9386] hover:text-[#F3ECE0] hover:border-[#F3ECE0]/20'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="hidden sm:flex items-center gap-2 text-[0.6875rem] font-mono-num text-[#9D9386]">
+                <span className="text-[#CFA962]">{sunState.ambientLabel}</span>
+                <span>·</span>
+                <span>{isNightMode ? '2700K' : `仰角 ${Math.round(sunState.solarElevationDeg)}°`}</span>
+              </div>
             </div>
 
-            <div className="flex items-center gap-3 px-0.5">
-              <span className="text-[0.6875rem] font-mono-num text-[#686056]">08:00</span>
-              <input
-                id="sunlight-time-slider"
-                type="range"
-                min={8}
-                max={18}
-                step={0.25}
-                value={hour}
-                disabled={isNightMode}
-                onChange={(e) => {
-                  onToggleNightMode(false);
-                  onChangeHour(parseFloat(e.target.value));
-                }}
-                aria-label="调节日间光影时间点"
-                className="flex-1 h-4 cursor-pointer disabled:opacity-40"
-              />
-              <span className="text-[0.6875rem] font-mono-num text-[#686056]">18:00</span>
+            <div className="space-y-1.5 px-0.5">
+              <div className="flex items-center gap-3">
+                <span className="text-[0.6875rem] font-mono-num text-[#787065]">08:00</span>
+                <input
+                  id="sunlight-time-slider"
+                  type="range"
+                  min={8}
+                  max={18}
+                  step={0.25}
+                  value={hour}
+                  disabled={isNightMode}
+                  onChange={(e) => {
+                    onToggleNightMode(false);
+                    onChangeHour(parseFloat(e.target.value));
+                  }}
+                  aria-label="调节日间光影时间点"
+                  className="solar-spectrum-slider flex-1 h-5 cursor-pointer disabled:opacity-35"
+                />
+                <span className="text-[0.6875rem] font-mono-num text-[#787065]">18:00</span>
+              </div>
+              <div className="flex justify-between px-10 text-[0.625rem] font-mono-num text-[#5E574E] select-none">
+                <span>10:00</span>
+                <span>12:00</span>
+                <span>14:00</span>
+                <span>16:00</span>
+              </div>
             </div>
 
             {isComparing && (
-              <div className="pt-2 border-t border-[#DED7C8] flex items-center gap-3">
-                <span className="text-[0.75rem] font-medium text-[#8C2D28]">对比</span>
+              <div className="pt-3 border-t border-[#F3ECE0]/[0.08] flex items-center gap-3">
+                <span className="text-[0.75rem] font-medium text-[#CFA962]">幕布比例</span>
                 <input
                   type="range"
                   min={0}
@@ -1246,15 +1262,15 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                   aria-label="改造前后对比比例滑块"
                   className="flex-1 h-4 cursor-pointer"
                 />
-                <span className="text-[0.75rem] font-mono-num text-[#686056] w-9 text-right">
+                <span className="text-[0.75rem] font-mono-num text-[#A99F91] w-9 text-right">
                   {compareSplitPct}%
                 </span>
               </div>
             )}
           </div>
 
-          {/* Minimal 3-Scheme Switcher Strip */}
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
+          {/* 3-Scheme Museum Specimen Switcher Strip */}
+          <div className="grid grid-cols-3 gap-3">
             {schemes.map((scheme) => {
               const isSelected = scheme.id === activeScheme.id;
               const schemeCost = SOFT_FURNISHING_CATALOG.filter((i) =>
@@ -1269,13 +1285,13 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                   key={scheme.id}
                   type="button"
                   onClick={() => onSelectScheme(scheme.id)}
-                  className={`text-left p-2.5 rounded-lg border transition-colors flex flex-col sm:flex-row items-center gap-2.5 cursor-pointer ${
+                  className={`text-left p-3 rounded-xl border transition-all flex flex-col sm:flex-row items-center gap-3 cursor-pointer ${
                     isSelected
-                      ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916] shadow-xs'
-                      : 'bg-[#FCFBF8]/80 border-[#DED7C8] hover:bg-[#FCFBF8] text-[#1C1916]'
+                      ? 'bg-[#26211C] text-[#F3ECE0] border-[#CFA962]/55 shadow-[inset_0_1px_0_rgba(255,250,240,0.08),0_10px_24px_-12px_rgba(0,0,0,0.8)]'
+                      : 'bg-[#181512]/90 border-[#F3ECE0]/[0.08] hover:border-[#F3ECE0]/22 text-[#B8AFA3] hover:text-[#F3ECE0]'
                   }`}
                 >
-                  <div className="w-9 h-11 rounded-[2px] overflow-hidden border border-[#3A2416]/75 shrink-0 bg-[#E6DFD1]">
+                  <div className="w-10 h-12 rounded-[4px] overflow-hidden border border-[#F3ECE0]/15 shrink-0 bg-[#0D0B0A]">
                     {scheme.useCustomColors ? (
                       <RealManchurianWindowLayer
                         patternId={scheme.patternId}
@@ -1293,12 +1309,12 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     )}
                   </div>
                   <div className="min-w-0 w-full text-center sm:text-left">
-                    <div className="text-[0.75rem] font-serif-cn font-semibold truncate">
+                    <div className="text-[0.8125rem] font-serif-cn font-semibold truncate">
                       {schemePattern?.name}
                     </div>
                     <div
                       className={`text-[0.75rem] font-mono-num mt-0.5 ${
-                        isSelected ? 'text-[#E6C280]' : 'text-[#686056]'
+                        isSelected ? 'text-[#CFA962]' : 'text-[#8A8073]'
                       }`}
                     >
                       ¥{schemeCost}
@@ -1310,11 +1326,11 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
           </div>
         </div>
 
-        {/* Right 4 Cols: Unboxed Editorial Specification Column (Task P1-2) */}
-        <aside className="lg:col-span-4 divide-y divide-[#DED7C8]">
-          {/* Specimen & Motif Header */}
+        {/* Right 4 Cols: Smoked-Teak Optical Specification Inspector */}
+        <aside className="lg:col-span-4 studio-panel rounded-2xl p-6 divide-y divide-[#F3ECE0]/[0.08]">
+          {/* Specimen & Motif Provenance Header */}
           <div className="flex items-center gap-3.5 pb-5">
-            <div className="w-12 h-16 shrink-0 rounded-[3px] overflow-hidden border border-[#3A2416] bg-[#E6DFD1] shadow-xs">
+            <div className="w-13 h-17 shrink-0 rounded-md overflow-hidden border border-[#F3ECE0]/18 bg-[#0D0B0A] shadow-md">
               {useCustomColors ? (
                 <RealManchurianWindowLayer
                   patternId={activeScheme.patternId}
@@ -1332,11 +1348,14 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
               )}
             </div>
             <div className="space-y-1 min-w-0">
-              <div className="font-serif-cn text-[0.9375rem] font-semibold text-[#1C1916] truncate">
+              <div className="text-[0.6875rem] tracking-[0.12em] text-[#CFA962] truncate">
+                {realWindowAsset.origin.split('·')[0]?.trim()}
+              </div>
+              <div className="font-serif-cn text-[1rem] font-semibold text-[#F3ECE0] truncate">
                 {patternMeta.name}
               </div>
-              <div className="text-[0.75rem] text-[#686056]">
-                {activeScheme.privacyRating.split(' ')[0]}遮蔽 · {activeScheme.estimatedMinutes}分钟
+              <div className="text-[0.75rem] font-mono-num text-[#8E8579]">
+                {activeScheme.privacyRating.split(' ')[0]} 遮蔽 · {activeScheme.estimatedMinutes} min
               </div>
             </div>
           </div>
@@ -1344,8 +1363,8 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
           {/* Glass Texture Switcher */}
           {onChangeGlassTexture && (
             <div className="py-5 space-y-2.5">
-              <div className="text-[0.75rem] text-[#686056]">材质</div>
-              <div className="grid grid-cols-3 gap-1 p-1 bg-[#EBE5DA]/90 border border-[#DED7C8] shadow-tray-inset rounded-lg">
+              <div className="text-[0.75rem] tracking-[0.14em] text-[#9D9386]">玻璃质感</div>
+              <div className="grid grid-cols-3 gap-1 p-1 studio-tray rounded-xl">
                 {(
                   [
                     { id: 'water-ripple', label: '水波纹' },
@@ -1357,10 +1376,10 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                     key={tex.id}
                     type="button"
                     onClick={() => onChangeGlassTexture(tex.id)}
-                    className={`min-h-[34px] px-2 text-[0.75rem] rounded-md cursor-pointer ${
+                    className={`min-h-[34px] px-2 text-[0.75rem] rounded-lg cursor-pointer ${
                       activeScheme.glassTexture === tex.id
-                        ? 'bg-[#1C1916] text-[#FCFBF8] font-medium shadow-xs'
-                        : 'text-[#686056] hover:text-[#1C1916]'
+                        ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35 font-medium shadow-sm'
+                        : 'text-[#8E8579] hover:text-[#F3ECE0]'
                     }`}
                   >
                     {tex.label}
@@ -1370,22 +1389,24 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
             </div>
           )}
 
-          {/* Clean Item List */}
+          {/* Curated Soft-Furnishing Ledger */}
           <div className="py-5 space-y-2.5">
-            <div className="flex items-center justify-between text-[0.75rem] text-[#686056]">
-              <span>搭配（{matchedItems.length}）</span>
-              <span className="font-mono-num font-semibold text-[#1C1916]">
+            <div className="flex items-center justify-between text-[0.75rem]">
+              <span className="tracking-[0.14em] text-[#9D9386]">
+                器物搭配（{matchedItems.length}）
+              </span>
+              <span className="font-mono-num font-semibold text-[#CFA962]">
                 ¥{totalSchemePrice}
               </span>
             </div>
 
-            <div className="divide-y divide-[#DED7C8]/80">
+            <div className="divide-y divide-[#F3ECE0]/[0.06]">
               {matchedItems.map((item) => (
-                <div key={item.id} className="py-2 flex items-center justify-between gap-3">
-                  <span className="text-[0.8125rem] text-[#1C1916] truncate">
+                <div key={item.id} className="py-2.5 flex items-center justify-between gap-3">
+                  <span className="text-[0.8125rem] text-[#DDD4C6] truncate">
                     {item.name}
                   </span>
-                  <span className="text-[0.8125rem] font-mono-num text-[#686056] shrink-0">
+                  <span className="text-[0.8125rem] font-mono-num text-[#8E8579] shrink-0">
                     ¥{item.price}
                   </span>
                 </div>
@@ -1393,32 +1414,32 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
             </div>
           </div>
 
-          {/* Compact Action Buttons */}
-          <div className="pt-5 space-y-2">
+          {/* Primary & Secondary Actions */}
+          <div className="pt-5 space-y-2.5">
             <button
               type="button"
               onClick={onOpenMaterialList}
-              className="w-full min-h-[44px] py-2.5 px-4 bg-[#8C2D28] hover:bg-[#762420] text-[#FCFBF8] text-[0.8125rem] font-medium rounded-lg shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[46px] py-2.5 px-4 btn-lacquer text-[#F3ECE0] text-[0.8125rem] font-medium tracking-[0.04em] rounded-xl flex items-center justify-center gap-2 cursor-pointer"
             >
-              <ShoppingBag className="w-4 h-4 text-[#E6C280]" />
+              <ShoppingBag className="w-4 h-4 text-[#F2D59B]" />
               <span>物料清单 ¥{totalSchemePrice}</span>
             </button>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={onOpenDiyWithCurrent}
-                className="min-h-[38px] py-2 px-3 bg-[#FCFBF8] hover:bg-white border border-[#DED7C8] text-[#1C1916] text-[0.75rem] font-medium rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"
+                className="min-h-[40px] py-2 px-3 bg-[#141210] hover:bg-[#231F1B] border border-[#F3ECE0]/12 hover:border-[#CFA962]/40 text-[#F3ECE0] text-[0.75rem] font-medium rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#8C2D28]" />
+                <Sparkles className="w-3.5 h-3.5 text-[#CFA962]" />
                 <span>工坊调色</span>
               </button>
               <button
                 type="button"
                 onClick={onSaveCurrentScheme}
-                className="min-h-[38px] py-2 px-3 bg-[#FCFBF8] hover:bg-white border border-[#DED7C8] text-[#1C1916] text-[0.75rem] font-medium rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"
+                className="min-h-[40px] py-2 px-3 bg-[#141210] hover:bg-[#231F1B] border border-[#F3ECE0]/12 hover:border-[#CFA962]/40 text-[#F3ECE0] text-[0.75rem] font-medium rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Bookmark className="w-3.5 h-3.5 text-[#8C2D28]" />
+                <Bookmark className="w-3.5 h-3.5 text-[#CFA962]" />
                 <span>收藏方案</span>
               </button>
             </div>

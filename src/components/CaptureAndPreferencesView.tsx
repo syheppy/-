@@ -45,11 +45,11 @@ const BUDGET_OPTIONS: { id: BudgetRange; priceRange: string }[] = [
   { id: 'over-300', priceRange: '¥300+' },
 ];
 
-const SCENARIO_OPTIONS: { id: UsageScenario; title: string }[] = [
-  { id: 'tea-daydream', title: '喝茶发呆' },
-  { id: 'reading-work', title: '阅读办公' },
-  { id: 'privacy-shield', title: '遮挡杂景' },
-  { id: 'night-vibe', title: '夜间氛围' },
+const SCENARIO_OPTIONS: { id: UsageScenario; title: string; desc: string }[] = [
+  { id: 'tea-daydream', title: '喝茶发呆', desc: '午后慢光' },
+  { id: 'reading-work', title: '阅读办公', desc: '柔光护眼' },
+  { id: 'privacy-shield', title: '遮挡杂景', desc: '隐私留光' },
+  { id: 'night-vibe', title: '夜间氛围', desc: '暖灯微醺' },
 ];
 
 const COLOR_STYLE_OPTIONS: {
@@ -282,9 +282,9 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
     <div className="space-y-6">
       <h1 className="sr-only">拾窗校准</h1>
 
-      {/* Task P1-2: Canvas-First 8 : 4 Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left 8 Cols: Pure Photographic Viewfinder */}
+      {/* Architectural Darkroom 8 : 4 Spatial Workbench */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
+        {/* Left 8 Cols: Medium-Format Photographic Viewfinder + Contact Sheet */}
         <section className="lg:col-span-8 space-y-4">
           <input
             ref={fileInputRef}
@@ -296,13 +296,13 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
           />
 
           {isCameraOpen && (
-            <div className="p-3 bg-[#1C1916] text-[#FCFBF8] rounded-lg border border-[#3A2416] space-y-2.5">
+            <div className="p-3.5 studio-panel rounded-2xl space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[0.75rem] text-[#E6C280]">{cameraStatusMsg}</span>
+                <span className="text-[0.75rem] text-[#CFA962] font-medium">{cameraStatusMsg}</span>
                 <button
                   type="button"
                   onClick={handleCaptureCameraFrame}
-                  className="min-h-[34px] px-3.5 py-1 text-[0.75rem] font-medium bg-[#8C2D28] text-white rounded-md cursor-pointer"
+                  className="min-h-[34px] px-3.5 py-1 text-[0.75rem] font-medium btn-lacquer text-[#F3ECE0] rounded-lg cursor-pointer"
                 >
                   定格
                 </button>
@@ -312,7 +312,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                 autoPlay
                 playsInline
                 muted
-                className="w-full h-44 object-cover rounded-md bg-black/40"
+                className="w-full h-44 object-cover rounded-xl bg-black/50"
               />
             </div>
           )}
@@ -324,7 +324,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
             onPointerUp={handlePointerUp}
             onPointerLeave={handlePointerUp}
             data-testid="window-calibration-canvas"
-            className="relative isolate w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EBE5DA] border border-[#3A2416]/20 shadow-stage-inset select-none touch-none"
+            className="relative isolate w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#0D0B0A] border border-[#F3ECE0]/12 shadow-stage-inset select-none touch-none"
           >
             <img
               src={activePhotoUrl}
@@ -508,15 +508,26 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
               </>
             )}
 
-            <div className="absolute inset-0 bg-gradient-to-t from-[#1C1916]/45 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0E0C0A]/65 via-transparent to-[#0E0C0A]/15 pointer-events-none" />
+
+            {/* Top-Left Subtle Scene Engraving */}
+            <div className="absolute top-3.5 left-3.5 pointer-events-none hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full studio-glass-hud text-[0.75rem]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#CFA962]" />
+              <span className="font-serif-cn text-[#F3ECE0] tracking-[0.04em]">
+                {selectedScene.name}
+              </span>
+              <span className="font-mono-num text-[0.6875rem] text-[#A99F91]">
+                {selectedScene.defaultDimensionsCm.width}×{selectedScene.defaultDimensionsCm.height}cm
+              </span>
+            </div>
 
             {/* Single Minimal Top-Right Toggle */}
             <button
               type="button"
               onClick={() => setShowLatticeGuide((v) => !v)}
-              className="absolute top-3 right-3 min-h-[32px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#1C1916]/75 backdrop-blur-md text-[#FCFBF8] text-[0.75rem] border border-white/15 hover:bg-[#1C1916] cursor-pointer"
+              className="absolute top-3.5 right-3.5 min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] hover:border-[#CFA962]/45 cursor-pointer"
             >
-              <Eye className="w-3.5 h-3.5 text-[#E6C280]" />
+              <Eye className="w-3.5 h-3.5 text-[#CFA962]" />
               <span>{showLatticeGuide ? '原窗' : '预演'}</span>
             </button>
 
@@ -530,9 +541,9 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                 >
                   <polygon
                     points={polygonPointsStr}
-                    fill={scanPulse ? 'rgba(198, 157, 83, 0.22)' : 'none'}
-                    stroke="#F5E5C0"
-                    strokeOpacity="0.88"
+                    fill={scanPulse ? 'rgba(207, 169, 98, 0.22)' : 'none'}
+                    stroke="#E8C984"
+                    strokeOpacity="0.92"
                     strokeWidth="0.45"
                     strokeDasharray="1.6,1.2"
                   />
@@ -559,13 +570,13 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                       <span
                         className={`relative w-4 h-4 rounded-full flex items-center justify-center transition-transform shadow-sm ${
                           isSelected
-                            ? 'bg-[#8C2D28]/90 ring-2 ring-[#FCFBF8] scale-115'
-                            : 'bg-[#1C1916]/75 border-[1.5px] border-[#E6C280] group-hover:scale-110'
+                            ? 'bg-[#B83830] ring-2 ring-[#F3ECE0] scale-115'
+                            : 'bg-[#12100E]/85 border-[1.5px] border-[#CFA962] group-hover:scale-110'
                         }`}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#FCFBF8]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#F3ECE0]" />
                         {isSelected && (
-                          <span className="absolute -top-6 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-[3px] bg-[#1C1916]/90 text-[#FCFBF8] text-[0.625rem] font-medium leading-none whitespace-nowrap shadow-xs">
+                          <span className="absolute -top-6 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#12100E]/95 border border-[#CFA962]/40 text-[#F3ECE0] text-[0.625rem] font-medium leading-none whitespace-nowrap">
                             {shortLabel}
                           </span>
                         )}
@@ -576,23 +587,23 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
               </>
             )}
 
-            {/* Compact Bottom Controls */}
-            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+            {/* Floating Obsidian Bottom HUD Controls */}
+            <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handleToggleCamera}
-                  className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#FCFBF8]/95 backdrop-blur-md text-[#1C1916] text-[0.75rem] font-medium shadow-surface-inset hover:bg-white cursor-pointer"
+                  className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] font-medium hover:border-[#CFA962]/45 cursor-pointer"
                 >
-                  <Camera className="w-3.5 h-3.5 text-[#8C2D28]" />
+                  <Camera className="w-3.5 h-3.5 text-[#CFA962]" />
                   <span>{isCameraOpen ? '关闭' : '实拍'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#FCFBF8]/95 backdrop-blur-md text-[#1C1916] text-[0.75rem] font-medium shadow-surface-inset hover:bg-white cursor-pointer"
+                  className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] font-medium hover:border-[#CFA962]/45 cursor-pointer"
                 >
-                  <Upload className="w-3.5 h-3.5 text-[#8C2D28]" />
+                  <Upload className="w-3.5 h-3.5 text-[#CFA962]" />
                   <span>相册</span>
                 </button>
               </div>
@@ -603,29 +614,29 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                     type="button"
                     onClick={handleAutoCalibrate}
                     aria-label="复位窗框"
-                    className="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-md bg-[#1C1916]/80 backdrop-blur-md text-[#FCFBF8] text-[0.75rem] font-medium hover:bg-[#1C1916] cursor-pointer"
+                    className="min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] font-medium hover:border-[#CFA962]/45 cursor-pointer"
                   >
-                    <RotateCcw className="w-3.5 h-3.5 text-[#E6C280]" />
+                    <RotateCcw className="w-3.5 h-3.5 text-[#CFA962]" />
                     <span>复位</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => setIsCalibrating((v) => !v)}
-                  className={`min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-md backdrop-blur-md text-[0.75rem] font-medium cursor-pointer ${
+                  className={`min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[0.75rem] font-medium cursor-pointer ${
                     isCalibrating
-                      ? 'bg-[#8C2D28] text-[#FCFBF8]'
-                      : 'bg-[#1C1916]/78 text-[#FCFBF8] hover:bg-[#1C1916]'
+                      ? 'btn-lacquer text-[#F3ECE0]'
+                      : 'studio-glass-hud text-[#F3ECE0] hover:border-[#CFA962]/45'
                   }`}
                 >
                   {isCalibrating ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#E6C280]" />
+                      <Check className="w-3.5 h-3.5 text-[#E8C984]" />
                       <span>完成</span>
                     </>
                   ) : (
                     <>
-                      <Move className="w-3.5 h-3.5 text-[#E6C280]" />
+                      <Move className="w-3.5 h-3.5 text-[#CFA962]" />
                       <span>校准</span>
                     </>
                   )}
@@ -635,17 +646,17 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
           </div>
 
           {isCalibrating && (
-            <div className="p-2.5 bg-[#FCFBF8] border border-[#DED7C8] rounded-lg flex flex-wrap items-center justify-between gap-2">
+            <div className="p-2.5 studio-panel rounded-xl flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1">
                 {CORNER_META.map(({ key, shortLabel }) => (
                   <button
                     key={key}
                     type="button"
                     onClick={() => setActiveCorner(key)}
-                    className={`min-h-[32px] px-2.5 text-[0.75rem] rounded-md cursor-pointer ${
+                    className={`min-h-[32px] px-2.5 text-[0.75rem] rounded-lg cursor-pointer ${
                       activeCorner === key
-                        ? 'bg-[#1C1916] text-[#FCFBF8] font-medium'
-                        : 'text-[#686056] hover:text-[#1C1916]'
+                        ? 'bg-[#2B2621] text-[#CFA962] border border-[#CFA962]/40 font-medium'
+                        : 'text-[#9D9386] hover:text-[#F3ECE0]'
                     }`}
                   >
                     {shortLabel}
@@ -653,100 +664,119 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                 ))}
               </div>
               <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => handleNudgeCorner(-2, 0)}
-                  aria-label="向左微调"
-                  className="min-h-[32px] min-w-[34px] text-[0.75rem] bg-[#F5F2EB] border border-[#DED7C8] rounded-md hover:bg-[#EBE5DA] cursor-pointer"
-                >
-                  ←
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNudgeCorner(2, 0)}
-                  aria-label="向右微调"
-                  className="min-h-[32px] min-w-[34px] text-[0.75rem] bg-[#F5F2EB] border border-[#DED7C8] rounded-md hover:bg-[#EBE5DA] cursor-pointer"
-                >
-                  →
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNudgeCorner(0, -2)}
-                  aria-label="向上微调"
-                  className="min-h-[32px] min-w-[34px] text-[0.75rem] bg-[#F5F2EB] border border-[#DED7C8] rounded-md hover:bg-[#EBE5DA] cursor-pointer"
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNudgeCorner(0, 2)}
-                  aria-label="向下微调"
-                  className="min-h-[32px] min-w-[34px] text-[0.75rem] bg-[#F5F2EB] border border-[#DED7C8] rounded-md hover:bg-[#EBE5DA] cursor-pointer"
-                >
-                  ↓
-                </button>
+                {[
+                  { dx: -2, dy: 0, label: '向左微调', char: '←' },
+                  { dx: 2, dy: 0, label: '向右微调', char: '→' },
+                  { dx: 0, dy: -2, label: '向上微调', char: '↑' },
+                  { dx: 0, dy: 2, label: '向下微调', char: '↓' },
+                ].map((btn) => (
+                  <button
+                    key={btn.label}
+                    type="button"
+                    onClick={() => handleNudgeCorner(btn.dx, btn.dy)}
+                    aria-label={btn.label}
+                    className="min-h-[32px] min-w-[34px] text-[0.75rem] bg-[#100E0C] border border-[#F3ECE0]/10 text-[#F3ECE0] rounded-lg hover:border-[#CFA962]/40 cursor-pointer"
+                  >
+                    {btn.char}
+                  </button>
+                ))}
               </div>
             </div>
           )}
 
-          {/* Single Quiet Spec Line */}
-          <div className="flex items-center justify-between text-[0.75rem] text-[#686056] px-0.5">
-            <span>{selectedScene.sillLabel}</span>
-            <span className="font-mono-num">
-              {selectedScene.defaultDimensionsCm.width}×{selectedScene.defaultDimensionsCm.height}cm ({glassAreaPct}%)
-            </span>
-          </div>
+          {/* Architectural Contact Sheet Filmstrip */}
+          <div className="space-y-2.5 pt-0.5">
+            <div className="flex items-center justify-between text-[0.75rem] text-[#8E8579] px-0.5">
+              <span>{selectedScene.sillLabel}</span>
+              <span className="font-mono-num text-[#CFA962]/90">
+                {selectedScene.defaultDimensionsCm.width}×{selectedScene.defaultDimensionsCm.height} cm · 玻璃占比 {glassAreaPct}%
+              </span>
+            </div>
 
-          {/* Clean Photo Thumbnail Strip */}
-          <div className="grid grid-cols-3 gap-3">
-            {WINDOW_SCENE_PRESETS.map((scene) => {
-              const isActive = selectedScene.id === scene.id;
-              return (
-                <button
-                  key={scene.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectScene(scene);
-                    onChangeCorners(scene.defaultCorners);
-                    setIsCalibrating(false);
-                  }}
-                  className="text-left group cursor-pointer space-y-1.5"
-                >
-                  <div
-                    className={`aspect-[4/3] rounded-lg overflow-hidden transition-opacity ${
-                      isActive
-                        ? 'ring-2 ring-[#8C2D28] ring-offset-2 ring-offset-[#F5F2EB]'
-                        : 'border border-[#DED7C8] opacity-90 group-hover:opacity-100'
-                    }`}
+            <div className="grid grid-cols-3 gap-3">
+              {WINDOW_SCENE_PRESETS.map((scene) => {
+                const isActive = selectedScene.id === scene.id;
+                return (
+                  <button
+                    key={scene.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectScene(scene);
+                      onChangeCorners(scene.defaultCorners);
+                      setIsCalibrating(false);
+                    }}
+                    className="text-left group cursor-pointer space-y-2"
                   >
-                    <img
-                      src={scene.imageUrl}
-                      alt={scene.name}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div
-                    className={`text-[0.75rem] text-center truncate ${
-                      isActive ? 'font-semibold text-[#1C1916]' : 'text-[#686056]'
-                    }`}
-                  >
-                    {scene.name}
-                  </div>
-                </button>
-              );
-            })}
+                    <div
+                      className={`relative aspect-[16/10] rounded-xl overflow-hidden transition-all ${
+                        isActive
+                          ? 'ring-2 ring-[#CFA962] ring-offset-2 ring-offset-[#12100E] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.8)]'
+                          : 'border border-[#F3ECE0]/10 opacity-70 group-hover:opacity-100 group-hover:border-[#F3ECE0]/25'
+                      }`}
+                    >
+                      <img
+                        src={scene.imageUrl}
+                        alt={scene.name}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+                      <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-1">
+                        <span
+                          className={`text-[0.75rem] truncate ${
+                            isActive ? 'font-semibold text-[#F3ECE0]' : 'text-[#D6CEC2]'
+                          }`}
+                        >
+                          {scene.name}
+                        </span>
+                        {isActive && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#CFA962] shrink-0" />
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </section>
 
-        {/* Right 4 Cols: Unboxed Editorial Preferences Column (Task P1-2) */}
-        <section className="lg:col-span-4 divide-y divide-[#DED7C8]">
+        {/* Right 4 Cols: Smoked-Teak Studio Preferences Inspector */}
+        <section className="lg:col-span-4 studio-panel rounded-2xl p-6 divide-y divide-[#F3ECE0]/[0.08]">
+          {/* Active Motif Preview Header */}
+          <div className="pb-5 flex items-center gap-3.5">
+            <div className="w-11 h-14 rounded-md overflow-hidden border border-[#F3ECE0]/15 bg-[#0D0B0A] shadow-md shrink-0">
+              <img
+                src={realWindowAsset.src}
+                alt={realWindowAsset.origin}
+                className="w-full h-full object-cover"
+                style={{ filter: colorStyleFilter }}
+              />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <div className="text-[0.6875rem] tracking-[0.14em] text-[#CFA962]">
+                实时匹配纹样
+              </div>
+              <div className="font-serif-cn text-[1rem] font-semibold text-[#F3ECE0] truncate">
+                {realWindowAsset.origin.split('·')[1]?.trim() || realWindowAsset.origin}
+              </div>
+              <div className="text-[0.75rem] text-[#8E8579] truncate">
+                {realWindowAsset.origin.split('·')[0]?.trim()}
+              </div>
+            </div>
+          </div>
+
           {/* 1. Budget */}
-          <div className="pb-5 space-y-3">
-            <h2 className="font-serif-cn text-[0.9375rem] font-semibold text-[#1C1916]">
-              预算
-            </h2>
-            <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#EBE5DA]/90 border border-[#DED7C8] shadow-tray-inset rounded-lg">
+          <div className="py-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[0.75rem] tracking-[0.14em] text-[#9D9386] font-medium">
+                预算区间
+              </h2>
+              <span className="text-[0.6875rem] font-mono-num text-[#CFA962]">
+                {BUDGET_OPTIONS.find((b) => b.id === preferences.budget)?.priceRange}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1 p-1 studio-tray rounded-xl">
               {BUDGET_OPTIONS.map((opt) => {
                 const active = preferences.budget === opt.id;
                 return (
@@ -754,10 +784,10 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                     key={opt.id}
                     type="button"
                     onClick={() => onChangePreferences({ ...preferences, budget: opt.id })}
-                    className={`min-h-[38px] px-2 text-[0.8125rem] font-mono-num font-medium rounded-md cursor-pointer ${
+                    className={`min-h-[38px] px-2 text-[0.8125rem] font-mono-num font-medium rounded-lg cursor-pointer ${
                       active
-                        ? 'bg-[#1C1916] text-[#FCFBF8] shadow-xs'
-                        : 'text-[#686056] hover:text-[#1C1916]'
+                        ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35 shadow-sm'
+                        : 'text-[#8E8579] hover:text-[#F3ECE0]'
                     }`}
                   >
                     {opt.priceRange}
@@ -769,10 +799,10 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
 
           {/* 2. Scenario */}
           <div className="py-5 space-y-3">
-            <h2 className="font-serif-cn text-[0.9375rem] font-semibold text-[#1C1916]">
-              心境
+            <h2 className="text-[0.75rem] tracking-[0.14em] text-[#9D9386] font-medium">
+              窗边心境
             </h2>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               {SCENARIO_OPTIONS.map((sc) => {
                 const active = preferences.scenario === sc.id;
                 return (
@@ -780,23 +810,31 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                     key={sc.id}
                     type="button"
                     onClick={() => onChangePreferences({ ...preferences, scenario: sc.id })}
-                    className={`min-h-[44px] px-3 py-2 rounded-lg border text-[0.8125rem] font-medium cursor-pointer ${
+                    className={`min-h-[54px] px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#1C1916] text-[#FCFBF8] border-[#1C1916] shadow-xs'
-                        : 'bg-[#FCFBF8]/80 text-[#1C1916] border-[#DED7C8] hover:bg-[#FCFBF8]'
+                        ? 'bg-[#2B2621] text-[#F3ECE0] border-[#CFA962]/50 shadow-[inset_0_1px_0_rgba(255,250,240,0.08)]'
+                        : 'bg-[#141210]/70 text-[#B8AFA3] border-[#F3ECE0]/[0.08] hover:border-[#F3ECE0]/20 hover:text-[#F3ECE0]'
                     }`}
                   >
-                    {sc.title}
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[0.8125rem] font-medium">{sc.title}</span>
+                      {active && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#CFA962]" />
+                      )}
+                    </div>
+                    <div className="text-[0.6875rem] text-[#787065] mt-0.5 truncate">
+                      {sc.desc}
+                    </div>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* 3. Color Style */}
+          {/* 3. Color Style — Backlit Cathedral Stained-Glass Sample Strips */}
           <div className="py-5 space-y-3">
-            <h2 className="font-serif-cn text-[0.9375rem] font-semibold text-[#1C1916]">
-              色系
+            <h2 className="text-[0.75rem] tracking-[0.14em] text-[#9D9386] font-medium">
+              彩玻色系
             </h2>
             <div className="space-y-2">
               {COLOR_STYLE_OPTIONS.map((style) => {
@@ -806,32 +844,32 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                     key={style.id}
                     type="button"
                     onClick={() => onChangePreferences({ ...preferences, colorStyle: style.id })}
-                    className={`w-full min-h-[46px] px-3.5 py-2 rounded-lg border flex items-center justify-between gap-3 cursor-pointer ${
+                    className={`w-full min-h-[50px] px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 cursor-pointer ${
                       active
-                        ? 'bg-[#FCFBF8] border-[1.5px] border-[#8C2D28] text-[#1C1916] shadow-xs'
-                        : 'bg-[#FCFBF8]/70 border-[#DED7C8] hover:bg-[#FCFBF8] text-[#686056]'
+                        ? 'bg-[#2B2621] border-[#CFA962]/50 text-[#F3ECE0] shadow-[inset_0_1px_0_rgba(255,250,240,0.08)]'
+                        : 'bg-[#141210]/70 border-[#F3ECE0]/[0.08] hover:border-[#F3ECE0]/20 text-[#A99F91] hover:text-[#F3ECE0]'
                     }`}
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2.5">
                       <span
-                        className={`w-1.5 h-1.5 rounded-xs ${
-                          active ? 'bg-[#8C2D28]' : 'bg-[#DED7C8]'
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          active ? 'bg-[#CFA962]' : 'bg-[#F3ECE0]/20'
                         }`}
                       />
                       <span
                         className={`text-[0.8125rem] ${
-                          active ? 'font-semibold text-[#1C1916]' : 'font-medium'
+                          active ? 'font-semibold text-[#F3ECE0]' : 'font-medium'
                         }`}
                       >
                         {style.title}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {style.swatches.map((hex, i) => (
                         <span
                           key={i}
                           style={{ backgroundColor: hex }}
-                          className="w-4 h-5 rounded-[2px] border border-[#3A2416]/35"
+                          className="w-4 h-6 rounded-[3px] glass-chip border border-white/15"
                         />
                       ))}
                     </div>
@@ -846,9 +884,9 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
             <button
               type="button"
               onClick={onGenerateAndPreview}
-              className="w-full min-h-[46px] py-2.5 px-5 bg-[#8C2D28] hover:bg-[#762420] text-[#FCFBF8] text-[0.875rem] font-medium rounded-lg shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[48px] py-2.5 px-5 btn-lacquer text-[#F3ECE0] text-[0.875rem] font-medium tracking-[0.04em] rounded-xl flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Sparkles className="w-4 h-4 text-[#E6C280]" />
+              <Sparkles className="w-4 h-4 text-[#F2D59B]" />
               <span>生成光影方案</span>
             </button>
           </div>

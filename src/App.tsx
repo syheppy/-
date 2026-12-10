@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import {
   Camera,
   Sun,
@@ -11,6 +12,7 @@ import {
   ShoppingBag,
   FolderHeart,
 } from 'lucide-react';
+import { REAL_WINDOW_ASSETS } from './utils/realWindows';
 import {
   GlassTexture,
   PATTERN_TEMPLATES,
@@ -444,6 +446,23 @@ export default function App() {
   const activeScheme =
     schemes.find((s) => s.id === activeSchemeId) || schemes[0];
 
+  // Sample active stained-glass dominant colors for ultra-subtle darkroom ambient light breathing
+  const activePatternForGlow: PatternId =
+    activeTab === 'diy'
+      ? diyPatternId
+      : activeTab === 'capture'
+      ? preferences.scenario === 'privacy-shield'
+        ? 'ice-crack'
+        : preferences.scenario === 'reading-work'
+        ? 'diamond-lattice'
+        : preferences.scenario === 'night-vibe'
+        ? selectedScene.sillType === 'none'
+          ? 'arch-transom'
+          : 'octagon'
+        : 'begonia'
+      : activeScheme.patternId;
+  const ambientColors = REAL_WINDOW_ASSETS[activePatternForGlow].dominantColors;
+
   const ALL_MOBILE_TABS: {
     id: ActiveModuleTab;
     mobileLabel: string;
@@ -458,23 +477,40 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F2EB] text-[#1C1916] text-[0.875rem] pb-[68px] md:pb-0">
-      {/* Floating Translucent Paper-Glass Island Navigation (Option A) */}
-      <header className="sticky top-0 z-30 pointer-events-none pt-3.5 pb-1">
-        <div className="max-w-6xl mx-auto grid grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
-          {/* Left: Clean Brand Mark on Open Canvas */}
+    <div className="relative min-h-screen flex flex-col bg-[#12100E] text-[#F3ECE0] text-[0.875rem] pb-[78px] md:pb-0 overflow-x-clip">
+      {/* Subtle Architectural Plaster Grain + Living Stained-Glass Ambient Halo */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 atelier-grain"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-700"
+        style={{
+          background: [
+            `radial-gradient(ellipse 56% 42% at 28% 18%, ${ambientColors[0]}1F 0%, transparent 70%)`,
+            `radial-gradient(ellipse 48% 38% at 72% 24%, ${ambientColors[1]}18 0%, transparent 72%)`,
+            `radial-gradient(ellipse 62% 50% at 50% 100%, rgba(207, 169, 98, 0.06) 0%, transparent 65%)`,
+          ].join(', '),
+        }}
+      />
+
+      {/* Floating Obsidian Frosted-Glass Island Navigation (Museum Lightbox) */}
+      <header className="sticky top-0 z-30 pointer-events-none pt-3.5 pb-1.5">
+        <div className="max-w-[1340px] mx-auto flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] px-5 sm:px-8">
+          {/* Left: Refined Cantonese Window Seal + Wordmark */}
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               setActiveTab('capture');
             }}
-            className="pointer-events-auto justify-self-start inline-flex items-center gap-2 shrink-0 px-1 py-1 group"
+            className="pointer-events-auto justify-self-start inline-flex items-center gap-2.5 shrink-0 px-1 py-1 group"
           >
             <svg
               viewBox="0 0 24 24"
               aria-hidden="true"
-              className="w-[22px] h-[22px] shrink-0 transition-transform duration-200 group-hover:scale-105"
+              className="w-[24px] h-[24px] shrink-0 transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_2px_8px_rgba(184,56,48,0.45)]"
             >
               <rect
                 x="1"
@@ -482,30 +518,33 @@ export default function App() {
                 width="22"
                 height="22"
                 rx="6"
-                fill="#8C2D28"
+                fill="#B83830"
+                stroke="rgba(255,226,204,0.28)"
+                strokeWidth="0.75"
               />
               <path
                 d="M12 5.5 C13.9 5.5 15 6.9 14.5 9 C16.6 9.5 18.5 10.6 18.5 12 C18.5 13.4 16.6 14.5 14.5 15 C15 17.1 13.9 18.5 12 18.5 C10.1 18.5 9 17.1 9.5 15 C7.4 14.5 5.5 13.4 5.5 12 C5.5 10.6 7.4 9.5 9.5 9 C9 6.9 10.1 5.5 12 5.5 Z"
                 fill="none"
-                stroke="#FCFBF8"
+                stroke="#F3ECE0"
                 strokeWidth="1.25"
                 strokeLinejoin="round"
               />
               <circle cx="12" cy="12" r="1.45" fill="#E6C280" />
             </svg>
-            <span className="font-serif-cn text-[1.125rem] font-semibold tracking-tight text-[#1C1916]">
-              一隅
-            </span>
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif-cn text-[1.125rem] font-semibold tracking-[0.06em] text-[#F3ECE0]">
+                一隅
+              </span>
+              <span className="hidden lg:inline text-[0.6875rem] tracking-[0.14em] text-[#8A8073]">
+                满洲窗光影工坊
+              </span>
+            </div>
           </a>
 
-          {/* Center: Floating Frosted-Glass Pill Island */}
+          {/* Center: Floating Obsidian Frosted-Glass Pill Island with Spring Active Indicator */}
           <nav
             aria-label="主工作流导航"
-            style={{
-              boxShadow:
-                'inset 0 1px 0 rgba(255,255,255,0.92), 0 8px 24px -10px rgba(28, 25, 22, 0.14), 0 2px 6px -2px rgba(28, 25, 22, 0.06)',
-            }}
-            className="pointer-events-auto hidden md:inline-flex items-center gap-0.5 p-1.5 rounded-full bg-[#FCFBF8]/80 backdrop-blur-2xl border border-[#DED7C8]/85"
+            className="pointer-events-auto hidden md:inline-flex items-center gap-0.5 p-1.5 rounded-full studio-glass-hud"
           >
             {WORKFLOW_STEPS.map((item) => {
               const isCurrent = activeTab === item.id;
@@ -515,53 +554,58 @@ export default function App() {
                   type="button"
                   onClick={() => setActiveTab(item.id)}
                   aria-current={isCurrent ? 'page' : undefined}
-                  className={`min-h-[34px] px-4 py-1 rounded-full inline-flex items-center gap-1.5 text-[0.8125rem] tracking-[0.04em] cursor-pointer ${
+                  className={`relative min-h-[34px] px-4 py-1 rounded-full inline-flex items-center gap-1.5 text-[0.8125rem] tracking-[0.06em] cursor-pointer ${
                     isCurrent
-                      ? 'bg-white text-[#1C1916] font-semibold shadow-[0_1px_4px_rgba(28,25,22,0.10),0_0_0_1px_rgba(28,25,22,0.04)]'
-                      : 'text-[#686056] hover:text-[#1C1916] hover:bg-[#1C1916]/[0.04] font-normal'
+                      ? 'text-[#F3ECE0] font-semibold'
+                      : 'text-[#9D9386] hover:text-[#F3ECE0] font-normal'
                   }`}
                 >
                   {isCurrent && (
-                    <span
-                      aria-hidden="true"
-                      className="w-1.5 h-1.5 rounded-full bg-[#8C2D28] shrink-0"
+                    <motion.span
+                      layoutId="activeNavPill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-[#2B2621] border border-[#F3ECE0]/14 shadow-[inset_0_1px_0_rgba(255,250,240,0.12),0_2px_8px_rgba(0,0,0,0.45)]"
                     />
                   )}
-                  <span>{item.label}</span>
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    {isCurrent && (
+                      <span
+                        aria-hidden="true"
+                        className="w-1.5 h-1.5 rounded-full bg-[#CFA962] shadow-[0_0_6px_rgba(207,169,98,0.85)] shrink-0"
+                      />
+                    )}
+                    <span>{item.label}</span>
+                  </span>
                 </button>
               );
             })}
           </nav>
 
-          {/* Right: Matching Floating Archive Pill */}
+          {/* Right: Matching Obsidian Archive Pill */}
           <div className="pointer-events-auto justify-self-end flex items-center shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('library')}
               aria-current={activeTab === 'library' ? 'page' : undefined}
-              style={{
-                boxShadow:
-                  'inset 0 1px 0 rgba(255,255,255,0.92), 0 6px 18px -8px rgba(28, 25, 22, 0.12)',
-              }}
-              className={`group min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full backdrop-blur-2xl border text-[0.8125rem] cursor-pointer ${
+              className={`group min-h-[38px] inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full studio-glass-hud text-[0.8125rem] cursor-pointer ${
                 activeTab === 'library'
-                  ? 'bg-white text-[#1C1916] font-semibold border-[#8C2D28]/40'
-                  : 'bg-[#FCFBF8]/80 text-[#686056] hover:text-[#1C1916] hover:bg-white/95 border-[#DED7C8]/85 font-medium'
+                  ? 'text-[#F3ECE0] font-semibold border-[#CFA962]/45 bg-[#2B2621]/90'
+                  : 'text-[#A99F91] hover:text-[#F3ECE0] font-medium'
               }`}
             >
               <FolderHeart
                 className={`w-[15px] h-[15px] transition-colors ${
                   activeTab === 'library'
-                    ? 'text-[#8C2D28]'
-                    : 'text-[#686056] group-hover:text-[#8C2D28]'
+                    ? 'text-[#CFA962]'
+                    : 'text-[#9D9386] group-hover:text-[#CFA962]'
                 }`}
               />
               <span>藏珍</span>
               <span
                 className={`px-1.5 py-0.5 rounded-full font-mono-num text-[0.6875rem] leading-none transition-colors ${
                   activeTab === 'library'
-                    ? 'bg-[#8C2D28] text-[#FCFBF8]'
-                    : 'bg-[#EBE5DA] text-[#686056] group-hover:text-[#1C1916]'
+                    ? 'bg-[#B83830] text-[#F3ECE0]'
+                    : 'bg-[#F3ECE0]/10 text-[#CFA962] group-hover:bg-[#F3ECE0]/15'
                 }`}
               >
                 {savedWorks.length}
@@ -578,14 +622,14 @@ export default function App() {
           aria-live="polite"
           className="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4"
         >
-          <div className="inline-flex items-center gap-2 bg-[#1C1916]/95 backdrop-blur-md text-[#FCFBF8] border border-[#C69D53]/40 shadow-lg text-[0.75rem] py-1.5 px-3.5 rounded-md font-medium whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E6C280] shrink-0" />
+          <div className="inline-flex items-center gap-2 studio-glass-hud text-[#F3ECE0] border-[#CFA962]/35 text-[0.75rem] py-1.5 px-4 rounded-full font-medium whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#CFA962] shadow-[0_0_6px_rgba(207,169,98,0.9)] shrink-0" />
             <span>{bannerNotice}</span>
           </div>
         </div>
       )}
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-6 sm:py-8">
+      <main className="relative z-10 flex-1 max-w-[1340px] w-full mx-auto px-5 sm:px-8 py-5 sm:py-7">
         {activeTab === 'capture' && (
           <CaptureAndPreferencesView
             selectedScene={selectedScene}
@@ -671,17 +715,21 @@ export default function App() {
         )}
       </main>
 
-      {/* Quiet Footer */}
-      <footer className="hidden md:block border-t border-[#DED7C8] bg-[#F5F2EB] py-5 px-6 mt-10">
-        <div className="max-w-6xl mx-auto px-4 flex items-center justify-between text-[0.75rem] text-[#686056]">
-          <span className="font-serif-cn text-[#1C1916]">一隅 · 满洲窗轻改造</span>
-          <div className="flex items-center gap-5">
+      {/* Quiet Darkroom Colophon Footer */}
+      <footer className="relative z-10 hidden md:block border-t border-[#F3ECE0]/[0.07] py-4 px-6 mt-auto">
+        <div className="max-w-[1340px] mx-auto px-2 flex items-center justify-between text-[0.75rem] text-[#787065]">
+          <span className="font-serif-cn tracking-[0.06em] text-[#A99F91]">
+            一隅 · 广式满洲窗轻改造工作台
+          </span>
+          <div className="flex items-center gap-6">
             {WORKFLOW_STEPS.map((step) => (
               <button
                 key={step.id}
                 type="button"
                 onClick={() => setActiveTab(step.id)}
-                className="hover:text-[#1C1916] cursor-pointer"
+                className={`hover:text-[#F3ECE0] cursor-pointer ${
+                  activeTab === step.id ? 'text-[#CFA962]' : ''
+                }`}
               >
                 {step.label}
               </button>
@@ -689,7 +737,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveTab('library')}
-              className="hover:text-[#1C1916] cursor-pointer"
+              className={`hover:text-[#F3ECE0] cursor-pointer ${
+                activeTab === 'library' ? 'text-[#CFA962]' : ''
+              }`}
             >
               藏珍
             </button>
@@ -697,15 +747,11 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Mobile Floating Frosted-Glass Dock (Option A) */}
+      {/* Mobile Floating Obsidian Frosted-Glass Dock */}
       <nav
         aria-label="移动端底部导航栏"
         data-testid="mobile-bottom-tabbar"
-        style={{
-          boxShadow:
-            'inset 0 1px 0 rgba(255,255,255,0.92), 0 10px 28px -8px rgba(28, 25, 22, 0.18)',
-        }}
-        className="md:hidden fixed bottom-3 inset-x-4 z-40 h-[56px] px-1.5 rounded-full bg-[#FCFBF8]/88 backdrop-blur-2xl border border-[#DED7C8]/85 grid grid-cols-5 items-center"
+        className="md:hidden fixed bottom-3 inset-x-4 z-40 h-[58px] px-1.5 rounded-full studio-glass-hud grid grid-cols-5 items-center"
       >
         {ALL_MOBILE_TABS.map((item) => {
           const isCurrent = activeTab === item.id;
@@ -718,8 +764,8 @@ export default function App() {
               aria-current={isCurrent ? 'page' : undefined}
               className={`relative h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
                 isCurrent
-                  ? 'bg-white text-[#8C2D28] shadow-[0_1px_4px_rgba(28,25,22,0.10)]'
-                  : 'text-[#686056]'
+                  ? 'bg-[#2B2621] text-[#CFA962] border border-[#F3ECE0]/12 shadow-sm'
+                  : 'text-[#8E8579]'
               }`}
             >
               <IconComponent
