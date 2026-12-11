@@ -4,7 +4,6 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
 import {
   Camera,
   Sun,
@@ -477,40 +476,36 @@ export default function App() {
   ];
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#12100E] text-[#F3ECE0] text-[0.875rem] pb-[78px] md:pb-0 overflow-x-clip">
-      {/* Subtle Architectural Plaster Grain + Living Stained-Glass Ambient Halo */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 atelier-grain"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-700"
-        style={{
-          background: [
-            `radial-gradient(ellipse 56% 42% at 28% 18%, ${ambientColors[0]}1F 0%, transparent 70%)`,
-            `radial-gradient(ellipse 48% 38% at 72% 24%, ${ambientColors[1]}18 0%, transparent 72%)`,
-            `radial-gradient(ellipse 62% 50% at 50% 100%, rgba(207, 169, 98, 0.06) 0%, transparent 65%)`,
-          ].join(', '),
-        }}
-      />
+    <div className="min-h-[100dvh] w-full bg-[#090807] flex justify-center">
+      {/* True Mobile-First App Shell (Full-bleed on phones; centered 430px iPhone frame on desktop) */}
+      <div className="relative w-full max-w-[430px] min-h-[100dvh] flex flex-col bg-[#12100E] text-[#F3ECE0] text-[0.875rem] pb-[72px] sm:border-x sm:border-[#F3ECE0]/[0.09] sm:shadow-[0_0_90px_rgba(0,0,0,0.85)] overflow-x-clip">
+        {/* Subtle Architectural Plaster Grain + Quiet Ambient Window Glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 atelier-grain"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[340px] z-0"
+          style={{
+            background: `radial-gradient(ellipse 85% 60% at 50% 0%, ${ambientColors[0]}1E 0%, transparent 72%)`,
+          }}
+        />
 
-      {/* Floating Obsidian Frosted-Glass Island Navigation (Museum Lightbox) */}
-      <header className="sticky top-0 z-30 pointer-events-none pt-3.5 pb-1.5">
-        <div className="max-w-[1340px] mx-auto flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] px-5 sm:px-8">
-          {/* Left: Refined Cantonese Window Seal + Wordmark */}
+        {/* Native 52px Mobile App Top Navigation Bar (Zero Duplicate Tabs) */}
+        <header className="sticky top-0 z-30 h-[52px] px-4 flex items-center justify-between bg-[#12100E]/88 backdrop-blur-xl border-b border-[#F3ECE0]/[0.07]">
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               setActiveTab('capture');
             }}
-            className="pointer-events-auto justify-self-start inline-flex items-center gap-2.5 shrink-0 px-1 py-1 group"
+            className="inline-flex items-center gap-2 shrink-0"
           >
             <svg
               viewBox="0 0 24 24"
               aria-hidden="true"
-              className="w-[24px] h-[24px] shrink-0 transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_2px_8px_rgba(184,56,48,0.45)]"
+              className="w-[22px] h-[22px] shrink-0"
             >
               <rect
                 x="1"
@@ -531,261 +526,196 @@ export default function App() {
               />
               <circle cx="12" cy="12" r="1.45" fill="#E6C280" />
             </svg>
-            <div className="flex items-baseline gap-2">
-              <span className="font-serif-cn text-[1.125rem] font-semibold tracking-[0.06em] text-[#F3ECE0]">
-                一隅
-              </span>
-              <span className="hidden lg:inline text-[0.6875rem] tracking-[0.14em] text-[#8A8073]">
-                满洲窗光影工坊
-              </span>
-            </div>
+            <span className="font-serif-cn text-[1.0625rem] font-semibold tracking-[0.06em] text-[#F3ECE0]">
+              一隅
+            </span>
           </a>
 
-          {/* Center: Floating Obsidian Frosted-Glass Pill Island with Spring Active Indicator */}
-          <nav
-            aria-label="主工作流导航"
-            className="pointer-events-auto hidden md:inline-flex items-center gap-0.5 p-1.5 rounded-full studio-glass-hud"
-          >
-            {WORKFLOW_STEPS.map((item) => {
-              const isCurrent = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  aria-current={isCurrent ? 'page' : undefined}
-                  className={`relative min-h-[34px] px-4 py-1 rounded-full inline-flex items-center gap-1.5 text-[0.8125rem] tracking-[0.06em] cursor-pointer ${
-                    isCurrent
-                      ? 'text-[#F3ECE0] font-semibold'
-                      : 'text-[#9D9386] hover:text-[#F3ECE0] font-normal'
-                  }`}
-                >
-                  {isCurrent && (
-                    <motion.span
-                      layoutId="activeNavPill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-[#2B2621] border border-[#F3ECE0]/14 shadow-[inset_0_1px_0_rgba(255,250,240,0.12),0_2px_8px_rgba(0,0,0,0.45)]"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    {isCurrent && (
-                      <span
-                        aria-hidden="true"
-                        className="w-1.5 h-1.5 rounded-full bg-[#CFA962] shadow-[0_0_6px_rgba(207,169,98,0.85)] shrink-0"
-                      />
-                    )}
-                    <span>{item.label}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Right: Matching Obsidian Archive Pill */}
-          <div className="pointer-events-auto justify-self-end flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={() => setActiveTab('library')}
-              aria-current={activeTab === 'library' ? 'page' : undefined}
-              className={`group min-h-[38px] inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full studio-glass-hud text-[0.8125rem] cursor-pointer ${
-                activeTab === 'library'
-                  ? 'text-[#F3ECE0] font-semibold border-[#CFA962]/45 bg-[#2B2621]/90'
-                  : 'text-[#A99F91] hover:text-[#F3ECE0] font-medium'
-              }`}
-            >
-              <FolderHeart
-                className={`w-[15px] h-[15px] transition-colors ${
-                  activeTab === 'library'
-                    ? 'text-[#CFA962]'
-                    : 'text-[#9D9386] group-hover:text-[#CFA962]'
-                }`}
-              />
-              <span>藏珍</span>
-              <span
-                className={`px-1.5 py-0.5 rounded-full font-mono-num text-[0.6875rem] leading-none transition-colors ${
-                  activeTab === 'library'
-                    ? 'bg-[#B83830] text-[#F3ECE0]'
-                    : 'bg-[#F3ECE0]/10 text-[#CFA962] group-hover:bg-[#F3ECE0]/15'
-                }`}
-              >
-                {savedWorks.length}
-              </span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Non-Layout-Shifting Floating Toast */}
-      {bannerNotice && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4"
-        >
-          <div className="inline-flex items-center gap-2 studio-glass-hud text-[#F3ECE0] border-[#CFA962]/35 text-[0.75rem] py-1.5 px-4 rounded-full font-medium whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#CFA962] shadow-[0_0_6px_rgba(207,169,98,0.9)] shrink-0" />
-            <span>{bannerNotice}</span>
-          </div>
-        </div>
-      )}
-
-      <main
-        className={`relative z-10 flex-1 w-full mx-auto px-4 sm:px-6 ${
-          activeTab === 'capture' || activeTab === 'preview'
-            ? 'max-w-[1440px] py-2.5 sm:py-3.5'
-            : 'max-w-[1340px] py-5 sm:py-7'
-        }`}
-      >
-        {activeTab === 'capture' && (
-          <CaptureAndPreferencesView
-            selectedScene={selectedScene}
-            onSelectScene={setSelectedScene}
-            corners={corners}
-            onChangeCorners={setCorners}
-            preferences={preferences}
-            onChangePreferences={setPreferences}
-            onGenerateAndPreview={handleGenerateAndPreview}
-          />
-        )}
-
-        {activeTab === 'preview' && (
-          <PreviewAndLightStudio
-            scene={selectedScene}
-            corners={corners}
-            schemes={schemes}
-            activeSchemeId={activeSchemeId}
-            colorStyle={preferences.colorStyle}
-            onSelectScheme={handleSelectScheme}
-            onChangeGlassTexture={(nextTexture) => {
-              setDiyTexture(nextTexture);
-              setSchemes((prev) =>
-                prev.map((s) =>
-                  s.id === activeSchemeId ? { ...s, glassTexture: nextTexture } : s
-                )
-              );
-            }}
-            hour={hour}
-            onChangeHour={setHour}
-            isNightMode={isNightMode}
-            onToggleNightMode={setIsNightMode}
-            onOpenDiyWithCurrent={handleOpenDiyWithCurrent}
-            onOpenMaterialList={() => setActiveTab('materials')}
-            onSaveCurrentScheme={handleSaveCurrentScheme}
-          />
-        )}
-
-        {activeTab === 'diy' && (
-          <PatternDiyWorkshop
-            patternId={diyPatternId}
-            onChangePatternId={setDiyPatternId}
-            glassTexture={diyTexture}
-            onChangeGlassTexture={setDiyTexture}
-            regionColors={diyRegionColors}
-            onChangeRegionColors={setDiyRegionColors}
-            useCustomColors={diyUseCustomColors}
-            onChangeUseCustomColors={setDiyUseCustomColors}
-            dimensionsCm={diyDimensionsCm}
-            onChangeDimensionsCm={setDiyDimensionsCm}
-            onApplyToPreview={handleApplyDiyToPreview}
-            onSaveDiyWork={handleSaveDiyWork}
-          />
-        )}
-
-        {activeTab === 'materials' && (
-          <MaterialListAndBudget
-            selectedItemIds={selectedItemIds}
-            onChangeSelectedItemIds={setSelectedItemIds}
-            budgetRange={preferences.budget}
-            onChangeBudgetRange={(budget) =>
-              setPreferences({ ...preferences, budget })
-            }
-            activeSchemeTitle={activeScheme.title}
-            activePatternId={activeScheme.patternId}
-            activeGlassTexture={activeScheme.glassTexture}
-            activeRegionColors={activeScheme.regionColors}
-            useCustomColors={Boolean(activeScheme.useCustomColors)}
-            activeColorStyle={preferences.colorStyle}
-            dimensionsCm={diyDimensionsCm}
-          />
-        )}
-
-        {activeTab === 'library' && (
-          <PersonalSchemeLibrary
-            savedWorks={savedWorks}
-            onLoadWorkToPreview={handleLoadWorkToPreview}
-            onLoadWorkToDiy={handleLoadWorkToDiy}
-            onDuplicateWork={handleDuplicateWork}
-            onDeleteWork={handleDeleteWork}
-            onStartNewScheme={() => setActiveTab('capture')}
-          />
-        )}
-      </main>
-
-      {/* Quiet Darkroom Colophon Footer */}
-      <footer className="relative z-10 hidden md:block border-t border-[#F3ECE0]/[0.07] py-4 px-6 mt-auto">
-        <div className="max-w-[1340px] mx-auto px-2 flex items-center justify-between text-[0.75rem] text-[#787065]">
-          <span className="font-serif-cn tracking-[0.06em] text-[#A99F91]">
-            一隅 · 广式满洲窗轻改造工作台
+          <span className="text-[0.75rem] font-medium tracking-[0.08em] text-[#9D9386]">
+            {activeTab === 'capture'
+              ? '拾窗校准'
+              : activeTab === 'preview'
+              ? '光影演播'
+              : activeTab === 'diy'
+              ? '纹样工坊'
+              : activeTab === 'materials'
+              ? '物料清单'
+              : '个人藏珍'}
           </span>
-          <div className="flex items-center gap-6">
-            {WORKFLOW_STEPS.map((step) => (
+
+          <div className="min-w-[52px] flex justify-end">
+            {activeTab === 'diy' ? (
               <button
-                key={step.id}
                 type="button"
-                onClick={() => setActiveTab(step.id)}
-                className={`hover:text-[#F3ECE0] cursor-pointer ${
-                  activeTab === step.id ? 'text-[#CFA962]' : ''
+                onClick={handleApplyDiyToPreview}
+                className="px-2.5 py-1 rounded-lg btn-lacquer text-[#F3ECE0] text-[0.75rem] font-medium cursor-pointer"
+              >
+                应用
+              </button>
+            ) : activeTab === 'preview' ? (
+              <button
+                type="button"
+                onClick={handleSaveCurrentScheme}
+                className="px-2.5 py-1 rounded-lg bg-[#1F1B17] border border-[#CFA962]/35 text-[#CFA962] text-[0.75rem] font-medium cursor-pointer"
+              >
+                收藏
+              </button>
+            ) : activeTab === 'library' ? (
+              <button
+                type="button"
+                onClick={() => setActiveTab('capture')}
+                className="px-2.5 py-1 rounded-lg btn-lacquer text-[#F3ECE0] text-[0.75rem] font-medium cursor-pointer"
+              >
+                + 新建
+              </button>
+            ) : (
+              <span className="text-[0.6875rem] font-mono-num text-[#6E665C]">
+                满洲窗
+              </span>
+            )}
+          </div>
+        </header>
+
+        {/* Non-Layout-Shifting Toast */}
+        {bannerNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4"
+          >
+            <div className="inline-flex items-center gap-2 studio-glass-hud text-[#F3ECE0] border-[#CFA962]/40 text-[0.75rem] py-1.5 px-3.5 rounded-full font-medium whitespace-nowrap">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#CFA962] shrink-0" />
+              <span>{bannerNotice}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Main Mobile Viewport Body */}
+        <main className="relative z-10 flex-1 w-full px-3.5 py-3">
+          {activeTab === 'capture' && (
+            <CaptureAndPreferencesView
+              selectedScene={selectedScene}
+              onSelectScene={setSelectedScene}
+              corners={corners}
+              onChangeCorners={setCorners}
+              preferences={preferences}
+              onChangePreferences={setPreferences}
+              onGenerateAndPreview={handleGenerateAndPreview}
+            />
+          )}
+
+          {activeTab === 'preview' && (
+            <PreviewAndLightStudio
+              scene={selectedScene}
+              corners={corners}
+              schemes={schemes}
+              activeSchemeId={activeSchemeId}
+              colorStyle={preferences.colorStyle}
+              onSelectScheme={handleSelectScheme}
+              onChangeGlassTexture={(nextTexture) => {
+                setDiyTexture(nextTexture);
+                setSchemes((prev) =>
+                  prev.map((s) =>
+                    s.id === activeSchemeId ? { ...s, glassTexture: nextTexture } : s
+                  )
+                );
+              }}
+              hour={hour}
+              onChangeHour={setHour}
+              isNightMode={isNightMode}
+              onToggleNightMode={setIsNightMode}
+              onOpenDiyWithCurrent={handleOpenDiyWithCurrent}
+              onOpenMaterialList={() => setActiveTab('materials')}
+              onSaveCurrentScheme={handleSaveCurrentScheme}
+            />
+          )}
+
+          {activeTab === 'diy' && (
+            <PatternDiyWorkshop
+              patternId={diyPatternId}
+              onChangePatternId={setDiyPatternId}
+              glassTexture={diyTexture}
+              onChangeGlassTexture={setDiyTexture}
+              regionColors={diyRegionColors}
+              onChangeRegionColors={setDiyRegionColors}
+              useCustomColors={diyUseCustomColors}
+              onChangeUseCustomColors={setDiyUseCustomColors}
+              dimensionsCm={diyDimensionsCm}
+              onChangeDimensionsCm={setDiyDimensionsCm}
+              onApplyToPreview={handleApplyDiyToPreview}
+              onSaveDiyWork={handleSaveDiyWork}
+            />
+          )}
+
+          {activeTab === 'materials' && (
+            <MaterialListAndBudget
+              selectedItemIds={selectedItemIds}
+              onChangeSelectedItemIds={setSelectedItemIds}
+              budgetRange={preferences.budget}
+              onChangeBudgetRange={(budget) =>
+                setPreferences({ ...preferences, budget })
+              }
+              activeSchemeTitle={activeScheme.title}
+              activePatternId={activeScheme.patternId}
+              activeGlassTexture={activeScheme.glassTexture}
+              activeRegionColors={activeScheme.regionColors}
+              useCustomColors={Boolean(activeScheme.useCustomColors)}
+              activeColorStyle={preferences.colorStyle}
+              dimensionsCm={diyDimensionsCm}
+            />
+          )}
+
+          {activeTab === 'library' && (
+            <PersonalSchemeLibrary
+              savedWorks={savedWorks}
+              onLoadWorkToPreview={handleLoadWorkToPreview}
+              onLoadWorkToDiy={handleLoadWorkToDiy}
+              onDuplicateWork={handleDuplicateWork}
+              onDeleteWork={handleDeleteWork}
+              onStartNewScheme={() => setActiveTab('capture')}
+            />
+          )}
+        </main>
+
+        {/* Native iOS-Style Fixed Bottom Tab Bar (5 Tabs, Always Visible) */}
+        <nav
+          aria-label="移动端底部导航栏"
+          data-testid="mobile-bottom-tabbar"
+          className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 h-[62px] px-2 bg-[#141210]/94 backdrop-blur-xl border-t border-[#F3ECE0]/[0.09] grid grid-cols-5 items-center"
+        >
+          {ALL_MOBILE_TABS.map((item) => {
+            const isCurrent = activeTab === item.id;
+            const IconComponent = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                aria-current={isCurrent ? 'page' : undefined}
+                className={`relative h-[48px] rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                  isCurrent ? 'text-[#CFA962]' : 'text-[#7F766B] hover:text-[#C8BEB0]'
                 }`}
               >
-                {step.label}
+                <div className="relative">
+                  <IconComponent
+                    className={`w-[19px] h-[19px] ${
+                      isCurrent ? 'stroke-[2.1]' : 'stroke-[1.6]'
+                    }`}
+                  />
+                  {item.id === 'library' && savedWorks.length > 0 && (
+                    <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#B83830] text-[#F3ECE0] font-mono-num text-[0.5625rem] leading-[15px] text-center">
+                      {savedWorks.length}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[0.6875rem] font-medium leading-none">
+                  {item.mobileLabel}
+                </span>
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setActiveTab('library')}
-              className={`hover:text-[#F3ECE0] cursor-pointer ${
-                activeTab === 'library' ? 'text-[#CFA962]' : ''
-              }`}
-            >
-              藏珍
-            </button>
-          </div>
-        </div>
-      </footer>
-
-      {/* Mobile Floating Obsidian Frosted-Glass Dock */}
-      <nav
-        aria-label="移动端底部导航栏"
-        data-testid="mobile-bottom-tabbar"
-        className="md:hidden fixed bottom-3 inset-x-4 z-40 h-[58px] px-1.5 rounded-full studio-glass-hud grid grid-cols-5 items-center"
-      >
-        {ALL_MOBILE_TABS.map((item) => {
-          const isCurrent = activeTab === item.id;
-          const IconComponent = item.icon;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActiveTab(item.id)}
-              aria-current={isCurrent ? 'page' : undefined}
-              className={`relative h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
-                isCurrent
-                  ? 'bg-[#2B2621] text-[#CFA962] border border-[#F3ECE0]/12 shadow-sm'
-                  : 'text-[#8E8579]'
-              }`}
-            >
-              <IconComponent
-                className={`w-[17px] h-[17px] ${
-                  isCurrent ? 'stroke-[2.1]' : 'stroke-[1.6]'
-                }`}
-              />
-              <span className="text-[0.6875rem] font-medium leading-none">
-                {item.mobileLabel}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
+            );
+          })}
+        </nav>
+      </div>
     </div>
   );
 }

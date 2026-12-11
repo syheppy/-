@@ -1,5 +1,4 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   Sun,
   Moon,
@@ -7,10 +6,7 @@ import {
   ShoppingBag,
   Sparkles,
   Bookmark,
-  PanelRightClose,
-  PanelRightOpen,
 } from 'lucide-react';
-import { SpotlightPanel, SlidingNumber } from './ui/AtelierPrimitives';
 import {
   ColorStyle,
   GlassTexture,
@@ -90,7 +86,6 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
 
   const [compareSplitPct, setCompareSplitPct] = useState<number>(100);
   const [isComparing, setIsComparing] = useState<boolean>(false);
-  const [isPanelOpen, setIsPanelOpen] = useState<boolean>(true);
   const [isDraggingSplit, setIsDraggingSplit] = useState<boolean>(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState<{ width: number; height: number }>({
@@ -252,92 +247,87 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
     Math.min(1, 0.52 + sunState.rayOpacity * 0.55) * causticChromaScale;
 
   return (
-    <div className="space-y-4 lg:space-y-0">
-      {/* FULL-VIEWPORT SPATIAL OPTICAL LIGHTROOM (tldraw / Lightroom / cult-ui paradigm) */}
-      <div className="relative lg:h-[calc(100dvh-116px)] lg:min-h-[640px] lg:max-h-[860px] lg:rounded-2xl lg:bg-[#0B0908]/95 lg:border lg:border-[#F3ECE0]/[0.09] lg:shadow-stage-inset lg:overflow-hidden flex flex-col lg:flex-row lg:items-center lg:justify-center">
-        {/* Mobile Header (shown on < lg; on lg+ integrated as floating HUD over canvas!) */}
-        <div className="lg:hidden flex flex-wrap items-center justify-between gap-2.5 mb-3">
-          <div className="min-w-0">
-            <h1 className="font-serif-cn text-[1.25rem] font-semibold tracking-[0.03em] text-[#F3ECE0] truncate">
-              {activeScheme.title}
-            </h1>
-            <div className="text-[0.75rem] font-mono-num text-[#CFA962]/90">
-              {isNightMode ? '夜阑 2700K' : `${sunState.formattedTime} · ${sunState.colorTempK}K`}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <div className="inline-flex items-center p-0.5 studio-tray rounded-xl">
-              <button
-                type="button"
-                onClick={() => onToggleNightMode(false)}
-                className={`min-h-[30px] inline-flex items-center gap-1 px-2.5 text-[0.75rem] font-medium rounded-lg cursor-pointer ${
-                  !isNightMode
-                    ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35'
-                    : 'text-[#8E8579]'
-                }`}
-              >
-                <Sun className="w-3.5 h-3.5 text-[#E8B85A]" />
-                <span>日间</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onToggleNightMode(true)}
-                className={`min-h-[30px] inline-flex items-center gap-1 px-2.5 text-[0.75rem] font-medium rounded-lg cursor-pointer ${
-                  isNightMode
-                    ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35'
-                    : 'text-[#8E8579]'
-                }`}
-              >
-                <Moon className="w-3.5 h-3.5 text-[#CFA962]" />
-                <span>夜间</span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleToggleCompare}
-              className={`min-h-[34px] inline-flex items-center gap-1 px-3 text-[0.75rem] font-medium rounded-xl cursor-pointer ${
-                isComparing
-                  ? 'btn-lacquer text-[#F3ECE0]'
-                  : 'studio-glass-hud text-[#F3ECE0]'
-              }`}
-            >
-              <SplitSquareHorizontal className="w-3.5 h-3.5 text-[#CFA962]" />
-              <span>{isComparing ? '退出' : '对比'}</span>
-            </button>
+    <div className="space-y-3">
+      {/* Compact Single-Row Mobile Studio Bar */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="font-serif-cn text-[1rem] font-semibold text-[#F3ECE0] truncate">
+            {activeScheme.title}
+          </h1>
+          <div className="text-[0.6875rem] font-mono-num text-[#CFA962]/90">
+            {isNightMode ? '夜阑 2700K' : `${sunState.formattedTime} · ${sunState.colorTempK}K`}
           </div>
         </div>
 
-        {/* Centered Giant Pixel-Accurate 4:3 Optical Light Stage */}
-        <div
-          className={`relative w-full lg:h-full flex items-center justify-center transition-all duration-300 ${
-            isPanelOpen ? 'lg:pr-[336px]' : 'lg:pr-0'
-          }`}
-        >
-          <div
-            ref={stageRef}
-            data-testid="light-simulation-stage"
-            onPointerDown={(e) => {
-              if (!isComparing) return;
-              setIsDraggingSplit(true);
-              try {
-                e.currentTarget.setPointerCapture(e.pointerId);
-              } catch {
-                // ignore if synthetic event
-              }
-              updateSplitFromClientX(e.clientX);
-            }}
-            onPointerMove={(e) => {
-              if (!isComparing || (!isDraggingSplit && e.buttons !== 1)) return;
-              updateSplitFromClientX(e.clientX);
-            }}
-            onPointerUp={() => setIsDraggingSplit(false)}
-            onPointerCancel={() => setIsDraggingSplit(false)}
-            className={`relative isolate w-full aspect-[4/3] lg:h-full lg:w-auto lg:max-w-full rounded-2xl lg:rounded-none overflow-hidden bg-[#0D0B0A] border border-[#F3ECE0]/12 lg:border-0 shadow-stage-inset lg:shadow-none select-none ${
-              isComparing ? 'cursor-ew-resize touch-none' : ''
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div className="inline-flex items-center p-0.5 studio-tray rounded-lg">
+            <button
+              type="button"
+              onClick={() => onToggleNightMode(false)}
+              aria-label="日间模式"
+              className={`min-h-[28px] inline-flex items-center gap-1 px-2 text-[0.6875rem] font-medium rounded-md cursor-pointer ${
+                !isNightMode
+                  ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/40'
+                  : 'text-[#8E8579]'
+              }`}
+            >
+              <Sun className="w-3 h-3 text-[#E8B85A]" />
+              <span>日</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onToggleNightMode(true)}
+              aria-label="夜间模式"
+              className={`min-h-[28px] inline-flex items-center gap-1 px-2 text-[0.6875rem] font-medium rounded-md cursor-pointer ${
+                isNightMode
+                  ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/40'
+                  : 'text-[#8E8579]'
+              }`}
+            >
+              <Moon className="w-3 h-3 text-[#CFA962]" />
+              <span>夜</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleToggleCompare}
+            className={`min-h-[30px] inline-flex items-center gap-1 px-2.5 text-[0.6875rem] font-medium rounded-lg cursor-pointer ${
+              isComparing
+                ? 'btn-lacquer text-[#F3ECE0]'
+                : 'studio-glass-hud text-[#F3ECE0]'
             }`}
           >
+            <SplitSquareHorizontal className="w-3 h-3 text-[#CFA962]" />
+            <span>{isComparing ? '退出' : '对比'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Hero Mobile 4:3 Optical Light Stage */}
+      <div
+        ref={stageRef}
+        data-testid="light-simulation-stage"
+        onPointerDown={(e) => {
+          if (!isComparing) return;
+          setIsDraggingSplit(true);
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            // ignore if synthetic event
+          }
+          updateSplitFromClientX(e.clientX);
+        }}
+        onPointerMove={(e) => {
+          if (!isComparing || (!isDraggingSplit && e.buttons !== 1)) return;
+          updateSplitFromClientX(e.clientX);
+        }}
+        onPointerUp={() => setIsDraggingSplit(false)}
+        onPointerCancel={() => setIsDraggingSplit(false)}
+        className={`relative isolate w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#0D0B0A] border border-[#F3ECE0]/12 shadow-stage-inset select-none ${
+          isComparing ? 'cursor-ew-resize touch-none' : ''
+        }`}
+      >
             {/* BEFORE (Original Unmodified Room) */}
             <img
               src={activePhotoUrl}
@@ -1183,444 +1173,222 @@ export const PreviewAndLightStudio: React.FC<PreviewAndLightStudioProps> = ({
                 style={{ left: `${100 - compareSplitPct}%` }}
                 className="absolute z-30 top-0 bottom-0 w-px bg-[#E8C984] shadow-[0_0_12px_rgba(207,169,98,0.85)] flex items-center justify-center"
               >
-                <div className="px-3 py-1.5 rounded-full studio-glass-hud text-[#F3ECE0] border-[#CFA962]/60 text-[0.6875rem] font-medium whitespace-nowrap">
+                <div className="px-2.5 py-1 rounded-full studio-glass-hud text-[#F3ECE0] border-[#CFA962]/60 text-[0.6875rem] font-medium whitespace-nowrap">
                   原窗 ⇆ 满洲窗
                 </div>
               </div>
             )}
+      </div>
 
-            {/* Desktop Floating Top-Left Title & Live Optical Telemetry HUD */}
-            <div className="hidden lg:flex absolute top-3.5 left-3.5 z-20 items-center gap-3 px-4 py-2 rounded-full studio-glass-hud pointer-events-none">
-              <h1 className="font-serif-cn text-[0.9375rem] font-semibold tracking-[0.04em] text-[#F3ECE0]">
-                {activeScheme.title}
-              </h1>
-              <span className="w-px h-3.5 bg-[#F3ECE0]/18" />
-              <div className="flex items-center gap-2 text-[0.75rem] text-[#CFA962]">
-                {isNightMode ? (
-                  <span className="font-mono-num">夜阑 2700K</span>
-                ) : (
-                  <>
-                    <SlidingNumber value={sunState.formattedTime} />
-                    <span className="text-[#8E8579]">·</span>
-                    <SlidingNumber value={sunState.colorTempK} suffix="K" />
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Desktop Floating Top-Right Day/Night, Compare & Immersive Toggle HUD */}
-            <div className="hidden lg:flex absolute top-3.5 right-3.5 z-20 items-center gap-1.5">
-              <div className="inline-flex items-center p-1 rounded-full studio-glass-hud">
-                <button
-                  type="button"
-                  onClick={() => onToggleNightMode(false)}
-                  className={`min-h-[28px] inline-flex items-center gap-1 px-2.5 text-[0.75rem] font-medium rounded-full cursor-pointer ${
-                    !isNightMode
-                      ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/40'
-                      : 'text-[#9D9386] hover:text-[#F3ECE0]'
-                  }`}
-                >
-                  <Sun className="w-3.5 h-3.5 text-[#E8B85A]" />
-                  <span>日间</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onToggleNightMode(true)}
-                  className={`min-h-[28px] inline-flex items-center gap-1 px-2.5 text-[0.75rem] font-medium rounded-full cursor-pointer ${
-                    isNightMode
-                      ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/40'
-                      : 'text-[#9D9386] hover:text-[#F3ECE0]'
-                  }`}
-                >
-                  <Moon className="w-3.5 h-3.5 text-[#CFA962]" />
-                  <span>夜间</span>
-                </button>
-              </div>
-
+      {/* Compact Solar Kelvin Scrubber (Thumb-Friendly Directly Under Photo) */}
+      <div className="studio-panel rounded-2xl p-3 space-y-2.5">
+        <div className="grid grid-cols-4 gap-1.5">
+          {[
+            { label: '晨光', val: 8.5, night: false },
+            { label: '正午', val: 13.0, night: false },
+            { label: '夕照', val: 16.5, night: false },
+            { label: '夜阑', val: 16.5, night: true },
+          ].map((preset) => {
+            const active =
+              preset.night === isNightMode &&
+              (preset.night || Math.abs(hour - preset.val) < 0.3);
+            return (
               <button
+                key={preset.label}
                 type="button"
-                onClick={handleToggleCompare}
-                className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 text-[0.75rem] font-medium rounded-full cursor-pointer ${
-                  isComparing
-                    ? 'btn-lacquer text-[#F3ECE0]'
-                    : 'studio-glass-hud text-[#F3ECE0] hover:border-[#CFA962]/45'
+                onClick={() => {
+                  onToggleNightMode(preset.night);
+                  if (!preset.night) onChangeHour(preset.val);
+                }}
+                className={`min-h-[30px] px-2 text-[0.75rem] rounded-lg border cursor-pointer text-center ${
+                  active
+                    ? 'bg-[#2B2621] text-[#CFA962] font-semibold border-[#CFA962]/50'
+                    : 'bg-[#12100E]/70 border-[#F3ECE0]/[0.08] text-[#9D9386]'
                 }`}
               >
-                <SplitSquareHorizontal className="w-3.5 h-3.5 text-[#CFA962]" />
-                <span>{isComparing ? '退出' : '对比'}</span>
+                {preset.label}
               </button>
-
-              <button
-                type="button"
-                onClick={() => setIsPanelOpen((v) => !v)}
-                aria-label={isPanelOpen ? '收起搭配面板' : '展开搭配面板'}
-                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 text-[0.75rem] font-medium rounded-full studio-glass-hud text-[#F3ECE0] hover:border-[#CFA962]/45 cursor-pointer"
-              >
-                {isPanelOpen ? (
-                  <>
-                    <PanelRightClose className="w-3.5 h-3.5 text-[#CFA962]" />
-                    <span>沉浸</span>
-                  </>
-                ) : (
-                  <>
-                    <PanelRightOpen className="w-3.5 h-3.5 text-[#CFA962]" />
-                    <span>详情</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* Desktop Floating Bottom 「日晷光谱灵动坞」 (Solar Dial + Magnetic 3-Scheme Dock) */}
-            <div className="hidden lg:block absolute bottom-3.5 inset-x-3.5 z-20">
-              <div className="studio-glass-hud rounded-2xl px-4 py-3 flex items-center justify-between gap-5">
-                {/* Left: Astronomical Solar Kelvin Spectrum Scrubber */}
-                <div className="flex-1 min-w-0 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1">
-                      {[
-                        { label: '晨光', val: 8.5, night: false },
-                        { label: '正午', val: 13.0, night: false },
-                        { label: '夕照', val: 16.5, night: false },
-                        { label: '夜阑', val: 16.5, night: true },
-                      ].map((preset) => {
-                        const active =
-                          preset.night === isNightMode &&
-                          (preset.night || Math.abs(hour - preset.val) < 0.3);
-                        return (
-                          <button
-                            key={preset.label}
-                            type="button"
-                            onClick={() => {
-                              onToggleNightMode(preset.night);
-                              if (!preset.night) onChangeHour(preset.val);
-                            }}
-                            className={`min-h-[26px] px-2.5 text-[0.6875rem] rounded-full border cursor-pointer ${
-                              active
-                                ? 'bg-[#2B2621] text-[#CFA962] font-semibold border-[#CFA962]/55'
-                                : 'bg-transparent border-transparent text-[#A99F91] hover:text-[#F3ECE0] hover:bg-[#F3ECE0]/[0.06]'
-                            }`}
-                          >
-                            {preset.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <span className="text-[0.6875rem] font-mono-num text-[#9D9386] whitespace-nowrap">
-                      {isNightMode ? '2700K 暖灯' : `${sunState.ambientLabel} · 仰角 ${Math.round(sunState.solarElevationDeg)}°`}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-[0.6875rem] font-mono-num text-[#8E8579]">08:00</span>
-                    <input
-                      id="sunlight-time-slider"
-                      type="range"
-                      min={8}
-                      max={18}
-                      step={0.25}
-                      value={hour}
-                      disabled={isNightMode}
-                      onChange={(e) => {
-                        onToggleNightMode(false);
-                        onChangeHour(parseFloat(e.target.value));
-                      }}
-                      aria-label="调节日间光影时间点"
-                      className="solar-spectrum-slider flex-1 h-4 cursor-pointer disabled:opacity-35"
-                    />
-                    <span className="text-[0.6875rem] font-mono-num text-[#8E8579]">18:00</span>
-                  </div>
-                </div>
-
-                <div className="w-px h-11 bg-[#F3ECE0]/12 shrink-0" />
-
-                {/* Right: Magnetic 3-Scheme Glass Specimen Dock */}
-                <div className="flex items-center gap-2 shrink-0">
-                  {schemes.map((scheme) => {
-                    const isSelected = scheme.id === activeScheme.id;
-                    const schemeCost = SOFT_FURNISHING_CATALOG.filter((i) =>
-                      scheme.itemIds.includes(i.id)
-                    ).reduce((acc, i) => acc + i.price, 0);
-                    const schemePattern = PATTERN_TEMPLATES.find(
-                      (p) => p.id === scheme.patternId
-                    );
-                    return (
-                      <motion.button
-                        key={scheme.id}
-                        type="button"
-                        whileHover={{ y: -3, scale: 1.03 }}
-                        transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-                        onClick={() => onSelectScheme(scheme.id)}
-                        className={`flex items-center gap-2 p-1.5 pr-2.5 rounded-xl border cursor-pointer ${
-                          isSelected
-                            ? 'bg-[#2B2621]/95 text-[#F3ECE0] border-[#CFA962]/60 shadow-[0_6px_16px_-4px_rgba(0,0,0,0.75)]'
-                            : 'bg-[#12100E]/60 border-[#F3ECE0]/10 text-[#A99F91] hover:text-[#F3ECE0] hover:border-[#F3ECE0]/25'
-                        }`}
-                      >
-                        <div className="w-8 h-10 rounded-[3px] overflow-hidden border border-[#F3ECE0]/18 shrink-0 bg-[#0D0B0A]">
-                          {scheme.useCustomColors ? (
-                            <RealManchurianWindowLayer
-                              patternId={scheme.patternId}
-                              glassTexture={scheme.glassTexture}
-                              regionColors={scheme.regionColors}
-                              useCustomColors={true}
-                              mode="specimen"
-                            />
-                          ) : (
-                            <img
-                              src={REAL_WINDOW_ASSETS[scheme.patternId].src}
-                              alt={schemePattern?.name || '广式满洲窗'}
-                              className="w-full h-full object-cover"
-                            />
-                          )}
-                        </div>
-                        <div className="text-left">
-                          <div className="text-[0.75rem] font-serif-cn font-semibold leading-tight whitespace-nowrap">
-                            {schemePattern?.name}
-                          </div>
-                          <div
-                            className={`text-[0.6875rem] font-mono-num mt-0.5 ${
-                              isSelected ? 'text-[#CFA962]' : 'text-[#787065]'
-                            }`}
-                          >
-                            ¥{schemeCost}
-                          </div>
-                        </div>
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
+            );
+          })}
         </div>
 
-        {/* Mobile Solar Dial + 3-Scheme Strip (shown on < lg) */}
-        <div className="lg:hidden mt-3.5 space-y-3">
-          <div className="studio-panel rounded-2xl p-4 space-y-3">
-            <div className="grid grid-cols-4 gap-1.5">
-              {[
-                { label: '晨光', val: 8.5, night: false },
-                { label: '正午', val: 13.0, night: false },
-                { label: '夕照', val: 16.5, night: false },
-                { label: '夜阑', val: 16.5, night: true },
-              ].map((preset) => {
-                const active =
-                  preset.night === isNightMode &&
-                  (preset.night || Math.abs(hour - preset.val) < 0.3);
-                return (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => {
-                      onToggleNightMode(preset.night);
-                      if (!preset.night) onChangeHour(preset.val);
-                    }}
-                    className={`min-h-[32px] px-2 py-1 text-[0.75rem] rounded-lg border cursor-pointer text-center ${
-                      active
-                        ? 'bg-[#2B2621] text-[#CFA962] font-semibold border-[#CFA962]/50'
-                        : 'bg-[#12100E]/70 border-[#F3ECE0]/[0.08] text-[#9D9386]'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-[0.6875rem] font-mono-num text-[#787065]">08:00</span>
-              <input
-                type="range"
-                min={8}
-                max={18}
-                step={0.25}
-                value={hour}
-                disabled={isNightMode}
-                onChange={(e) => {
-                  onToggleNightMode(false);
-                  onChangeHour(parseFloat(e.target.value));
-                }}
-                aria-label="调节日间光影时间点（移动端）"
-                className="solar-spectrum-slider flex-1 h-5 cursor-pointer disabled:opacity-35"
-              />
-              <span className="text-[0.6875rem] font-mono-num text-[#787065]">18:00</span>
-            </div>
-          </div>
+        <div className="flex items-center gap-2.5 px-0.5">
+          <span className="text-[0.6875rem] font-mono-num text-[#787065]">08:00</span>
+          <input
+            id="sunlight-time-slider"
+            type="range"
+            min={8}
+            max={18}
+            step={0.25}
+            value={hour}
+            disabled={isNightMode}
+            onChange={(e) => {
+              onToggleNightMode(false);
+              onChangeHour(parseFloat(e.target.value));
+            }}
+            aria-label="调节日间光影时间点"
+            className="solar-spectrum-slider flex-1 h-4 cursor-pointer disabled:opacity-35"
+          />
+          <span className="text-[0.6875rem] font-mono-num text-[#787065]">18:00</span>
+        </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
-            {schemes.map((scheme) => {
-              const isSelected = scheme.id === activeScheme.id;
-              const schemeCost = SOFT_FURNISHING_CATALOG.filter((i) =>
-                scheme.itemIds.includes(i.id)
-              ).reduce((acc, i) => acc + i.price, 0);
-              const schemePattern = PATTERN_TEMPLATES.find((p) => p.id === scheme.patternId);
-              return (
-                <button
-                  key={scheme.id}
-                  type="button"
-                  onClick={() => onSelectScheme(scheme.id)}
-                  className={`p-2.5 rounded-xl border flex flex-col items-center gap-2 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#26211C] text-[#F3ECE0] border-[#CFA962]/55'
-                      : 'bg-[#181512]/90 border-[#F3ECE0]/[0.08] text-[#B8AFA3]'
+        {isComparing && (
+          <div className="pt-2 border-t border-[#F3ECE0]/[0.08] flex items-center gap-2.5">
+            <span className="text-[0.6875rem] text-[#CFA962]">对比</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={compareSplitPct}
+              onChange={(e) => setCompareSplitPct(Number(e.target.value))}
+              aria-label="改造前后对比比例滑块"
+              className="flex-1 h-4 cursor-pointer"
+            />
+            <span className="text-[0.6875rem] font-mono-num text-[#A99F91] w-8 text-right">
+              {compareSplitPct}%
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* 3-Scheme Horizontal Switcher (Visible Above the Fold on Mobile!) */}
+      <div className="grid grid-cols-3 gap-2">
+        {schemes.map((scheme) => {
+          const isSelected = scheme.id === activeScheme.id;
+          const schemeCost = SOFT_FURNISHING_CATALOG.filter((i) =>
+            scheme.itemIds.includes(i.id)
+          ).reduce((acc, i) => acc + i.price, 0);
+          const schemePattern = PATTERN_TEMPLATES.find((p) => p.id === scheme.patternId);
+
+          return (
+            <button
+              key={scheme.id}
+              type="button"
+              onClick={() => onSelectScheme(scheme.id)}
+              className={`p-2 rounded-xl border flex flex-col items-center gap-1.5 cursor-pointer ${
+                isSelected
+                  ? 'bg-[#26211C] text-[#F3ECE0] border-[#CFA962]/55'
+                  : 'bg-[#181512]/90 border-[#F3ECE0]/[0.08] text-[#B8AFA3]'
+              }`}
+            >
+              <div className="w-9 h-11 rounded-[3px] overflow-hidden border border-[#F3ECE0]/15 bg-[#0D0B0A]">
+                {scheme.useCustomColors ? (
+                  <RealManchurianWindowLayer
+                    patternId={scheme.patternId}
+                    glassTexture={scheme.glassTexture}
+                    regionColors={scheme.regionColors}
+                    useCustomColors={true}
+                    mode="specimen"
+                  />
+                ) : (
+                  <img
+                    src={REAL_WINDOW_ASSETS[scheme.patternId].src}
+                    alt={schemePattern?.name || '广式满洲窗'}
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="text-center w-full">
+                <div className="text-[0.75rem] font-serif-cn font-semibold truncate">
+                  {schemePattern?.name}
+                </div>
+                <div
+                  className={`text-[0.6875rem] font-mono-num ${
+                    isSelected ? 'text-[#CFA962]' : 'text-[#8A8073]'
                   }`}
                 >
-                  <div className="w-10 h-12 rounded-[3px] overflow-hidden border border-[#F3ECE0]/15 bg-[#0D0B0A]">
-                    <img
-                      src={REAL_WINDOW_ASSETS[scheme.patternId].src}
-                      alt={schemePattern?.name || '广式满洲窗'}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="text-center">
-                    <div className="text-[0.75rem] font-serif-cn font-semibold truncate">
-                      {schemePattern?.name}
-                    </div>
-                    <div className="text-[0.6875rem] font-mono-num text-[#CFA962]">
-                      ¥{schemeCost}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
+                  ¥{schemeCost}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Compact Mobile Spec, Texture & Action Card */}
+      <div className="studio-panel rounded-2xl p-4 space-y-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="font-serif-cn text-[0.9375rem] font-semibold text-[#F3ECE0] truncate">
+              {patternMeta.name}
+              <span className="ml-2 text-[0.6875rem] font-sans font-normal text-[#CFA962]">
+                {realWindowAsset.origin.split('·')[0]?.trim()}
+              </span>
+            </div>
+            <div className="text-[0.6875rem] font-mono-num text-[#8E8579]">
+              {activeScheme.privacyRating.split(' ')[0]} 遮蔽 · 约 {activeScheme.estimatedMinutes} 分钟安装
+            </div>
           </div>
+          <span className="font-mono-num text-[1rem] font-semibold text-[#CFA962] shrink-0">
+            ¥{totalSchemePrice}
+          </span>
         </div>
 
-        {/* Collapsible Floating Frosted-Glass Optical Inspector Blade */}
-        <AnimatePresence initial={false}>
-          {isPanelOpen && (
-            <motion.aside
-              key="preview-blade"
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 24 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-              className="mt-4 lg:mt-0 lg:absolute lg:top-3.5 lg:right-3.5 lg:bottom-3.5 lg:w-[320px] z-20"
-            >
-              <SpotlightPanel className="h-full rounded-2xl p-5 flex flex-col justify-between overflow-y-auto backdrop-blur-2xl bg-[#181512]/90">
-                <div className="divide-y divide-[#F3ECE0]/[0.08]">
-                  {/* Specimen & Motif Provenance Header */}
-                  <div className="flex items-center gap-3.5 pb-4">
-                    <div className="w-12 h-15 shrink-0 rounded-md overflow-hidden border border-[#F3ECE0]/18 bg-[#0D0B0A] shadow-md">
-                      {useCustomColors ? (
-                        <RealManchurianWindowLayer
-                          patternId={activeScheme.patternId}
-                          glassTexture={activeScheme.glassTexture}
-                          regionColors={activeScheme.regionColors}
-                          useCustomColors={true}
-                          mode="specimen"
-                        />
-                      ) : (
-                        <img
-                          src={realWindowAsset.src}
-                          alt={realWindowAsset.origin}
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                    </div>
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="text-[0.6875rem] tracking-[0.12em] text-[#CFA962] truncate">
-                        {realWindowAsset.origin.split('·')[0]?.trim()}
-                      </div>
-                      <div className="font-serif-cn text-[0.9375rem] font-semibold text-[#F3ECE0] truncate">
-                        {patternMeta.name}
-                      </div>
-                      <div className="text-[0.75rem] font-mono-num text-[#8E8579]">
-                        {activeScheme.privacyRating.split(' ')[0]} 遮蔽 · {activeScheme.estimatedMinutes} min
-                      </div>
-                    </div>
-                  </div>
+        {/* Glass Texture Switcher */}
+        {onChangeGlassTexture && (
+          <div className="grid grid-cols-3 gap-1 p-1 studio-tray rounded-xl">
+            {(
+              [
+                { id: 'water-ripple', label: '水波纹' },
+                { id: 'crystal', label: '清透玻' },
+                { id: 'frosted-matte', label: '细磨砂' },
+              ] as const
+            ).map((tex) => (
+              <button
+                key={tex.id}
+                type="button"
+                onClick={() => onChangeGlassTexture(tex.id)}
+                className={`min-h-[32px] px-2 text-[0.75rem] rounded-lg cursor-pointer ${
+                  activeScheme.glassTexture === tex.id
+                    ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/40 font-medium'
+                    : 'text-[#8E8579]'
+                }`}
+              >
+                {tex.label}
+              </button>
+            ))}
+          </div>
+        )}
 
-                  {/* Glass Texture Switcher */}
-                  {onChangeGlassTexture && (
-                    <div className="py-4 space-y-2.5">
-                      <div className="text-[0.75rem] tracking-[0.14em] text-[#9D9386]">玻璃质感</div>
-                      <div className="grid grid-cols-3 gap-1 p-1 studio-tray rounded-xl">
-                        {(
-                          [
-                            { id: 'water-ripple', label: '水波纹' },
-                            { id: 'crystal', label: '清透玻' },
-                            { id: 'frosted-matte', label: '细磨砂' },
-                          ] as const
-                        ).map((tex) => (
-                          <button
-                            key={tex.id}
-                            type="button"
-                            onClick={() => onChangeGlassTexture(tex.id)}
-                            className={`min-h-[34px] px-2 text-[0.75rem] rounded-lg cursor-pointer ${
-                              activeScheme.glassTexture === tex.id
-                                ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/40 font-medium shadow-sm'
-                                : 'text-[#8E8579] hover:text-[#F3ECE0]'
-                            }`}
-                          >
-                            {tex.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+        {/* Pairing Items */}
+        <div className="divide-y divide-[#F3ECE0]/[0.06] border-t border-[#F3ECE0]/[0.07]">
+          {matchedItems.map((item) => (
+            <div key={item.id} className="py-2 flex items-center justify-between gap-2">
+              <span className="text-[0.75rem] text-[#DDD4C6] truncate">{item.name}</span>
+              <span className="text-[0.75rem] font-mono-num text-[#8E8579] shrink-0">
+                ¥{item.price}
+              </span>
+            </div>
+          ))}
+        </div>
 
-                  {/* Curated Soft-Furnishing Ledger */}
-                  <div className="py-4 space-y-2">
-                    <div className="flex items-center justify-between text-[0.75rem]">
-                      <span className="tracking-[0.14em] text-[#9D9386]">
-                        器物搭配（{matchedItems.length}）
-                      </span>
-                      <SlidingNumber
-                        value={totalSchemePrice}
-                        prefix="¥"
-                        className="font-semibold text-[#CFA962]"
-                      />
-                    </div>
-
-                    <div className="divide-y divide-[#F3ECE0]/[0.06]">
-                      {matchedItems.map((item) => (
-                        <div key={item.id} className="py-2 flex items-center justify-between gap-2.5">
-                          <span className="text-[0.8125rem] text-[#DDD4C6] truncate">
-                            {item.name}
-                          </span>
-                          <span className="text-[0.8125rem] font-mono-num text-[#8E8579] shrink-0">
-                            ¥{item.price}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Primary & Secondary Actions */}
-                <div className="pt-4 space-y-2">
-                  <button
-                    type="button"
-                    onClick={onOpenMaterialList}
-                    className="w-full min-h-[44px] py-2.5 px-4 btn-lacquer text-[#F3ECE0] text-[0.8125rem] font-medium tracking-[0.04em] rounded-xl flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <ShoppingBag className="w-4 h-4 text-[#F2D59B]" />
-                    <span>物料清单 ¥{totalSchemePrice}</span>
-                  </button>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={onOpenDiyWithCurrent}
-                      className="min-h-[38px] py-2 px-3 bg-[#12100E] hover:bg-[#231F1B] border border-[#F3ECE0]/12 hover:border-[#CFA962]/40 text-[#F3ECE0] text-[0.75rem] font-medium rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Sparkles className="w-3.5 h-3.5 text-[#CFA962]" />
-                      <span>工坊调色</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onSaveCurrentScheme}
-                      className="min-h-[38px] py-2 px-3 bg-[#12100E] hover:bg-[#231F1B] border border-[#F3ECE0]/12 hover:border-[#CFA962]/40 text-[#F3ECE0] text-[0.75rem] font-medium rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Bookmark className="w-3.5 h-3.5 text-[#CFA962]" />
-                      <span>收藏方案</span>
-                    </button>
-                  </div>
-                </div>
-              </SpotlightPanel>
-            </motion.aside>
-          )}
-        </AnimatePresence>
+        {/* Actions */}
+        <div className="grid grid-cols-[1fr_auto_auto] gap-2 pt-1">
+          <button
+            type="button"
+            onClick={onOpenMaterialList}
+            className="min-h-[42px] px-3 btn-lacquer text-[#F3ECE0] text-[0.8125rem] font-medium rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <ShoppingBag className="w-3.5 h-3.5 text-[#F2D59B]" />
+            <span>物料清单 ¥{totalSchemePrice}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenDiyWithCurrent}
+            className="min-h-[42px] px-3 bg-[#141210] border border-[#F3ECE0]/12 text-[#F3ECE0] text-[0.75rem] font-medium rounded-xl flex items-center gap-1 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#CFA962]" />
+            <span>调色</span>
+          </button>
+          <button
+            type="button"
+            onClick={onSaveCurrentScheme}
+            aria-label="收藏方案"
+            className="min-h-[42px] px-3 bg-[#141210] border border-[#F3ECE0]/12 text-[#CFA962] rounded-xl flex items-center justify-center cursor-pointer"
+          >
+            <Bookmark className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   );

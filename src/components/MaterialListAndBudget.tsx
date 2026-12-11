@@ -25,7 +25,6 @@ import {
   getColorStyleCssFilter,
 } from '../utils/realWindows';
 import { RealManchurianWindowLayer } from './RealManchurianWindowLayer';
-import { SpotlightPanel, BudgetArcGauge } from './ui/AtelierPrimitives';
 
 interface MaterialListAndBudgetProps {
   selectedItemIds: string[];
@@ -147,239 +146,235 @@ export const MaterialListAndBudget: React.FC<MaterialListAndBudgetProps> = ({
   );
 
   return (
-    <div className="space-y-5 lg:space-y-6">
-      {/* Compact Darkroom Top Bar */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-baseline gap-3 min-w-0">
-          <h1 className="font-serif-cn text-[1.35rem] sm:text-[1.5rem] font-semibold tracking-[0.03em] text-[#F3ECE0]">
-            物料清单
-          </h1>
-          <span className="hidden sm:inline text-[0.75rem] text-[#8E8579] truncate">
-            {activeSchemeTitle}
+    <div className="space-y-3 pb-[66px]">
+      <h1 className="sr-only">物料清单</h1>
+
+      {/* Compact Top Budget Summary Strip (Keeps Checklist Above the Fold!) */}
+      <div className="studio-panel rounded-2xl p-3.5 space-y-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-13 shrink-0 rounded-md overflow-hidden border border-[#F3ECE0]/18 bg-[#0D0B0A]">
+            {useCustomColors && activeRegionColors ? (
+              <RealManchurianWindowLayer
+                patternId={activePatternId}
+                glassTexture={activeGlassTexture}
+                regionColors={activeRegionColors}
+                useCustomColors={true}
+                mode="specimen"
+              />
+            ) : (
+              <img
+                src={realWindowAsset.src}
+                alt={patternMeta.name}
+                className="w-full h-full object-cover"
+                style={{ filter: specimenFilter }}
+              />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="font-serif-cn text-[0.875rem] font-semibold text-[#F3ECE0] truncate">
+              {activeSchemeTitle}
+            </div>
+            <div className="text-[0.6875rem] font-mono-num text-[#8E8579] mt-0.5">
+              {patternMeta.name} · {dimensionsCm.width}×{dimensionsCm.height}cm · 可带走 {summary.removableRatio}%
+            </div>
+          </div>
+          <span
+            className={`text-[0.75rem] font-mono-num font-medium shrink-0 ${
+              summary.isWithinBudget ? 'text-[#5BC496]' : 'text-[#E8A24A]'
+            }`}
+          >
+            {summary.isWithinBudget ? `余 ¥${summary.deltaAmount}` : `超 ¥${Math.abs(summary.deltaAmount)}`}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleCopyChecklist}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.75rem] font-medium text-[#F3ECE0] studio-glass-hud rounded-xl hover:border-[#CFA962]/45 cursor-pointer"
-          >
-            {copiedBom ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-[#3F9E74]" />
-                <span>已复制</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5 text-[#CFA962]" />
-                <span>复制清单</span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleDownloadTxt}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 text-[0.75rem] font-medium text-[#F3ECE0] btn-lacquer rounded-xl cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-[#F2D59B]" />
-            <span>导出 TXT</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
-        {/* Right 4 Cols: Active Window Specimen & Semi-Circular Budget Arc Gauge */}
-        <SpotlightPanel className="order-first lg:order-last lg:col-span-4 rounded-2xl p-6">
-          <div className="divide-y divide-[#F3ECE0]/[0.08]">
-            {/* Current Active Manchurian Window Specimen Reference */}
-            <div className="pb-5 flex items-center gap-3.5">
-              <div className="w-12 h-16 shrink-0 rounded-md overflow-hidden border border-[#F3ECE0]/18 bg-[#0D0B0A] shadow-md">
-                {useCustomColors && activeRegionColors ? (
-                  <RealManchurianWindowLayer
-                    patternId={activePatternId}
-                    glassTexture={activeGlassTexture}
-                    regionColors={activeRegionColors}
-                    useCustomColors={true}
-                    mode="specimen"
-                  />
-                ) : (
-                  <img
-                    src={realWindowAsset.src}
-                    alt={patternMeta.name}
-                    className="w-full h-full object-cover object-center"
-                    style={{ filter: specimenFilter }}
-                  />
-                )}
-              </div>
-              <div className="min-w-0 space-y-1">
-                <div className="font-serif-cn text-[0.9375rem] font-semibold text-[#F3ECE0] truncate">
-                  {activeSchemeTitle}
-                </div>
-                <div className="text-[0.75rem] font-mono-num text-[#8E8579]">
-                  {patternMeta.name} · {dimensionsCm.width}×{dimensionsCm.height} cm
-                </div>
-              </div>
-            </div>
-
-            {/* Semi-Circular Brass/Jade Budget Arc Gauge & Tier Selector */}
-            <div className="pt-5 space-y-4">
-              <div className="text-center text-[0.75rem] text-[#9D9386]">
-                已选 {summary.selectedItems.length} 件 · 可带走 {summary.removableRatio}%
-              </div>
-
-              <BudgetArcGauge
-                totalPrice={summary.totalPrice}
-                budgetCap={summary.budgetCap}
-                isWithinBudget={summary.isWithinBudget}
-                deltaAmount={summary.deltaAmount}
-              />
-
-              <div className="grid grid-cols-3 gap-1 p-1 studio-tray rounded-xl">
-                {(
-                  [
-                    { id: 'under-100', label: '¥100内' },
-                    { id: '100-300', label: '¥100-300' },
-                    { id: 'over-300', label: '¥300+' },
-                  ] as const
-                ).map((tier) => (
-                  <button
-                    key={tier.id}
-                    type="button"
-                    onClick={() => onChangeBudgetRange(tier.id)}
-                    className={`min-h-[36px] py-1 px-2 text-[0.75rem] font-mono-num rounded-lg cursor-pointer ${
-                      budgetRange === tier.id
-                        ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35 font-medium shadow-sm'
-                        : 'text-[#8E8579] hover:text-[#F3ECE0]'
-                    }`}
-                  >
-                    {tier.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+        {/* Slim Budget Progress Bar + 3-Tier Switch */}
+        <div className="space-y-2">
+          <div className="w-full h-1.5 studio-tray rounded-full overflow-hidden">
+            <div
+              style={{
+                width: `${Math.min(100, Math.round((summary.totalPrice / summary.budgetCap) * 100))}%`,
+              }}
+              className={`h-full rounded-full ${
+                summary.isWithinBudget
+                  ? 'bg-gradient-to-r from-[#CFA962] to-[#5BC496]'
+                  : 'bg-gradient-to-r from-[#E8A24A] to-[#D4473D]'
+              }`}
+            />
           </div>
-        </SpotlightPanel>
-
-        {/* Left 8 Cols: Architectural Craft Material Ledger */}
-        <SpotlightPanel className="lg:col-span-8 rounded-2xl p-5 sm:p-6">
-          <div className="space-y-3">
-          <div className="flex items-center gap-6 overflow-x-auto border-b border-[#F3ECE0]/[0.08]">
-            {[
-              { id: 'all', label: '全部' },
-              { id: 'window-film', label: '窗贴' },
-              { id: 'lighting', label: '灯具' },
-              { id: 'shelf', label: '置物' },
-              { id: 'seating', label: '茶席' },
-              { id: 'decor', label: '挂饰' },
-            ].map((cat) => (
+          <div className="grid grid-cols-3 gap-1 p-0.5 studio-tray rounded-lg">
+            {(
+              [
+                { id: 'under-100', label: '¥100内' },
+                { id: '100-300', label: '¥100-300' },
+                { id: 'over-300', label: '¥300+' },
+              ] as const
+            ).map((tier) => (
               <button
-                key={cat.id}
+                key={tier.id}
                 type="button"
-                onClick={() => setCategoryFilter(cat.id)}
-                className={`pb-3 text-[0.8125rem] font-medium border-b-2 whitespace-nowrap shrink-0 cursor-pointer ${
-                  categoryFilter === cat.id
-                    ? 'border-[#CFA962] text-[#F3ECE0]'
-                    : 'border-transparent text-[#8E8579] hover:text-[#F3ECE0]'
+                onClick={() => onChangeBudgetRange(tier.id)}
+                className={`min-h-[28px] text-[0.6875rem] font-mono-num rounded-md cursor-pointer ${
+                  budgetRange === tier.id
+                    ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35 font-medium'
+                    : 'text-[#8E8579]'
                 }`}
               >
-                {cat.label}
+                {tier.label}
               </button>
             ))}
           </div>
+        </div>
+      </div>
 
-          <div className="divide-y divide-[#F3ECE0]/[0.07]">
-            {filteredCatalog.map((item: SoftFurnishingItem) => {
-              const isChecked = selectedItemIds.includes(item.id);
-              const altItem = item.alternativeId
-                ? SOFT_FURNISHING_CATALOG.find((i) => i.id === item.alternativeId)
-                : undefined;
-              const catVis = CATEGORY_VISUALS[item.category];
-              const CatIcon = catVis.icon;
+      {/* Scrollable Category Filter & Native Checklist */}
+      <section className="studio-panel rounded-2xl p-3.5 space-y-2.5">
+        <div className="flex items-center gap-4 overflow-x-auto border-b border-[#F3ECE0]/[0.08]">
+          {[
+            { id: 'all', label: '全部' },
+            { id: 'window-film', label: '窗贴' },
+            { id: 'lighting', label: '灯具' },
+            { id: 'shelf', label: '置物' },
+            { id: 'seating', label: '茶席' },
+            { id: 'decor', label: '挂饰' },
+          ].map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setCategoryFilter(cat.id)}
+              className={`pb-2 text-[0.75rem] font-medium border-b-2 whitespace-nowrap shrink-0 cursor-pointer ${
+                categoryFilter === cat.id
+                  ? 'border-[#CFA962] text-[#F3ECE0]'
+                  : 'border-transparent text-[#8E8579]'
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
 
-              return (
-                <div
-                  key={item.id}
-                  className={`py-4 transition-opacity flex items-center justify-between gap-3.5 ${
-                    isChecked ? 'opacity-100' : 'opacity-50 hover:opacity-85'
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                    <label className="min-w-[34px] min-h-[34px] -ml-1.5 flex items-center justify-center cursor-pointer shrink-0">
-                      <input
-                        id={`item-check-${item.id}`}
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => handleToggleItem(item.id)}
-                        aria-label={`选择 ${item.name}`}
-                        className="w-4 h-4 accent-[#B83830] rounded cursor-pointer"
-                      />
-                    </label>
+        <div className="divide-y divide-[#F3ECE0]/[0.07]">
+          {filteredCatalog.map((item: SoftFurnishingItem) => {
+            const isChecked = selectedItemIds.includes(item.id);
+            const altItem = item.alternativeId
+              ? SOFT_FURNISHING_CATALOG.find((i) => i.id === item.alternativeId)
+              : undefined;
+            const catVis = CATEGORY_VISUALS[item.category];
+            const CatIcon = catVis.icon;
 
-                    {item.category === 'window-film' ? (
-                      <div className="w-10 h-10 rounded-lg overflow-hidden border border-[#F3ECE0]/15 bg-[#0D0B0A] shrink-0">
-                        {useCustomColors && activeRegionColors ? (
-                          <RealManchurianWindowLayer
-                            patternId={activePatternId}
-                            glassTexture={activeGlassTexture}
-                            regionColors={activeRegionColors}
-                            useCustomColors={true}
-                            mode="specimen"
-                          />
-                        ) : (
-                          <img
-                            src={realWindowAsset.src}
-                            alt=""
-                            aria-hidden="true"
-                            className="w-full h-full object-cover object-center"
-                            style={{ filter: specimenFilter }}
-                          />
-                        )}
-                      </div>
-                    ) : (
-                      <div
-                        aria-hidden="true"
-                        className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 ${catVis.bgClass} ${catVis.borderClass}`}
-                      >
-                        <CatIcon className={`w-4 h-4 ${catVis.iconClass}`} />
-                      </div>
-                    )}
+            return (
+              <div
+                key={item.id}
+                className={`py-3 flex items-center justify-between gap-2.5 ${
+                  isChecked ? 'opacity-100' : 'opacity-50'
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <label className="min-w-[28px] min-h-[28px] flex items-center justify-center cursor-pointer shrink-0">
+                    <input
+                      id={`item-check-${item.id}`}
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => handleToggleItem(item.id)}
+                      aria-label={`选择 ${item.name}`}
+                      className="w-4 h-4 accent-[#B83830] rounded cursor-pointer"
+                    />
+                  </label>
 
-                    <div className="space-y-1 min-w-0">
-                      <label
-                        htmlFor={`item-check-${item.id}`}
-                        className="text-[0.875rem] font-medium text-[#F3ECE0] cursor-pointer block truncate"
-                      >
-                        {item.name}
-                      </label>
-                      <div className="text-[0.75rem] text-[#8E8579] truncate">
-                        {item.dimensions} · {item.tags[0]}
-                      </div>
-                      {isChecked && altItem && !selectedItemIds.includes(altItem.id) && (
-                        <button
-                          type="button"
-                          onClick={() => handleSwapAlternative(item.id, altItem.id)}
-                          className="pt-0.5 inline-flex items-center gap-1 text-[0.75rem] font-medium text-[#CFA962] hover:text-[#E8C984] cursor-pointer"
-                        >
-                          <ArrowLeftRight className="w-3 h-3" />
-                          <span>
-                            换{altItem.price < item.price ? '平替' : '升级'} ¥{altItem.price}
-                          </span>
-                        </button>
+                  {item.category === 'window-film' ? (
+                    <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#F3ECE0]/15 bg-[#0D0B0A] shrink-0">
+                      {useCustomColors && activeRegionColors ? (
+                        <RealManchurianWindowLayer
+                          patternId={activePatternId}
+                          glassTexture={activeGlassTexture}
+                          regionColors={activeRegionColors}
+                          useCustomColors={true}
+                          mode="specimen"
+                        />
+                      ) : (
+                        <img
+                          src={realWindowAsset.src}
+                          alt=""
+                          aria-hidden="true"
+                          className="w-full h-full object-cover"
+                          style={{ filter: specimenFilter }}
+                        />
                       )}
                     </div>
-                  </div>
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${catVis.bgClass} ${catVis.borderClass}`}
+                    >
+                      <CatIcon className={`w-4 h-4 ${catVis.iconClass}`} />
+                    </div>
+                  )}
 
-                  <span className="text-[0.9375rem] font-mono-num font-semibold text-[#F3ECE0] shrink-0">
-                    ¥{item.price}
-                  </span>
+                  <div className="space-y-0.5 min-w-0">
+                    <label
+                      htmlFor={`item-check-${item.id}`}
+                      className="text-[0.8125rem] font-medium text-[#F3ECE0] cursor-pointer block truncate"
+                    >
+                      {item.name}
+                    </label>
+                    <div className="text-[0.6875rem] text-[#8E8579] truncate">
+                      {item.tags[0]} · {item.dimensions.split('·')[0]?.trim()}
+                    </div>
+                    {isChecked && altItem && !selectedItemIds.includes(altItem.id) && (
+                      <button
+                        type="button"
+                        onClick={() => handleSwapAlternative(item.id, altItem.id)}
+                        className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-[#CFA962] cursor-pointer"
+                      >
+                        <ArrowLeftRight className="w-3 h-3" />
+                        <span>
+                          换{altItem.price < item.price ? '平替' : '升级'} ¥{altItem.price}
+                        </span>
+                      </button>
+                    )}
+                  </div>
                 </div>
-              );
-            })}
+
+                <span className="text-[0.875rem] font-mono-num font-semibold text-[#F3ECE0] shrink-0">
+                  ¥{item.price}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Native Mobile Sticky Checkout Action Bar (Docked Cleanly Above 62px Tab Bar!) */}
+      <div className="fixed bottom-[62px] left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 px-3.5 py-2.5 bg-[#181512]/95 backdrop-blur-xl border-t border-[#F3ECE0]/[0.09] flex items-center justify-between gap-2">
+        <div>
+          <div className="text-[0.6875rem] text-[#8E8579]">
+            已选 {summary.selectedItems.length} 件
           </div>
+          <div
+            data-testid="bom-total-price"
+            className="text-[1.125rem] font-mono-num font-semibold text-[#F3ECE0] leading-tight"
+          >
+            ¥{summary.totalPrice}
           </div>
-        </SpotlightPanel>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopyChecklist}
+            className="min-h-[36px] inline-flex items-center gap-1 px-3 text-[0.75rem] font-medium text-[#F3ECE0] bg-[#12100E] border border-[#F3ECE0]/14 rounded-xl cursor-pointer"
+          >
+            {copiedBom ? <Check className="w-3.5 h-3.5 text-[#3F9E74]" /> : <Copy className="w-3.5 h-3.5 text-[#CFA962]" />}
+            <span>{copiedBom ? '已复制' : '复制'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadTxt}
+            className="min-h-[36px] inline-flex items-center gap-1 px-3.5 text-[0.75rem] font-medium text-[#F3ECE0] btn-lacquer rounded-xl cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#F2D59B]" />
+            <span>导出清单</span>
+          </button>
+        </div>
       </div>
     </div>
   );
