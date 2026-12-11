@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Copy,
   Check,
@@ -9,6 +10,11 @@ import {
   Grid,
   Square,
 } from 'lucide-react';
+import {
+  SpotlightPanel,
+  VerticalPigmentPlaque,
+  BlueprintCuttingDiagram,
+} from './ui/AtelierPrimitives';
 import {
   ColorStyle,
   GlassTexture,
@@ -271,38 +277,48 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
             </div>
 
             {effectiveStageLayout === 'single' ? (
-              <div className="relative z-10 w-full max-w-[270px] space-y-3 flex flex-col items-center">
-                <div
-                  key={`${patternId}-${glassTexture}`}
-                  style={{
-                    ...backlitBackdropStyle,
-                    aspectRatio: realWindowAsset.naturalAspect,
-                  }}
-                  className="relative isolate h-[340px] w-auto max-w-full shadow-[0_24px_48px_-14px_rgba(0,0,0,0.85),0_0_28px_-8px_rgba(243,230,204,0.22)] rounded-[4px] overflow-hidden border border-[#F3ECE0]/22 optical-crossfade"
-                >
-                  <RealManchurianWindowLayer
-                    patternId={patternId}
-                    glassTexture={glassTexture}
-                    regionColors={regionColors}
-                    useCustomColors={useCustomColors}
-                    mode="specimen"
-                    highlightRegion={flashRegion}
-                    interactive={true}
-                    onSelectRegion={handleRealPaneClick}
-                  />
-                  {/* Soft Daylight Glass Specular Glaze */}
+              <div className="relative z-10 w-full flex items-center justify-center gap-4">
+                <div className="space-y-3 flex flex-col items-center">
                   <div
-                    className="absolute inset-0 pointer-events-none"
+                    key={`${patternId}-${glassTexture}`}
                     style={{
-                      background:
-                        'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 46%, rgba(255,250,240,0.08) 100%)',
-                      mixBlendMode: 'soft-light',
+                      ...backlitBackdropStyle,
+                      aspectRatio: realWindowAsset.naturalAspect,
                     }}
-                  />
+                    className="relative isolate h-[340px] w-auto max-w-[260px] shadow-[0_24px_48px_-14px_rgba(0,0,0,0.85),0_0_28px_-8px_rgba(243,230,204,0.22)] rounded-[4px] overflow-hidden border border-[#F3ECE0]/22 optical-crossfade"
+                  >
+                    <RealManchurianWindowLayer
+                      patternId={patternId}
+                      glassTexture={glassTexture}
+                      regionColors={regionColors}
+                      useCustomColors={useCustomColors}
+                      mode="specimen"
+                      highlightRegion={flashRegion}
+                      interactive={true}
+                      onSelectRegion={handleRealPaneClick}
+                    />
+                    {/* Soft Daylight Glass Specular Glaze */}
+                    <div
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background:
+                          'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 46%, rgba(255,250,240,0.08) 100%)',
+                        mixBlendMode: 'soft-light',
+                      }}
+                    />
+                  </div>
+                  <div className="text-center text-[0.75rem] text-[#9D9386] tracking-[0.04em] truncate max-w-[260px]">
+                    {realWindowAsset.origin}
+                  </div>
                 </div>
-                <div className="text-center text-[0.75rem] text-[#9D9386] tracking-[0.04em] truncate">
-                  {realWindowAsset.origin}
-                </div>
+
+                {/* Vertical Cantonese Pigment Plaque (inspired by zerosoul/chinese-colors) */}
+                <VerticalPigmentPlaque
+                  name={activeSwatchMeta.name}
+                  hex={activeSwatchMeta.hex}
+                  transmittance={activeSwatchMeta.transmittance}
+                  note={activeSwatchMeta.cantoneseNote}
+                />
               </div>
             ) : (
               <div className="relative z-10 w-full max-w-[272px] space-y-3">
@@ -419,7 +435,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
         </section>
 
         {/* Right 7 Cols: Craftsman Specimen & Blueprint Drawer */}
-        <div className="lg:col-span-7 studio-panel rounded-2xl p-6 space-y-6">
+        <SpotlightPanel className="lg:col-span-7 rounded-2xl p-6 space-y-6">
           <div className="flex items-center justify-between gap-4 border-b border-[#F3ECE0]/[0.08]">
             <div className="flex items-center gap-6">
               <button
@@ -463,9 +479,11 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                 {PATTERN_TEMPLATES.map((tmpl) => {
                   const active = tmpl.id === patternId;
                   return (
-                    <button
+                    <motion.button
                       key={tmpl.id}
                       type="button"
+                      whileHover={{ y: -3 }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                       onClick={() => {
                         onChangePatternId(tmpl.id);
                         pushHistoryAndApplyColors(
@@ -476,7 +494,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                           setCustomTitle(`${tmpl.name} · 定制彩窗`);
                         }
                       }}
-                      className={`p-2.5 rounded-xl border flex flex-col items-center gap-2 transition-all cursor-pointer ${
+                      className={`p-2.5 rounded-xl border flex flex-col items-center gap-2 transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#2B2621] text-[#F3ECE0] border-[#CFA962]/55 shadow-[0_8px_20px_-10px_rgba(0,0,0,0.8)]'
                           : 'bg-[#13110F] border-[#F3ECE0]/[0.07] text-[#A99F91] hover:text-[#F3ECE0] hover:border-[#F3ECE0]/22'
@@ -492,7 +510,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                       <span className="text-[0.75rem] font-medium leading-tight whitespace-nowrap">
                         {tmpl.name}
                       </span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -661,26 +679,37 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
                   {cuttingSpecs.errorMessage}
                 </div>
               ) : (
-                <dl className="grid grid-cols-3 studio-tray rounded-xl divide-x divide-[#F3ECE0]/[0.08]">
-                  <div className="p-3.5">
-                    <dt className="text-[0.6875rem] text-[#8E8579]">单幅裁切</dt>
-                    <dd className="text-[0.9375rem] font-mono-num font-semibold text-[#F3ECE0] mt-1">
-                      {cuttingSpecs.singlePaneWidthCm}×{cuttingSpecs.singlePaneHeightCm} cm
-                    </dd>
-                  </div>
-                  <div className="p-3.5">
-                    <dt className="text-[0.6875rem] text-[#8E8579]">总用膜面积</dt>
-                    <dd className="text-[0.9375rem] font-mono-num font-semibold text-[#F3ECE0] mt-1">
-                      {cuttingSpecs.totalAreaSqM.toFixed(2)} ㎡
-                    </dd>
-                  </div>
-                  <div className="p-3.5">
-                    <dt className="text-[0.6875rem] text-[#8E8579]">预估膜费</dt>
-                    <dd className="text-[0.9375rem] font-mono-num font-semibold text-[#CFA962] mt-1">
-                      ¥{cuttingSpecs.estimatedFilmCost}
-                    </dd>
-                  </div>
-                </dl>
+                <div className="space-y-3.5">
+                  <BlueprintCuttingDiagram
+                    widthCm={cuttingSpecs.widthCm}
+                    heightCm={cuttingSpecs.heightCm}
+                    paneCols={cuttingSpecs.paneCols}
+                    paneRows={cuttingSpecs.paneRows}
+                    singlePaneWidthCm={cuttingSpecs.singlePaneWidthCm}
+                    singlePaneHeightCm={cuttingSpecs.singlePaneHeightCm}
+                    accentHex={activeSwatchMeta.hex}
+                  />
+                  <dl className="grid grid-cols-3 studio-tray rounded-xl divide-x divide-[#F3ECE0]/[0.08]">
+                    <div className="p-3.5">
+                      <dt className="text-[0.6875rem] text-[#8E8579]">单幅裁切</dt>
+                      <dd className="text-[0.9375rem] font-mono-num font-semibold text-[#F3ECE0] mt-1">
+                        {cuttingSpecs.singlePaneWidthCm}×{cuttingSpecs.singlePaneHeightCm} cm
+                      </dd>
+                    </div>
+                    <div className="p-3.5">
+                      <dt className="text-[0.6875rem] text-[#8E8579]">总用膜面积</dt>
+                      <dd className="text-[0.9375rem] font-mono-num font-semibold text-[#F3ECE0] mt-1">
+                        {cuttingSpecs.totalAreaSqM.toFixed(2)} ㎡
+                      </dd>
+                    </div>
+                    <div className="p-3.5">
+                      <dt className="text-[0.6875rem] text-[#8E8579]">预估膜费</dt>
+                      <dd className="text-[0.9375rem] font-mono-num font-semibold text-[#CFA962] mt-1">
+                        ¥{cuttingSpecs.estimatedFilmCost}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
               )}
 
               <div className="space-y-3">
@@ -739,7 +768,7 @@ export const PatternDiyWorkshop: React.FC<PatternDiyWorkshopProps> = ({
               </div>
             </div>
           )}
-        </div>
+        </SpotlightPanel>
       </div>
     </div>
   );

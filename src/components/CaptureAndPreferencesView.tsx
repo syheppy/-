@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Camera,
   Upload,
@@ -7,7 +8,10 @@ import {
   Move,
   Eye,
   Check,
+  PanelRightClose,
+  PanelRightOpen,
 } from 'lucide-react';
+import { SpotlightPanel } from './ui/AtelierPrimitives';
 import {
   BudgetRange,
   ColorStyle,
@@ -104,6 +108,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
   const [activeCorner, setActiveCorner] = useState<keyof QuadCorners>('tl');
   // Task P1-1: Contextual Calibration Mode — clean unobstructed view by default!
   const [isCalibrating, setIsCalibrating] = useState<boolean>(false);
+  const [isPanelOpen, setIsPanelOpen] = useState<boolean>(true);
   const [showLatticeGuide, setShowLatticeGuide] = useState(true);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [cameraStatusMsg, setCameraStatusMsg] = useState<string | null>(null);
@@ -279,52 +284,55 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
   const previewCrossfadeKey = `${selectedScene.id}-${previewPatternId}-${preferences.colorStyle}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 lg:space-y-0">
       <h1 className="sr-only">拾窗校准</h1>
 
-      {/* Architectural Darkroom 8 : 4 Spatial Workbench */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
-        {/* Left 8 Cols: Medium-Format Photographic Viewfinder + Contact Sheet */}
-        <section className="lg:col-span-8 space-y-4">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileUpload}
-            className="hidden"
-            aria-label="上传窗户照片"
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileUpload}
+        className="hidden"
+        aria-label="上传窗户照片"
+      />
+
+      {isCameraOpen && (
+        <div className="mb-3 p-3.5 studio-panel rounded-2xl space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[0.75rem] text-[#CFA962] font-medium">{cameraStatusMsg}</span>
+            <button
+              type="button"
+              onClick={handleCaptureCameraFrame}
+              className="min-h-[34px] px-3.5 py-1 text-[0.75rem] font-medium btn-lacquer text-[#F3ECE0] rounded-lg cursor-pointer"
+            >
+              定格
+            </button>
+          </div>
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className="w-full h-44 object-cover rounded-xl bg-black/50"
           />
+        </div>
+      )}
 
-          {isCameraOpen && (
-            <div className="p-3.5 studio-panel rounded-2xl space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[0.75rem] text-[#CFA962] font-medium">{cameraStatusMsg}</span>
-                <button
-                  type="button"
-                  onClick={handleCaptureCameraFrame}
-                  className="min-h-[34px] px-3.5 py-1 text-[0.75rem] font-medium btn-lacquer text-[#F3ECE0] rounded-lg cursor-pointer"
-                >
-                  定格
-                </button>
-              </div>
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className="w-full h-44 object-cover rounded-xl bg-black/50"
-              />
-            </div>
-          )}
-
-          {/* Hero Photo Viewfinder Canvas */}
+      {/* FULL-VIEWPORT SPATIAL DARKROOM WORKBENCH (tldraw / Lightroom paradigm) */}
+      <div className="relative lg:h-[calc(100dvh-116px)] lg:min-h-[620px] lg:max-h-[840px] lg:rounded-2xl lg:bg-[#0B0908]/95 lg:border lg:border-[#F3ECE0]/[0.09] lg:shadow-stage-inset lg:overflow-hidden flex flex-col lg:flex-row lg:items-center lg:justify-center">
+        {/* Centered Giant Pixel-Accurate 4:3 Hero Architectural Viewfinder */}
+        <div
+          className={`relative w-full lg:h-full flex items-center justify-center transition-all duration-300 ${
+            isPanelOpen ? 'lg:pr-[336px]' : 'lg:pr-0'
+          }`}
+        >
           <div
             ref={containerRef}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerLeave={handlePointerUp}
             data-testid="window-calibration-canvas"
-            className="relative isolate w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#0D0B0A] border border-[#F3ECE0]/12 shadow-stage-inset select-none touch-none"
+            className="relative isolate w-full aspect-[4/3] lg:h-full lg:w-auto lg:max-w-full rounded-2xl lg:rounded-none overflow-hidden bg-[#0D0B0A] border border-[#F3ECE0]/12 lg:border-0 shadow-stage-inset lg:shadow-none select-none touch-none"
           >
             <img
               src={activePhotoUrl}
@@ -521,15 +529,35 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
               </span>
             </div>
 
-            {/* Single Minimal Top-Right Toggle */}
-            <button
-              type="button"
-              onClick={() => setShowLatticeGuide((v) => !v)}
-              className="absolute top-3.5 right-3.5 min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] hover:border-[#CFA962]/45 cursor-pointer"
-            >
-              <Eye className="w-3.5 h-3.5 text-[#CFA962]" />
-              <span>{showLatticeGuide ? '原窗' : '预演'}</span>
-            </button>
+            {/* Single Minimal Top-Right Controls */}
+            <div className="absolute top-3.5 right-3.5 flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowLatticeGuide((v) => !v)}
+                className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] hover:border-[#CFA962]/45 cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5 text-[#CFA962]" />
+                <span>{showLatticeGuide ? '原窗' : '预演'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsPanelOpen((v) => !v)}
+                aria-label={isPanelOpen ? '收起偏好面板' : '展开偏好面板'}
+                className="hidden lg:inline-flex min-h-[34px] items-center gap-1.5 px-3 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] hover:border-[#CFA962]/45 cursor-pointer"
+              >
+                {isPanelOpen ? (
+                  <>
+                    <PanelRightClose className="w-3.5 h-3.5 text-[#CFA962]" />
+                    <span>沉浸</span>
+                  </>
+                ) : (
+                  <>
+                    <PanelRightOpen className="w-3.5 h-3.5 text-[#CFA962]" />
+                    <span>调配</span>
+                  </>
+                )}
+              </button>
+            </div>
 
             {/* Task P1-1: Contextual Calibration Overlay (Hidden until calibrating!) */}
             {isCalibrating && (
@@ -587,13 +615,14 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
               </>
             )}
 
-            {/* Floating Obsidian Bottom HUD Controls */}
-            <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
+            {/* Floating Bottom Dynamic Filmstrip Dock (cult-ui / tldraw spatial dock) */}
+            <div className="absolute bottom-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              {/* Left: Capture & Upload Pills */}
+              <div className="pointer-events-auto flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handleToggleCamera}
-                  className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] font-medium hover:border-[#CFA962]/45 cursor-pointer"
+                  className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] font-medium hover:border-[#CFA962]/45 cursor-pointer"
                 >
                   <Camera className="w-3.5 h-3.5 text-[#CFA962]" />
                   <span>{isCameraOpen ? '关闭' : '实拍'}</span>
@@ -601,20 +630,58 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] font-medium hover:border-[#CFA962]/45 cursor-pointer"
+                  className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] font-medium hover:border-[#CFA962]/45 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5 text-[#CFA962]" />
                   <span>相册</span>
                 </button>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              {/* Center: Desktop Floating Contact-Sheet Scene Switcher Dock */}
+              <div className="pointer-events-auto hidden md:inline-flex items-center gap-1.5 p-1.5 rounded-2xl studio-glass-hud">
+                {WINDOW_SCENE_PRESETS.map((scene) => {
+                  const isActive = selectedScene.id === scene.id;
+                  return (
+                    <motion.button
+                      key={scene.id}
+                      type="button"
+                      whileHover={{ y: -2 }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                      onClick={() => {
+                        onSelectScene(scene);
+                        onChangeCorners(scene.defaultCorners);
+                        setIsCalibrating(false);
+                      }}
+                      className={`group relative flex items-center gap-2 pr-2.5 pl-1 py-1 rounded-xl border transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#2B2621]/95 border-[#CFA962]/60 text-[#F3ECE0]'
+                          : 'bg-transparent border-transparent hover:bg-[#F3ECE0]/[0.06] text-[#A99F91] hover:text-[#F3ECE0]'
+                      }`}
+                    >
+                      <div className="w-11 h-8 rounded-lg overflow-hidden border border-[#F3ECE0]/15 shrink-0">
+                        <img
+                          src={scene.imageUrl}
+                          alt={scene.name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <span className="text-[0.75rem] font-medium whitespace-nowrap">
+                        {scene.name.replace(/老小区|城中村|无窗台/g, '')}
+                      </span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+
+              {/* Right: Calibration Pills */}
+              <div className="pointer-events-auto flex items-center gap-1.5">
                 {isCalibrating && (
                   <button
                     type="button"
                     onClick={handleAutoCalibrate}
                     aria-label="复位窗框"
-                    className="min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] font-medium hover:border-[#CFA962]/45 cursor-pointer"
+                    className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1 rounded-full studio-glass-hud text-[#F3ECE0] text-[0.75rem] font-medium hover:border-[#CFA962]/45 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5 text-[#CFA962]" />
                     <span>复位</span>
@@ -623,7 +690,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                 <button
                   type="button"
                   onClick={() => setIsCalibrating((v) => !v)}
-                  className={`min-h-[34px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[0.75rem] font-medium cursor-pointer ${
+                  className={`min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[0.75rem] font-medium cursor-pointer ${
                     isCalibrating
                       ? 'btn-lacquer text-[#F3ECE0]'
                       : 'studio-glass-hud text-[#F3ECE0] hover:border-[#CFA962]/45'
@@ -631,7 +698,7 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                 >
                   {isCalibrating ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#E8C984]" />
+                      <Check className="w-3.5 h-3.5 text-[#F2D59B]" />
                       <span>完成</span>
                     </>
                   ) : (
@@ -643,254 +710,261 @@ export const CaptureAndPreferencesView: React.FC<CaptureAndPreferencesViewProps>
                 </button>
               </div>
             </div>
-          </div>
 
-          {isCalibrating && (
-            <div className="p-2.5 studio-panel rounded-xl flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1">
-                {CORNER_META.map(({ key, shortLabel }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setActiveCorner(key)}
-                    className={`min-h-[32px] px-2.5 text-[0.75rem] rounded-lg cursor-pointer ${
-                      activeCorner === key
-                        ? 'bg-[#2B2621] text-[#CFA962] border border-[#CFA962]/40 font-medium'
-                        : 'text-[#9D9386] hover:text-[#F3ECE0]'
-                    }`}
-                  >
-                    {shortLabel}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-1">
-                {[
-                  { dx: -2, dy: 0, label: '向左微调', char: '←' },
-                  { dx: 2, dy: 0, label: '向右微调', char: '→' },
-                  { dx: 0, dy: -2, label: '向上微调', char: '↑' },
-                  { dx: 0, dy: 2, label: '向下微调', char: '↓' },
-                ].map((btn) => (
-                  <button
-                    key={btn.label}
-                    type="button"
-                    onClick={() => handleNudgeCorner(btn.dx, btn.dy)}
-                    aria-label={btn.label}
-                    className="min-h-[32px] min-w-[34px] text-[0.75rem] bg-[#100E0C] border border-[#F3ECE0]/10 text-[#F3ECE0] rounded-lg hover:border-[#CFA962]/40 cursor-pointer"
-                  >
-                    {btn.char}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Architectural Contact Sheet Filmstrip */}
-          <div className="space-y-2.5 pt-0.5">
-            <div className="flex items-center justify-between text-[0.75rem] text-[#8E8579] px-0.5">
-              <span>{selectedScene.sillLabel}</span>
-              <span className="font-mono-num text-[#CFA962]/90">
-                {selectedScene.defaultDimensionsCm.width}×{selectedScene.defaultDimensionsCm.height} cm · 玻璃占比 {glassAreaPct}%
-              </span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3">
-              {WINDOW_SCENE_PRESETS.map((scene) => {
-                const isActive = selectedScene.id === scene.id;
-                return (
-                  <button
-                    key={scene.id}
-                    type="button"
-                    onClick={() => {
-                      onSelectScene(scene);
-                      onChangeCorners(scene.defaultCorners);
-                      setIsCalibrating(false);
-                    }}
-                    className="text-left group cursor-pointer space-y-2"
-                  >
-                    <div
-                      className={`relative aspect-[16/10] rounded-xl overflow-hidden transition-all ${
-                        isActive
-                          ? 'ring-2 ring-[#CFA962] ring-offset-2 ring-offset-[#12100E] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.8)]'
-                          : 'border border-[#F3ECE0]/10 opacity-70 group-hover:opacity-100 group-hover:border-[#F3ECE0]/25'
+            {/* Contextual Precision Corner Nudge Strip (floating above bottom dock when calibrating) */}
+            {isCalibrating && (
+              <div className="absolute bottom-18 left-1/2 -translate-x-1/2 z-20 p-1.5 rounded-full studio-glass-hud flex items-center gap-2">
+                <div className="flex items-center gap-1">
+                  {CORNER_META.map(({ key, shortLabel }) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setActiveCorner(key)}
+                      className={`min-h-[28px] px-2.5 text-[0.75rem] rounded-full cursor-pointer ${
+                        activeCorner === key
+                          ? 'bg-[#2B2621] text-[#CFA962] border border-[#CFA962]/45 font-medium'
+                          : 'text-[#9D9386] hover:text-[#F3ECE0]'
                       }`}
                     >
+                      {shortLabel}
+                    </button>
+                  ))}
+                </div>
+                <div className="w-px h-4 bg-[#F3ECE0]/15" />
+                <div className="flex items-center gap-1">
+                  {[
+                    { dx: -2, dy: 0, label: '向左微调', char: '←' },
+                    { dx: 2, dy: 0, label: '向右微调', char: '→' },
+                    { dx: 0, dy: -2, label: '向上微调', char: '↑' },
+                    { dx: 0, dy: 2, label: '向下微调', char: '↓' },
+                  ].map((btn) => (
+                    <button
+                      key={btn.label}
+                      type="button"
+                      onClick={() => handleNudgeCorner(btn.dx, btn.dy)}
+                      aria-label={btn.label}
+                      className="min-h-[28px] min-w-[28px] text-[0.75rem] bg-[#100E0C]/90 border border-[#F3ECE0]/12 text-[#F3ECE0] rounded-full hover:border-[#CFA962]/45 cursor-pointer"
+                    >
+                      {btn.char}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile-only Contact Sheet Scene Switcher */}
+        <div className="md:hidden mt-3 space-y-2">
+          <div className="flex items-center justify-between text-[0.75rem] text-[#8E8579] px-0.5">
+            <span>{selectedScene.sillLabel}</span>
+            <span className="font-mono-num text-[#CFA962]/90">
+              {selectedScene.defaultDimensionsCm.width}×{selectedScene.defaultDimensionsCm.height} cm · {glassAreaPct}%
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2.5">
+            {WINDOW_SCENE_PRESETS.map((scene) => {
+              const isActive = selectedScene.id === scene.id;
+              return (
+                <button
+                  key={scene.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectScene(scene);
+                    onChangeCorners(scene.defaultCorners);
+                    setIsCalibrating(false);
+                  }}
+                  className="text-left group cursor-pointer"
+                >
+                  <div
+                    className={`relative aspect-[16/10] rounded-xl overflow-hidden ${
+                      isActive
+                        ? 'ring-2 ring-[#CFA962] ring-offset-2 ring-offset-[#12100E]'
+                        : 'border border-[#F3ECE0]/10 opacity-75'
+                    }`}
+                  >
+                    <img
+                      src={scene.imageUrl}
+                      alt={scene.name}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                    <span className="absolute bottom-1.5 left-2 right-2 text-[0.6875rem] text-[#F3ECE0] font-medium truncate">
+                      {scene.name}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Collapsible Floating Frosted-Glass Side Blade (Desktop) / Stacked Panel (Mobile) */}
+        <AnimatePresence initial={false}>
+          {isPanelOpen && (
+            <motion.aside
+              key="capture-blade"
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 24 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+              className="mt-4 lg:mt-0 lg:absolute lg:top-3.5 lg:right-3.5 lg:bottom-3.5 lg:w-[320px] z-20"
+            >
+              <SpotlightPanel className="h-full rounded-2xl p-5 flex flex-col justify-between overflow-y-auto backdrop-blur-2xl bg-[#181512]/90">
+                <div className="divide-y divide-[#F3ECE0]/[0.08]">
+                  {/* Active Motif Preview Header */}
+                  <div className="pb-4 flex items-center gap-3">
+                    <div className="w-10 h-13 rounded-md overflow-hidden border border-[#F3ECE0]/18 bg-[#0D0B0A] shadow-md shrink-0">
                       <img
-                        src={scene.imageUrl}
-                        alt={scene.name}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        src={realWindowAsset.src}
+                        alt={realWindowAsset.origin}
+                        className="w-full h-full object-cover"
+                        style={{ filter: colorStyleFilter }}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                      <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-1">
-                        <span
-                          className={`text-[0.75rem] truncate ${
-                            isActive ? 'font-semibold text-[#F3ECE0]' : 'text-[#D6CEC2]'
-                          }`}
-                        >
-                          {scene.name}
-                        </span>
-                        {isActive && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#CFA962] shrink-0" />
-                        )}
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-[0.6875rem] tracking-[0.14em] text-[#CFA962]">
+                        实时匹配纹样
+                      </div>
+                      <div className="font-serif-cn text-[0.9375rem] font-semibold text-[#F3ECE0] truncate">
+                        {realWindowAsset.origin.split('·')[1]?.trim() || realWindowAsset.origin}
+                      </div>
+                      <div className="text-[0.6875rem] font-mono-num text-[#8E8579] truncate">
+                        {selectedScene.sillLabel} · {glassAreaPct}%
                       </div>
                     </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+                  </div>
 
-        {/* Right 4 Cols: Smoked-Teak Studio Preferences Inspector */}
-        <section className="lg:col-span-4 studio-panel rounded-2xl p-6 divide-y divide-[#F3ECE0]/[0.08]">
-          {/* Active Motif Preview Header */}
-          <div className="pb-5 flex items-center gap-3.5">
-            <div className="w-11 h-14 rounded-md overflow-hidden border border-[#F3ECE0]/15 bg-[#0D0B0A] shadow-md shrink-0">
-              <img
-                src={realWindowAsset.src}
-                alt={realWindowAsset.origin}
-                className="w-full h-full object-cover"
-                style={{ filter: colorStyleFilter }}
-              />
-            </div>
-            <div className="min-w-0 space-y-1">
-              <div className="text-[0.6875rem] tracking-[0.14em] text-[#CFA962]">
-                实时匹配纹样
-              </div>
-              <div className="font-serif-cn text-[1rem] font-semibold text-[#F3ECE0] truncate">
-                {realWindowAsset.origin.split('·')[1]?.trim() || realWindowAsset.origin}
-              </div>
-              <div className="text-[0.75rem] text-[#8E8579] truncate">
-                {realWindowAsset.origin.split('·')[0]?.trim()}
-              </div>
-            </div>
-          </div>
-
-          {/* 1. Budget */}
-          <div className="py-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[0.75rem] tracking-[0.14em] text-[#9D9386] font-medium">
-                预算区间
-              </h2>
-              <span className="text-[0.6875rem] font-mono-num text-[#CFA962]">
-                {BUDGET_OPTIONS.find((b) => b.id === preferences.budget)?.priceRange}
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-1 p-1 studio-tray rounded-xl">
-              {BUDGET_OPTIONS.map((opt) => {
-                const active = preferences.budget === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => onChangePreferences({ ...preferences, budget: opt.id })}
-                    className={`min-h-[38px] px-2 text-[0.8125rem] font-mono-num font-medium rounded-lg cursor-pointer ${
-                      active
-                        ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35 shadow-sm'
-                        : 'text-[#8E8579] hover:text-[#F3ECE0]'
-                    }`}
-                  >
-                    {opt.priceRange}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 2. Scenario */}
-          <div className="py-5 space-y-3">
-            <h2 className="text-[0.75rem] tracking-[0.14em] text-[#9D9386] font-medium">
-              窗边心境
-            </h2>
-            <div className="grid grid-cols-2 gap-2.5">
-              {SCENARIO_OPTIONS.map((sc) => {
-                const active = preferences.scenario === sc.id;
-                return (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    onClick={() => onChangePreferences({ ...preferences, scenario: sc.id })}
-                    className={`min-h-[54px] px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                      active
-                        ? 'bg-[#2B2621] text-[#F3ECE0] border-[#CFA962]/50 shadow-[inset_0_1px_0_rgba(255,250,240,0.08)]'
-                        : 'bg-[#141210]/70 text-[#B8AFA3] border-[#F3ECE0]/[0.08] hover:border-[#F3ECE0]/20 hover:text-[#F3ECE0]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-[0.8125rem] font-medium">{sc.title}</span>
-                      {active && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#CFA962]" />
-                      )}
-                    </div>
-                    <div className="text-[0.6875rem] text-[#787065] mt-0.5 truncate">
-                      {sc.desc}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 3. Color Style — Backlit Cathedral Stained-Glass Sample Strips */}
-          <div className="py-5 space-y-3">
-            <h2 className="text-[0.75rem] tracking-[0.14em] text-[#9D9386] font-medium">
-              彩玻色系
-            </h2>
-            <div className="space-y-2">
-              {COLOR_STYLE_OPTIONS.map((style) => {
-                const active = preferences.colorStyle === style.id;
-                return (
-                  <button
-                    key={style.id}
-                    type="button"
-                    onClick={() => onChangePreferences({ ...preferences, colorStyle: style.id })}
-                    className={`w-full min-h-[50px] px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 cursor-pointer ${
-                      active
-                        ? 'bg-[#2B2621] border-[#CFA962]/50 text-[#F3ECE0] shadow-[inset_0_1px_0_rgba(255,250,240,0.08)]'
-                        : 'bg-[#141210]/70 border-[#F3ECE0]/[0.08] hover:border-[#F3ECE0]/20 text-[#A99F91] hover:text-[#F3ECE0]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          active ? 'bg-[#CFA962]' : 'bg-[#F3ECE0]/20'
-                        }`}
-                      />
-                      <span
-                        className={`text-[0.8125rem] ${
-                          active ? 'font-semibold text-[#F3ECE0]' : 'font-medium'
-                        }`}
-                      >
-                        {style.title}
+                  {/* 1. Budget */}
+                  <div className="py-4 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-[0.75rem] tracking-[0.14em] text-[#9D9386] font-medium">
+                        预算区间
+                      </h2>
+                      <span className="text-[0.6875rem] font-mono-num text-[#CFA962]">
+                        {BUDGET_OPTIONS.find((b) => b.id === preferences.budget)?.priceRange}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {style.swatches.map((hex, i) => (
-                        <span
-                          key={i}
-                          style={{ backgroundColor: hex }}
-                          className="w-4 h-6 rounded-[3px] glass-chip border border-white/15"
-                        />
-                      ))}
+                    <div className="grid grid-cols-3 gap-1 p-1 studio-tray rounded-xl">
+                      {BUDGET_OPTIONS.map((opt) => {
+                        const active = preferences.budget === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => onChangePreferences({ ...preferences, budget: opt.id })}
+                            className={`min-h-[36px] px-2 text-[0.75rem] font-mono-num font-medium rounded-lg cursor-pointer ${
+                              active
+                                ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/40 shadow-sm'
+                                : 'text-[#8E8579] hover:text-[#F3ECE0]'
+                            }`}
+                          >
+                            {opt.priceRange}
+                          </button>
+                        );
+                      })}
                     </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                  </div>
 
-          {/* Primary Action CTA */}
-          <div className="pt-5">
-            <button
-              type="button"
-              onClick={onGenerateAndPreview}
-              className="w-full min-h-[48px] py-2.5 px-5 btn-lacquer text-[#F3ECE0] text-[0.875rem] font-medium tracking-[0.04em] rounded-xl flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-[#F2D59B]" />
-              <span>生成光影方案</span>
-            </button>
-          </div>
-        </section>
+                  {/* 2. Scenario */}
+                  <div className="py-4 space-y-2.5">
+                    <h2 className="text-[0.75rem] tracking-[0.14em] text-[#9D9386] font-medium">
+                      窗边心境
+                    </h2>
+                    <div className="grid grid-cols-2 gap-2">
+                      {SCENARIO_OPTIONS.map((sc) => {
+                        const active = preferences.scenario === sc.id;
+                        return (
+                          <button
+                            key={sc.id}
+                            type="button"
+                            onClick={() => onChangePreferences({ ...preferences, scenario: sc.id })}
+                            className={`min-h-[50px] px-3 py-2 rounded-xl border text-left transition-all cursor-pointer ${
+                              active
+                                ? 'bg-[#2B2621] text-[#F3ECE0] border-[#CFA962]/50 shadow-[inset_0_1px_0_rgba(255,250,240,0.08)]'
+                                : 'bg-[#12100E]/75 text-[#B8AFA3] border-[#F3ECE0]/[0.08] hover:border-[#F3ECE0]/20 hover:text-[#F3ECE0]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="text-[0.8125rem] font-medium">{sc.title}</span>
+                              {active && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#CFA962]" />
+                              )}
+                            </div>
+                            <div className="text-[0.6875rem] text-[#787065] mt-0.5 truncate">
+                              {sc.desc}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 3. Color Style — Backlit Cathedral Stained-Glass Sample Strips */}
+                  <div className="py-4 space-y-2.5">
+                    <h2 className="text-[0.75rem] tracking-[0.14em] text-[#9D9386] font-medium">
+                      彩玻色系
+                    </h2>
+                    <div className="space-y-1.5">
+                      {COLOR_STYLE_OPTIONS.map((style) => {
+                        const active = preferences.colorStyle === style.id;
+                        return (
+                          <button
+                            key={style.id}
+                            type="button"
+                            onClick={() => onChangePreferences({ ...preferences, colorStyle: style.id })}
+                            className={`w-full min-h-[44px] px-3 py-2 rounded-xl border flex items-center justify-between gap-2.5 cursor-pointer ${
+                              active
+                                ? 'bg-[#2B2621] border-[#CFA962]/50 text-[#F3ECE0]'
+                                : 'bg-[#12100E]/75 border-[#F3ECE0]/[0.08] hover:border-[#F3ECE0]/20 text-[#A99F91] hover:text-[#F3ECE0]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  active ? 'bg-[#CFA962]' : 'bg-[#F3ECE0]/20'
+                                }`}
+                              />
+                              <span
+                                className={`text-[0.8125rem] ${
+                                  active ? 'font-semibold text-[#F3ECE0]' : 'font-medium'
+                                }`}
+                              >
+                                {style.title}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              {style.swatches.map((hex, i) => (
+                                <span
+                                  key={i}
+                                  style={{ backgroundColor: hex }}
+                                  className="w-3.5 h-5 rounded-[3px] glass-chip border border-white/15"
+                                />
+                              ))}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Primary Action CTA */}
+                <div className="pt-4">
+                  <button
+                    type="button"
+                    onClick={onGenerateAndPreview}
+                    className="w-full min-h-[46px] py-2.5 px-5 btn-lacquer text-[#F3ECE0] text-[0.875rem] font-medium tracking-[0.04em] rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4 text-[#F2D59B]" />
+                    <span>生成光影方案</span>
+                  </button>
+                </div>
+              </SpotlightPanel>
+            </motion.aside>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

@@ -66,6 +66,11 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .writing-vertical-rl {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+  }
+
   /* Tactile interactive feedback & crisp brass keyboard focus */
   :where(button) {
     transition:

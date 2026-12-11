@@ -629,7 +629,13 @@ export default function App() {
         </div>
       )}
 
-      <main className="relative z-10 flex-1 max-w-[1340px] w-full mx-auto px-5 sm:px-8 py-5 sm:py-7">
+      <main
+        className={`relative z-10 flex-1 w-full mx-auto px-4 sm:px-6 ${
+          activeTab === 'capture' || activeTab === 'preview'
+            ? 'max-w-[1440px] py-2.5 sm:py-3.5'
+            : 'max-w-[1340px] py-5 sm:py-7'
+        }`}
+      >
         {activeTab === 'capture' && (
           <CaptureAndPreferencesView
             selectedScene={selectedScene}

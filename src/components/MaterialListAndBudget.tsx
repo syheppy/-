@@ -25,6 +25,7 @@ import {
   getColorStyleCssFilter,
 } from '../utils/realWindows';
 import { RealManchurianWindowLayer } from './RealManchurianWindowLayer';
+import { SpotlightPanel, BudgetArcGauge } from './ui/AtelierPrimitives';
 
 interface MaterialListAndBudgetProps {
   selectedItemIds: string[];
@@ -189,103 +190,81 @@ export const MaterialListAndBudget: React.FC<MaterialListAndBudgetProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
-        {/* Right 4 Cols: Active Window Specimen & Budget Ledger */}
-        <aside className="order-first lg:order-last lg:col-span-4 studio-panel rounded-2xl p-6 divide-y divide-[#F3ECE0]/[0.08]">
-          {/* Current Active Manchurian Window Specimen Reference */}
-          <div className="pb-5 flex items-center gap-3.5">
-            <div className="w-12 h-16 shrink-0 rounded-md overflow-hidden border border-[#F3ECE0]/18 bg-[#0D0B0A] shadow-md">
-              {useCustomColors && activeRegionColors ? (
-                <RealManchurianWindowLayer
-                  patternId={activePatternId}
-                  glassTexture={activeGlassTexture}
-                  regionColors={activeRegionColors}
-                  useCustomColors={true}
-                  mode="specimen"
-                />
-              ) : (
-                <img
-                  src={realWindowAsset.src}
-                  alt={patternMeta.name}
-                  className="w-full h-full object-cover object-center"
-                  style={{ filter: specimenFilter }}
-                />
-              )}
-            </div>
-            <div className="min-w-0 space-y-1">
-              <div className="font-serif-cn text-[0.9375rem] font-semibold text-[#F3ECE0] truncate">
-                {activeSchemeTitle}
+        {/* Right 4 Cols: Active Window Specimen & Semi-Circular Budget Arc Gauge */}
+        <SpotlightPanel className="order-first lg:order-last lg:col-span-4 rounded-2xl p-6">
+          <div className="divide-y divide-[#F3ECE0]/[0.08]">
+            {/* Current Active Manchurian Window Specimen Reference */}
+            <div className="pb-5 flex items-center gap-3.5">
+              <div className="w-12 h-16 shrink-0 rounded-md overflow-hidden border border-[#F3ECE0]/18 bg-[#0D0B0A] shadow-md">
+                {useCustomColors && activeRegionColors ? (
+                  <RealManchurianWindowLayer
+                    patternId={activePatternId}
+                    glassTexture={activeGlassTexture}
+                    regionColors={activeRegionColors}
+                    useCustomColors={true}
+                    mode="specimen"
+                  />
+                ) : (
+                  <img
+                    src={realWindowAsset.src}
+                    alt={patternMeta.name}
+                    className="w-full h-full object-cover object-center"
+                    style={{ filter: specimenFilter }}
+                  />
+                )}
               </div>
-              <div className="text-[0.75rem] font-mono-num text-[#8E8579]">
-                {patternMeta.name} · {dimensionsCm.width}×{dimensionsCm.height} cm
-              </div>
-            </div>
-          </div>
-
-          {/* Budget Total & Tier Selector */}
-          <div className="pt-5 space-y-4">
-            <div className="flex items-baseline justify-between">
-              <div>
-                <div className="text-[0.75rem] text-[#9D9386]">
-                  已选 {summary.selectedItems.length} 件 · 可带走 {summary.removableRatio}%
+              <div className="min-w-0 space-y-1">
+                <div className="font-serif-cn text-[0.9375rem] font-semibold text-[#F3ECE0] truncate">
+                  {activeSchemeTitle}
                 </div>
-                <div
-                  data-testid="bom-total-price"
-                  className="text-3xl sm:text-4xl font-mono-num font-semibold text-[#F3ECE0] mt-1.5"
-                >
-                  ¥{summary.totalPrice}
+                <div className="text-[0.75rem] font-mono-num text-[#8E8579]">
+                  {patternMeta.name} · {dimensionsCm.width}×{dimensionsCm.height} cm
                 </div>
               </div>
-              <span
-                className={`text-[0.75rem] font-mono-num font-medium ${
-                  summary.isWithinBudget ? 'text-[#5BC496]' : 'text-[#E8A24A]'
-                }`}
-              >
-                {summary.isWithinBudget
-                  ? `结余 ¥${summary.deltaAmount}`
-                  : `超出 ¥${Math.abs(summary.deltaAmount)}`}
-              </span>
             </div>
 
-            <div className="w-full h-2 studio-tray rounded-full overflow-hidden">
-              <div
-                style={{
-                  width: `${Math.min(100, Math.round((summary.totalPrice / summary.budgetCap) * 100))}%`,
-                }}
-                className={`h-full transition-all duration-200 rounded-full ${
-                  summary.isWithinBudget
-                    ? 'bg-gradient-to-r from-[#2D7E5B] to-[#5BC496]'
-                    : 'bg-gradient-to-r from-[#B83830] to-[#E8A24A]'
-                }`}
+            {/* Semi-Circular Brass/Jade Budget Arc Gauge & Tier Selector */}
+            <div className="pt-5 space-y-4">
+              <div className="text-center text-[0.75rem] text-[#9D9386]">
+                已选 {summary.selectedItems.length} 件 · 可带走 {summary.removableRatio}%
+              </div>
+
+              <BudgetArcGauge
+                totalPrice={summary.totalPrice}
+                budgetCap={summary.budgetCap}
+                isWithinBudget={summary.isWithinBudget}
+                deltaAmount={summary.deltaAmount}
               />
-            </div>
 
-            <div className="grid grid-cols-3 gap-1 p-1 studio-tray rounded-xl">
-              {(
-                [
-                  { id: 'under-100', label: '¥100内' },
-                  { id: '100-300', label: '¥100-300' },
-                  { id: 'over-300', label: '¥300+' },
-                ] as const
-              ).map((tier) => (
-                <button
-                  key={tier.id}
-                  type="button"
-                  onClick={() => onChangeBudgetRange(tier.id)}
-                  className={`min-h-[36px] py-1 px-2 text-[0.75rem] font-mono-num rounded-lg cursor-pointer ${
-                    budgetRange === tier.id
-                      ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35 font-medium shadow-sm'
-                      : 'text-[#8E8579] hover:text-[#F3ECE0]'
-                  }`}
-                >
-                  {tier.label}
-                </button>
-              ))}
+              <div className="grid grid-cols-3 gap-1 p-1 studio-tray rounded-xl">
+                {(
+                  [
+                    { id: 'under-100', label: '¥100内' },
+                    { id: '100-300', label: '¥100-300' },
+                    { id: 'over-300', label: '¥300+' },
+                  ] as const
+                ).map((tier) => (
+                  <button
+                    key={tier.id}
+                    type="button"
+                    onClick={() => onChangeBudgetRange(tier.id)}
+                    className={`min-h-[36px] py-1 px-2 text-[0.75rem] font-mono-num rounded-lg cursor-pointer ${
+                      budgetRange === tier.id
+                        ? 'bg-[#2B2621] text-[#F3ECE0] border border-[#CFA962]/35 font-medium shadow-sm'
+                        : 'text-[#8E8579] hover:text-[#F3ECE0]'
+                    }`}
+                  >
+                    {tier.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-        </aside>
+        </SpotlightPanel>
 
         {/* Left 8 Cols: Architectural Craft Material Ledger */}
-        <section className="lg:col-span-8 studio-panel rounded-2xl p-5 sm:p-6 space-y-3">
+        <SpotlightPanel className="lg:col-span-8 rounded-2xl p-5 sm:p-6">
+          <div className="space-y-3">
           <div className="flex items-center gap-6 overflow-x-auto border-b border-[#F3ECE0]/[0.08]">
             {[
               { id: 'all', label: '全部' },
@@ -399,7 +378,8 @@ export const MaterialListAndBudget: React.FC<MaterialListAndBudgetProps> = ({
               );
             })}
           </div>
-        </section>
+          </div>
+        </SpotlightPanel>
       </div>
     </div>
   );

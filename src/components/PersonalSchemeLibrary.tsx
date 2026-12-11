@@ -16,6 +16,7 @@ import {
   getColorStyleCssFilter,
 } from '../utils/realWindows';
 import { RealManchurianWindowLayer } from './RealManchurianWindowLayer';
+import { SpotlightPanel } from './ui/AtelierPrimitives';
 
 interface PersonalSchemeLibraryProps {
   savedWorks: SavedWorkItem[];
@@ -120,12 +121,25 @@ export const PersonalSchemeLibrary: React.FC<PersonalSchemeLibraryProps> = ({
             );
 
             return (
-              <article
+              <SpotlightPanel
                 key={work.id}
-                className="group studio-panel rounded-2xl overflow-hidden flex flex-col justify-between transition-all hover:border-[#CFA962]/35"
+                spotlightColor={`${realWindowAsset.dominantColors[0]}26`}
+                className="group rounded-2xl transition-all hover:border-[#CFA962]/40"
               >
-                {/* Backlit Museum Specimen Pedestal */}
+                <article className="h-full flex flex-col justify-between">
+                {/* Backlit Museum Specimen Pedestal + Vertical Serif Seal */}
                 <div className="relative p-5 bg-[#0E0C0A]/90 border-b border-[#F3ECE0]/[0.07] flex flex-col items-center justify-center">
+                  {/* Vertical Traditional Exhibition Tag (inspired by chinese-colors & jizhi) */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-3 right-3 px-1.5 py-2 rounded-[4px] border text-[0.625rem] font-serif-cn tracking-[0.18em] writing-vertical-rl select-none ${
+                      work.type === 'scheme'
+                        ? 'bg-[#B83830]/20 border-[#B83830]/45 text-[#F2B5AF]'
+                        : 'bg-[#CFA962]/15 border-[#CFA962]/40 text-[#E8C984]'
+                    }`}
+                  >
+                    {work.type === 'scheme' ? '方案' : '工坊'}
+                  </span>
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-6 rounded-full blur-2xl opacity-20 group-hover:opacity-35 transition-opacity"
@@ -226,6 +240,7 @@ export const PersonalSchemeLibrary: React.FC<PersonalSchemeLibraryProps> = ({
                   </div>
                 </div>
               </article>
+              </SpotlightPanel>
             );
           })}
         </div>
