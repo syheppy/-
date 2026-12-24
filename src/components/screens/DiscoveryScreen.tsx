@@ -11,6 +11,7 @@ import {
   STUDIO_PATTERN_LIST,
   TIME_PRESETS,
   UiTheme,
+  getActiveTimePresetId,
   timeValToSolarParams,
 } from '../../utils/yiyuStudioCatalog';
 import { RealOpticalRoomStage } from '../RealOpticalRoomStage';
@@ -33,6 +34,9 @@ export interface DiscoveryScreenProps {
     preset: WindowScenePreset,
     timeVal: number
   ) => void;
+  onOpenChronicle: (patId?: PatternId) => void;
+  onOpenTheater: () => void;
+  onOpenCommunity: () => void;
   onNavigate: (screen: AppScreenId) => void;
 }
 
@@ -90,6 +94,9 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
   onSetTimeVal,
   onSelectPattern,
   onOpenPresetCase,
+  onOpenChronicle,
+  onOpenTheater,
+  onOpenCommunity,
   onNavigate,
 }) => {
   const pat = STUDIO_PATTERNS[patternId];
@@ -106,47 +113,17 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
 
   return (
     <div className="w-full min-h-[100dvh] surface-bg ink-text flex flex-col relative screen-fade">
-      <div className="flex-1 px-5 pt-7 pb-32">
-        {/* Clean Editorial Header */}
-        <header className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
-              style={{ background: '#1C1B19' }}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <rect
-                  x="2.5"
-                  y="2.5"
-                  width="19"
-                  height="19"
-                  rx="2"
-                  stroke="#F6F5F0"
-                  strokeWidth="1.2"
-                />
-                <polygon
-                  points="12,4.5 19.5,12 12,19.5 4.5,12"
-                  stroke="#D89024"
-                  strokeWidth="1.2"
-                  fill="rgba(216,144,36,0.22)"
-                />
-                <rect x="9.5" y="9.5" width="5" height="5" fill="#1B4E96" />
-              </svg>
-            </div>
-            <div>
-              <h1 className="serif-title text-[22px] font-semibold ink-text leading-none">
-                一隅
-              </h1>
-              <p className="text-[11px] muted-text mt-1.5">
-                广式满洲窗 · 租房光影轻改造
-              </p>
-            </div>
-          </div>
+      <div className="flex-1 px-5 pt-7 pb-36">
+        {/* Clean Editorial Header — Brand Mark Cleared, Dark/Light Switch Preserved */}
+        <header className="flex items-center justify-between mb-5">
+          <h1 className="serif-title text-[24px] font-semibold ink-text leading-none">
+            发现
+          </h1>
 
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label="切换日夜外观"
+            aria-label={theme === 'day' ? '切换深色外观' : '切换浅色外观'}
             className="w-9 h-9 rounded-full card-bg hairline flex items-center justify-center ink-text hover:opacity-80 transition cursor-pointer"
           >
             {theme === 'day' ? (
@@ -176,11 +153,11 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
           </button>
         </header>
 
-        {/* Hero Interactive Real Window Showcase + Direct Thumb-Zone Time Dock */}
-        <section className="rounded-[24px] card-bg hairline p-3 transition">
+        {/* Hero Interactive Real Window Showcase — Frameless Editorial Proportions */}
+        <section>
           <div
             onClick={() => onOpenPresetCase(patternId, heroScene, timeVal)}
-            className="h-[244px] w-full rounded-[16px] overflow-hidden relative hairline cursor-pointer group"
+            className="h-[276px] w-full rounded-[22px] overflow-hidden relative hairline cursor-pointer group bg-[#121312]"
           >
             <RealOpticalRoomStage
               mode="after"
@@ -195,7 +172,7 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
             />
 
             {/* Subtle Top Tag */}
-            <div className="absolute top-3 left-3 fluted-glass-dark px-3 py-1 rounded-full text-[11px] text-white/95 font-medium flex items-center gap-1.5">
+            <div className="absolute top-3.5 left-3.5 fluted-glass-dark px-3 py-1 rounded-full text-[11px] text-white/95 font-medium flex items-center gap-1.5">
               <span className="flex items-center -space-x-1">
                 {activeCaustics.map((hex, idx) => (
                   <span
@@ -208,10 +185,35 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
               <span>{pat.name}</span>
             </div>
 
+            {/* Quiet Full-Screen Light Theater Trigger */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenTheater();
+              }}
+              aria-label="全屏一日光影剧场"
+              className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full fluted-glass-dark flex items-center justify-center text-white/90 hover:text-white cursor-pointer"
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+              >
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+            </button>
+
             {/* Direct-On-Stage Thumb-Friendly Time-of-Day Switcher */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute bottom-3 left-3 right-3 fluted-glass-dark rounded-2xl p-1.5 flex items-center justify-between gap-2 cursor-default"
+              className="absolute bottom-3.5 left-3.5 right-3.5 fluted-glass-dark rounded-2xl p-1.5 flex items-center justify-between gap-2 cursor-default"
             >
               <span className="pl-2 text-[11px] tabular-nums text-white/80 font-medium shrink-0">
                 {solar.clockText}
@@ -219,7 +221,7 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
 
               <div className="flex items-center gap-1">
                 {TIME_PRESETS.map((tp) => {
-                  const active = Math.abs(timeVal - tp.val) < 15;
+                  const active = getActiveTimePresetId(timeVal) === tp.id;
                   return (
                     <button
                       key={tp.id}
@@ -241,17 +243,17 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
 
           <div
             onClick={() => onOpenPresetCase(patternId, heroScene, timeVal)}
-            className="px-1.5 pt-3.5 pb-1 flex items-center justify-between cursor-pointer"
+            className="pt-4 pb-1 px-0.5 flex items-center justify-between cursor-pointer group"
           >
             <div>
-              <h2 className="serif-title text-[15px] font-semibold ink-text">
+              <h2 className="serif-title text-[16px] font-semibold ink-text">
                 南向飘窗 · 一日光影预演
               </h2>
-              <p className="text-[11px] muted-text mt-1">
+              <p className="text-[12px] muted-text mt-1 tabular-nums">
                 {pat.museumOrigin.split(' · ')[0]}实拍纹样 · 预算 ¥{budget}
               </p>
             </div>
-            <div className="w-8 h-8 rounded-full surface-bg hairline flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full card-bg hairline flex items-center justify-center shrink-0 transition group-hover:opacity-80">
               <svg
                 width="13"
                 height="13"
@@ -266,16 +268,22 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
           </div>
         </section>
 
-        {/* Horizontal Scrollable 8-Window Museum Collection */}
-        <section className="mt-8">
-          <div className="flex items-baseline justify-between px-0.5 mb-3.5">
+        {/* Horizontal Edge-Bleed 8-Window Museum Collection */}
+        <section className="mt-8 pt-7 hairline-t">
+          <div className="flex items-baseline justify-between px-0.5 mb-4">
             <h2 className="serif-title text-[15px] font-semibold ink-text">
               广式彩窗图鉴
             </h2>
-            <span className="text-[11px] muted-text">8 款古建实拍</span>
+            <button
+              type="button"
+              onClick={() => onOpenChronicle()}
+              className="text-[12px] muted-text hover:ink-text transition cursor-pointer"
+            >
+              图鉴志 ›
+            </button>
           </div>
 
-          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+          <div className="-mx-5 px-5 flex gap-3.5 overflow-x-auto no-scrollbar pb-1">
             {STUDIO_PATTERN_LIST.map((p) => {
               const selected = patternId === p.id;
               const shortMuseum = p.museumOrigin.split(' · ')[0];
@@ -284,16 +292,23 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
                   key={p.id}
                   type="button"
                   onClick={() => onSelectPattern(p.id)}
-                  style={
-                    selected
-                      ? { border: `1.5px solid ${p.primaryColor}` }
-                      : undefined
-                  }
-                  className={`w-[132px] shrink-0 text-left rounded-2xl card-bg p-2.5 cursor-pointer transition ${
-                    selected ? 'shadow-sm' : 'hairline opacity-90 hover:opacity-100'
-                  }`}
+                  className="w-[114px] shrink-0 text-left cursor-pointer transition group"
                 >
-                  <div className="h-[96px] w-full rounded-[10px] overflow-hidden hairline">
+                  <div
+                    style={
+                      selected
+                        ? {
+                            borderColor: p.primaryColor,
+                            boxShadow: `0 8px 18px -10px ${p.primaryColor}80`,
+                          }
+                        : undefined
+                    }
+                    className={`h-[92px] w-full rounded-[14px] overflow-hidden transition-all ${
+                      selected
+                        ? 'border-[1.5px]'
+                        : 'hairline opacity-90 group-hover:opacity-100'
+                    }`}
+                  >
                     <RealWindowSpecimen
                       patternId={p.id}
                       glassTexture={selected ? glassTexture : 'water-ripple'}
@@ -303,10 +318,14 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
                     />
                   </div>
                   <div className="mt-2.5 px-0.5">
-                    <div className="text-[12px] font-semibold ink-text truncate">
+                    <div
+                      className={`text-[12px] truncate ${
+                        selected ? 'font-semibold ink-text' : 'font-medium ink-text/90'
+                      }`}
+                    >
                       {p.name}
                     </div>
-                    <div className="text-[10px] muted-text truncate mt-0.5">
+                    <div className="text-[11px] muted-text truncate mt-0.5">
                       {shortMuseum}
                     </div>
                   </div>
@@ -316,29 +335,29 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
           </div>
         </section>
 
-        {/* Breathable 2x2 Rental Inspiration Grid */}
-        <section className="mt-8">
-          <div className="flex items-baseline justify-between px-0.5 mb-3.5">
+        {/* Breathable Frameless 2x2 Rental Inspiration Grid */}
+        <section className="mt-8 pt-7 hairline-t">
+          <div className="flex items-baseline justify-between px-0.5 mb-4">
             <h2 className="serif-title text-[15px] font-semibold ink-text">
               租房改造灵感
             </h2>
             <button
               type="button"
-              onClick={() => onNavigate('tuner')}
-              className="text-[11px] muted-text hover:opacity-80 cursor-pointer"
+              onClick={onOpenCommunity}
+              className="text-[12px] muted-text hover:ink-text transition cursor-pointer"
             >
-              按预算定制 →
+              邻里一隅 ›
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-2 gap-x-3.5 gap-y-6">
             {INSPIRATION_CASES.map((c) => (
               <div
                 key={c.title}
                 onClick={() => onOpenPresetCase(c.pat, c.preset, c.time)}
-                className="rounded-[20px] card-bg hairline p-2.5 cursor-pointer transition hover:opacity-95 active:scale-[0.98]"
+                className="cursor-pointer transition hover:opacity-95 active:scale-[0.98]"
               >
-                <div className="h-[112px] w-full rounded-[12px] overflow-hidden relative hairline">
+                <div className="h-[124px] w-full rounded-[16px] overflow-hidden relative hairline bg-[#121312]">
                   <RealOpticalRoomStage
                     mode="after"
                     quality="card"
@@ -348,8 +367,8 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
                     timeVal={c.time}
                   />
                 </div>
-                <div className="px-1 pt-2.5 pb-0.5">
-                  <div className="text-[12px] font-medium ink-text truncate">
+                <div className="px-0.5 pt-2.5">
+                  <div className="text-[13px] font-medium ink-text truncate">
                     {c.title}
                   </div>
                   <div className="flex items-center justify-between text-[11px] muted-text mt-1">

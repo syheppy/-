@@ -10,6 +10,7 @@ import {
   STUDIO_PATTERNS,
   STUDIO_PATTERN_LIST,
   TIME_PRESETS,
+  getActiveTimePresetId,
   timeValToSolarParams,
 } from '../../utils/yiyuStudioCatalog';
 import {
@@ -47,6 +48,11 @@ export interface HeroResultScreenProps {
   onToggleItem: (itemId: string) => void;
   onSaveScheme: () => void;
   onCopyBom: () => void;
+  onOpenPoster: () => void;
+  onOpenCraftGuide: () => void;
+  onOpenTheater: () => void;
+  onOpenCompare: () => void;
+  onOpenMarket: () => void;
   onTriggerPhotoUpload: () => void;
   onNavigate: (screen: AppScreenId) => void;
 }
@@ -70,6 +76,11 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
   onToggleItem,
   onSaveScheme,
   onCopyBom,
+  onOpenPoster,
+  onOpenCraftGuide,
+  onOpenTheater,
+  onOpenCompare,
+  onOpenMarket,
   onTriggerPhotoUpload,
   onNavigate,
 }) => {
@@ -249,6 +260,26 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
             )}
             <button
               type="button"
+              onClick={onOpenTheater}
+              aria-label="一日光影剧场"
+              className="w-8 h-8 rounded-full fluted-glass-dark flex items-center justify-center text-white/95 hover:bg-white/15 cursor-pointer"
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+              >
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 setIsCalibrating(false);
                 onTriggerPhotoUpload();
@@ -342,7 +373,7 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
         <div className="absolute bottom-3.5 left-4 right-4 z-30 fluted-glass-dark rounded-2xl px-2.5 py-1.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-0.5 shrink-0">
             {TIME_PRESETS.map((tp) => {
-              const active = Math.abs(timeVal - tp.val) < 15;
+              const active = getActiveTimePresetId(timeVal) === tp.id;
               return (
                 <button
                   key={tp.id}
@@ -432,8 +463,15 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
+                onClick={onOpenPoster}
+                className="px-3 py-2 rounded-xl hairline card-bg text-[12px] font-medium ink-text transition active:scale-95 cursor-pointer"
+              >
+                画报
+              </button>
+              <button
+                type="button"
                 onClick={onCopyBom}
-                className="px-3.5 py-2 rounded-xl hairline card-bg text-[12px] font-medium ink-text transition active:scale-95 cursor-pointer"
+                className="px-3 py-2 rounded-xl hairline card-bg text-[12px] font-medium ink-text transition active:scale-95 cursor-pointer"
               >
                 复制
               </button>
@@ -444,9 +482,9 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
                   background: 'var(--ink-primary)',
                   color: 'var(--bg-surface)',
                 }}
-                className="px-4 py-2 rounded-xl text-[12px] font-medium transition active:scale-95 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl text-[12px] font-medium transition active:scale-95 cursor-pointer"
               >
-                收藏方案
+                收藏
               </button>
             </div>
           </div>
@@ -500,6 +538,31 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
               </span>
             </label>
           ))}
+        </div>
+
+        {/* Serene 3-Column Hairline Utility Row */}
+        <div className="pt-2 hairline-t grid grid-cols-3 text-center">
+          <button
+            type="button"
+            onClick={onOpenCompare}
+            className="py-2.5 text-[12px] muted-text hover:ink-text transition cursor-pointer"
+          >
+            双窗对比
+          </button>
+          <button
+            type="button"
+            onClick={onOpenMarket}
+            className="py-2.5 text-[12px] muted-text hover:ink-text hairline-x transition cursor-pointer"
+          >
+            窗边选物
+          </button>
+          <button
+            type="button"
+            onClick={onOpenCraftGuide}
+            className="py-2.5 text-[12px] muted-text hover:ink-text transition cursor-pointer"
+          >
+            施工指南
+          </button>
         </div>
       </div>
 

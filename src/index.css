@@ -242,6 +242,40 @@
   }
 }
 
+@keyframes causticDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(10px, -8px, 0) scale(1.06);
+    opacity: 0.62;
+  }
+}
+
+.caustic-drift {
+  animation: causticDrift 7s ease-in-out infinite;
+}
+
+/* Native <dialog> Modal Backdrop (Modern Web Guidance light-dismiss) */
+dialog.yiyu-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(420px, calc(100vw - 28px));
+  width: 100%;
+  overflow: visible;
+  color: var(--ink-primary);
+}
+
+dialog.yiyu-dialog::backdrop {
+  background: rgba(14, 13, 12, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
 /* Architectural Vernier Ruler Slider (Separate WebKit & Firefox pseudo-blocks) */
 input[type="range"].ruler-slider {
   -webkit-appearance: none;

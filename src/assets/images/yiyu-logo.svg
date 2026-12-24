@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <!-- Deep Aged Rosewood / Teak Outer Frame Gradient -->
+    <linearGradient id="yiyuFrame" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#32261E"/>
+      <stop offset="50%" stop-color="#1E1A16"/>
+      <stop offset="100%" stop-color="#13100E"/>
+    </linearGradient>
+
+    <!-- Warm Teak Inner Chamfer -->
+    <linearGradient id="yiyuChamfer" x1="0" y1="0" x2="0" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6B4F3B"/>
+      <stop offset="50%" stop-color="#3E2C21"/>
+      <stop offset="100%" stop-color="#241812"/>
+    </linearGradient>
+
+    <!-- Jewel-Toned Translucent Stained Glass Gradients -->
+    <linearGradient id="yiyuCobalt" x1="28" y1="28" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3476CF"/>
+      <stop offset="100%" stop-color="#143D7A"/>
+    </linearGradient>
+    <linearGradient id="yiyuAmber" x1="128" y1="28" x2="228" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7C259"/>
+      <stop offset="100%" stop-color="#C87A14"/>
+    </linearGradient>
+    <linearGradient id="yiyuEmerald" x1="28" y1="128" x2="128" y2="228" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#319B7C"/>
+      <stop offset="100%" stop-color="#165442"/>
+    </linearGradient>
+    <linearGradient id="yiyuCrimson" x1="128" y1="128" x2="228" y2="228" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D94A43"/>
+      <stop offset="100%" stop-color="#8B1F1A"/>
+    </linearGradient>
+
+    <!-- Central Sunlit Frosted Rice-Paper Medallion -->
+    <radialGradient id="yiyuCenterGlow" cx="50%" cy="40%" r="62%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="68%" stop-color="#F5EFE3"/>
+      <stop offset="100%" stop-color="#E2D8C7"/>
+    </radialGradient>
+
+    <!-- Antique Brushed Brass -->
+    <linearGradient id="yiyuBrass" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6E0A8"/>
+      <stop offset="50%" stop-color="#CFA452"/>
+      <stop offset="100%" stop-color="#9A722B"/>
+    </linearGradient>
+
+    <!-- Subtle Cathedral Fluted Glass Rib Pattern -->
+    <pattern id="yiyuFlutes" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="2" height="8" fill="#FFFFFF" fill-opacity="0.16"/>
+      <rect x="4" width="1.2" height="8" fill="#000000" fill-opacity="0.06"/>
+    </pattern>
+
+    <!-- Diagonal Specular Sheen -->
+    <linearGradient id="yiyuSheen" x1="20" y1="20" x2="236" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="28%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="66%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+
+    <clipPath id="yiyuGlassClip">
+      <rect x="28" y="28" width="200" height="200" rx="22"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Rounded Architectural Casement -->
+  <rect x="4" y="4" width="248" height="248" rx="54" fill="url(#yiyuFrame)"/>
+  <rect x="5" y="5" width="246" height="246" rx="53" stroke="url(#yiyuBrass)" stroke-opacity="0.32" stroke-width="2"/>
+
+  <!-- Recessed Inner Teak Bevel Border -->
+  <rect x="21" y="21" width="214" height="214" rx="28" fill="url(#yiyuChamfer)"/>
+  <rect x="22" y="22" width="212" height="212" rx="27" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+
+  <!-- Stained-Glass Interior Composition -->
+  <g clip-path="url(#yiyuGlassClip)">
+    <!-- Four Corner Jewel Glass Panes (Xiguan Classic Four-Color Balance) -->
+    <rect x="28" y="28" width="100" height="100" fill="url(#yiyuCobalt)"/>
+    <rect x="128" y="28" width="100" height="100" fill="url(#yiyuAmber)"/>
+    <rect x="28" y="128" width="100" height="100" fill="url(#yiyuEmerald)"/>
+    <rect x="128" y="128" width="100" height="100" fill="url(#yiyuCrimson)"/>
+
+    <!-- Corner Nested-Square Accent Tiles (Subtle Stepped 套方 Rhythm) -->
+    <rect x="28" y="28" width="48" height="48" fill="url(#yiyuAmber)" fill-opacity="0.94"/>
+    <rect x="180" y="28" width="48" height="48" fill="url(#yiyuCrimson)" fill-opacity="0.94"/>
+    <rect x="28" y="180" width="48" height="48" fill="url(#yiyuCrimson)" fill-opacity="0.94"/>
+    <rect x="180" y="180" width="48" height="48" fill="url(#yiyuCobalt)" fill-opacity="0.94"/>
+
+    <!-- Subtle Embossed Fluted Glass Texture -->
+    <rect x="28" y="28" width="200" height="200" fill="url(#yiyuFlutes)"/>
+
+    <!-- Outer Diamond Rosewood Mullion Ring -->
+    <polygon points="128,38 218,128 128,218 38,128" fill="url(#yiyuCenterGlow)" stroke="#241912" stroke-width="8.5" stroke-linejoin="round"/>
+
+    <!-- Inner Cross-Axis Fine Mullions -->
+    <line x1="128" y1="28" x2="128" y2="228" stroke="#241912" stroke-width="6"/>
+    <line x1="28" y1="128" x2="228" y2="128" stroke="#241912" stroke-width="6"/>
+    <line x1="28" y1="76" x2="76" y2="76" stroke="#241912" stroke-width="5.2"/>
+    <line x1="76" y1="28" x2="76" y2="76" stroke="#241912" stroke-width="5.2"/>
+    <line x1="180" y1="28" x2="180" y2="76" stroke="#241912" stroke-width="5.2"/>
+    <line x1="180" y1="76" x2="228" y2="76" stroke="#241912" stroke-width="5.2"/>
+    <line x1="28" y1="180" x2="76" y2="180" stroke="#241912" stroke-width="5.2"/>
+    <line x1="76" y1="180" x2="76" y2="228" stroke="#241912" stroke-width="5.2"/>
+    <line x1="180" y1="180" x2="228" y2="180" stroke="#241912" stroke-width="5.2"/>
+    <line x1="180" y1="180" x2="180" y2="228" stroke="#241912" stroke-width="5.2"/>
+
+    <!-- Perfectly Symmetrical 4-Petal Begonia Blossom (十字海棠) -->
+    <path d="M128 70 C144 70 155 81 151 101 C171 97 186 108 186 128 C186 148 171 159 151 155 C155 175 144 186 128 186 C112 186 101 175 105 155 C85 159 70 148 70 128 C70 108 85 97 105 101 C101 81 112 70 128 70 Z"
+          fill="url(#yiyuCenterGlow)" stroke="#241912" stroke-width="7" stroke-linejoin="round"/>
+
+    <!-- Mathematically Concentric Brass Begonia Inlay Ring -->
+    <g transform="translate(128 128) scale(0.8) translate(-128 -128)">
+      <path d="M128 70 C144 70 155 81 151 101 C171 97 186 108 186 128 C186 148 171 159 151 155 C155 175 144 186 128 186 C112 186 101 175 105 155 C85 159 70 148 70 128 C70 108 85 97 105 101 C101 81 112 70 128 70 Z"
+            fill="none" stroke="url(#yiyuBrass)" stroke-width="3.4" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Core Glowing Stained-Glass Lozenge -->
+    <polygon points="128,101 155,128 128,155 101,128" fill="url(#yiyuCrimson)" stroke="#241912" stroke-width="5.2" stroke-linejoin="round"/>
+    <polygon points="128,112 144,128 128,144 112,128" fill="url(#yiyuAmber)"/>
+    <circle cx="128" cy="128" r="5" fill="#FFFDF8"/>
+
+    <!-- Corner Brass Joinery Pins (榫卯黄铜铆钉) -->
+    <circle cx="128" cy="38" r="3.1" fill="url(#yiyuBrass)"/>
+    <circle cx="218" cy="128" r="3.1" fill="url(#yiyuBrass)"/>
+    <circle cx="128" cy="218" r="3.1" fill="url(#yiyuBrass)"/>
+    <circle cx="38" cy="128" r="3.1" fill="url(#yiyuBrass)"/>
+
+    <!-- Diagonal Cathedral Glass Specular Sheen -->
+    <rect x="28" y="28" width="200" height="200" fill="url(#yiyuSheen)"/>
+
+    <!-- Soft Recessed Frame Shadow -->
+    <rect x="28" y="28" width="200" height="200" rx="22" stroke="#000000" stroke-opacity="0.30" stroke-width="6"/>
+  </g>
+</svg>

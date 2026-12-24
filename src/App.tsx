@@ -3,7 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { PosterShareModal } from './components/PosterShareModal';
+import { AuthScreen, UserProfile } from './components/screens/AuthScreen';
+import { CommunityGalleryScreen } from './components/screens/CommunityGalleryScreen';
+import { CraftGuideScreen } from './components/screens/CraftGuideScreen';
+import { CuratedMarketScreen } from './components/screens/CuratedMarketScreen';
 import { DiscoveryScreen } from './components/screens/DiscoveryScreen';
 import {
   HeroResultScreen,
@@ -14,6 +19,9 @@ import {
   MoveOutCheckItem,
   SavedArchiveScheme,
 } from './components/screens/LightArchiveScreen';
+import { LightTheaterScreen } from './components/screens/LightTheaterScreen';
+import { PatternChronicleScreen } from './components/screens/PatternChronicleScreen';
+import { SchemeCompareScreen } from './components/screens/SchemeCompareScreen';
 import { SpatialCaptureScreen } from './components/screens/SpatialCaptureScreen';
 import {
   AtmospherePoint,
@@ -27,6 +35,7 @@ import {
   GlassTexture,
   PatternId,
   QuadCorners,
+  SoftFurnishingItem,
   WINDOW_SCENE_PRESETS,
   WindowScenePreset,
   calculateDIYCuttingSpecs,
@@ -39,6 +48,16 @@ import {
   getPatternDefaultPalette,
 } from './utils/yiyuStudioCatalog';
 
+type ExtendedScreenId =
+  | AppScreenId
+  | 'auth'
+  | 'guide'
+  | 'chronicle'
+  | 'theater'
+  | 'compare'
+  | 'market'
+  | 'community';
+
 function computeScaledFilmPrice(
   patId: PatternId,
   dims: { width: number; height: number }
@@ -46,8 +65,10 @@ function computeScaledFilmPrice(
   const base = STUDIO_PATTERNS[patId].filmPrice;
   const specs = calculateDIYCuttingSpecs(dims.width, dims.height, 2, 2, patId);
   if (!specs.isValid) return base;
-  // Normalize around 1.75 m² standard window
-  return Math.max(28, Math.round(base * (0.45 + (specs.totalAreaSqM / 1.75) * 0.55)));
+  return Math.max(
+    28,
+    Math.round(base * (0.45 + (specs.totalAreaSqM / 1.75) * 0.55))
+  );
 }
 
 function buildBespokeWishItem(wishRaw: string): StudioBudgetItem | null {
@@ -222,7 +243,30 @@ export default function App() {
     }
     return 'day';
   });
-  const [activeScreen, setActiveScreen] = useState<AppScreenId>('home');
+
+  // Persisted Resident Account Profile
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(() => {
+    try {
+      const raw = localStorage.getItem('yiyu_user_profile_v1');
+      if (raw) return JSON.parse(raw) as UserProfile;
+    } catch {
+      // ignore
+    }
+    return null;
+  });
+
+  // Show serene Auth/Welcome screen on first arrival; remembers choice in localStorage
+  const [activeScreen, setActiveScreen] = useState<ExtendedScreenId>(() => {
+    try {
+      const seen = localStorage.getItem('yiyu_auth_seen_v1');
+      if (seen === '1') return 'home';
+    } catch {
+      // ignore
+    }
+    return 'auth';
+  });
+  const [returnScreen, setReturnScreen] = useState<AppScreenId>('home');
+  const [posterModalOpen, setPosterModalOpen] = useState(false);
 
   // Core Optical & Window State
   const [patternId, setPatternId] = useState<PatternId>('begonia');
@@ -233,7 +277,7 @@ export default function App() {
   );
   const [useCustomColors, setUseCustomColors] = useState<boolean>(false);
 
-  // Room Scene, Exact Dimensions & Perspective Corners
+  // Room Scene, Exact Dimensions, Pane Matrix & Perspective Corners
   const [scene, setScene] = useState<WindowScenePreset>(
     WINDOW_SCENE_PRESETS[0]
   );
@@ -244,6 +288,10 @@ export default function App() {
     width: number;
     height: number;
   }>(WINDOW_SCENE_PRESETS[0].defaultDimensionsCm);
+  const [paneGrid, setPaneGrid] = useState<{ cols: number; rows: number }>({
+    cols: 2,
+    rows: 2,
+  });
 
   // 2D Spatial Atmosphere Field & Open Natural-Language Space Wish
   const [atmosphere, setAtmosphere] = useState<AtmospherePoint>({
@@ -310,6 +358,21 @@ export default function App() {
 
   useEffect(() => {
     try {
+      if (userProfile) {
+        localStorage.setItem(
+          'yiyu_user_profile_v1',
+          JSON.stringify(userProfile)
+        );
+      } else {
+        localStorage.removeItem('yiyu_user_profile_v1');
+      }
+    } catch {
+      // ignore
+    }
+  }, [userProfile]);
+
+  useEffect(() => {
+    try {
       localStorage.setItem(
         'yiyu_studio_archive_v4',
         JSON.stringify(savedSchemes)
@@ -338,12 +401,97 @@ export default function App() {
     }, 2200);
   };
 
+  const markAuthSeen = () => {
+    try {
+      localStorage.setItem('yiyu_auth_seen_v1', '1');
+    } catch {
+      // ignore
+    }
+  };
+
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'day' ? 'night' : 'day'));
   };
 
   const navigateTo = (screen: AppScreenId) => {
     setActiveScreen(screen);
+  };
+
+  const openAuthScreen = (from: AppScreenId) => {
+    setReturnScreen(from);
+    setActiveScreen('auth');
+  };
+
+  const openCraftGuide = (from: AppScreenId) => {
+    setReturnScreen(from);
+    setActiveScreen('guide');
+  };
+
+  const openSubScreen = (
+    target: 'chronicle' | 'theater' | 'compare' | 'market' | 'community',
+    from: AppScreenId
+  ) => {
+    setReturnScreen(from);
+    setActiveScreen(target);
+  };
+
+  // Curated market selection state synchronized with HeroResultScreen checklist
+  const [selectedCatalogIds, setSelectedCatalogIds] = useState<string[]>([
+    'film-static-custom',
+    'lamp-begonia-night',
+    'mat-rush-foldable',
+  ]);
+
+  const catalogItemToBudgetItem = (
+    catItem: SoftFurnishingItem
+  ): StudioBudgetItem => {
+    const colorMap: Record<SoftFurnishingItem['category'], string> = {
+      'window-film': '#1B4E96',
+      lighting: '#D89024',
+      shelf: '#AD2E28',
+      seating: '#1E6B55',
+      decor: '#1E6B55',
+    };
+    return {
+      id: `mkt_${catItem.id}`,
+      name: catItem.name.slice(0, 14),
+      spec: `${catItem.tags[0]} · ${catItem.tags[1]}`,
+      price: catItem.price,
+      color: colorMap[catItem.category],
+      cat: catItem.categoryLabel.slice(0, 2),
+      checked: true,
+    };
+  };
+
+  const handleToggleCatalogItem = (catItem: SoftFurnishingItem) => {
+    const exists = selectedCatalogIds.includes(catItem.id);
+    if (exists) {
+      setSelectedCatalogIds((prev) => prev.filter((id) => id !== catItem.id));
+      setItems((prev) => prev.filter((it) => it.id !== `mkt_${catItem.id}`));
+    } else {
+      setSelectedCatalogIds((prev) => [...prev, catItem.id]);
+      setItems((prev) => {
+        if (prev.some((it) => it.id === `mkt_${catItem.id}`)) return prev;
+        return [...prev, catalogItemToBudgetItem(catItem)];
+      });
+    }
+  };
+
+  const handleSwapCatalogItem = (
+    fromId: string,
+    toItem: SoftFurnishingItem
+  ) => {
+    setSelectedCatalogIds((prev) => [
+      ...prev.filter((id) => id !== fromId && id !== toItem.id),
+      toItem.id,
+    ]);
+    setItems((prev) => {
+      const filtered = prev.filter(
+        (it) => it.id !== `mkt_${fromId}` && it.id !== `mkt_${toItem.id}`
+      );
+      return [...filtered, catalogItemToBudgetItem(toItem)];
+    });
+    showToast(`已切换为「${toItem.name.slice(0, 10)}」`);
   };
 
   const syncFilmItem = (
@@ -392,9 +540,7 @@ export default function App() {
 
   const handleChangeAtmosphere = (next: AtmospherePoint) => {
     setAtmosphere(next);
-    // Smoothly map vertical warmth (0..1) -> continuous solar timeVal (10..96)
     setTimeVal(Math.round(10 + next.warmth * 86));
-    // Smoothly sync glass diffusion lens across privacy thresholds
     if (next.privacy < 0.32 && glassTexture !== 'crystal') {
       setGlassTexture('crystal');
     } else if (
@@ -520,6 +666,12 @@ export default function App() {
     e.target.value = '';
   };
 
+  const tunerPreviewItems = useMemo(() => {
+    const core = items.filter((it) => it.id !== 'bespoke-wish');
+    const bespoke = buildBespokeWishItem(customWish);
+    return bespoke ? [core[0], bespoke, ...core.slice(1)] : core;
+  }, [items, customWish]);
+
   const handleGenerateFromTuner = () => {
     const bespokeItem = buildBespokeWishItem(customWish);
 
@@ -589,23 +741,27 @@ export default function App() {
     showToast('已收藏至「我的一隅」');
   };
 
+  const handleCopyText = (text: string, msg: string) => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    showToast(msg);
+  };
+
   const handleCopyBomText = () => {
     const pat = STUDIO_PATTERNS[patternId];
     const checked = items.filter((i) => i.checked);
     const total = checked.reduce((s, i) => s + i.price, 0);
     const lines = [
       `【一隅 · 满洲窗轻改造清单】`,
-      `款式：${pat.name}（${dimensionsCm.width}×${dimensionsCm.height}cm）`,
+      `款式：${pat.name}（${dimensionsCm.width}×${dimensionsCm.height}cm · ${paneGrid.cols}×${paneGrid.rows}分格）`,
       ...(customWish.trim() ? [`空间心愿：${customWish.trim()}`] : []),
       `预算：¥${budget} | 合计：¥${total}`,
       `------------------------`,
       ...checked.map((it, idx) => `${idx + 1}. ${it.name}  ¥${it.price}`),
     ].join('\n');
 
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(lines).catch(() => {});
-    }
-    showToast('清单已复制');
+    handleCopyText(lines, '清单已复制');
   };
 
   const handleLoadSavedScheme = (id: string) => {
@@ -678,6 +834,24 @@ export default function App() {
 
       {/* Native Full-Height Software Workspace */}
       <main className="relative z-10 w-full max-w-[460px] min-h-[100dvh] surface-bg sm:hairline-x sm:shadow-[0_0_80px_rgba(28,27,25,0.08)] overflow-x-clip">
+        {activeScreen === 'auth' && (
+          <AuthScreen
+            theme={theme}
+            activePatternId={patternId}
+            canGoBack={returnScreen !== 'home'}
+            onAuthSuccess={(profile) => {
+              setUserProfile(profile);
+              markAuthSeen();
+              setActiveScreen(returnScreen);
+              showToast(`欢迎回到一隅，${profile.nickname}`);
+            }}
+            onContinueAsGuest={() => {
+              markAuthSeen();
+              setActiveScreen(returnScreen);
+            }}
+          />
+        )}
+
         {activeScreen === 'home' && (
           <DiscoveryScreen
             theme={theme}
@@ -691,6 +865,12 @@ export default function App() {
             onSetTimeVal={setTimeVal}
             onSelectPattern={handleSelectPattern}
             onOpenPresetCase={handleOpenPresetCase}
+            onOpenChronicle={(pat) => {
+              if (pat) handleSelectPattern(pat);
+              openSubScreen('chronicle', 'home');
+            }}
+            onOpenTheater={() => openSubScreen('theater', 'home')}
+            onOpenCommunity={() => openSubScreen('community', 'home')}
             onNavigate={navigateTo}
           />
         )}
@@ -727,7 +907,9 @@ export default function App() {
             useCustomColors={useCustomColors}
             atmosphere={atmosphere}
             dimensionsCm={dimensionsCm}
+            paneGrid={paneGrid}
             customWish={customWish}
+            previewItems={tunerPreviewItems}
             onChangeBudget={setBudget}
             onSelectPattern={handleSelectPattern}
             onChangeGlassTexture={handleChangeGlassTexture}
@@ -737,8 +919,13 @@ export default function App() {
             }}
             onChangeAtmosphere={handleChangeAtmosphere}
             onChangeDimensionsCm={handleChangeDimensionsCm}
+            onChangePaneGrid={setPaneGrid}
             onChangeCustomWish={setCustomWish}
+            onCopyCuttingSpecs={(txt) =>
+              handleCopyText(txt, '裁切参数单已复制')
+            }
             onGenerateScheme={handleGenerateFromTuner}
+            onOpenCompare={() => openSubScreen('compare', 'tuner')}
             onNavigate={navigateTo}
           />
         )}
@@ -763,6 +950,11 @@ export default function App() {
             onToggleItem={handleToggleBudgetItem}
             onSaveScheme={handleSaveCurrentScheme}
             onCopyBom={handleCopyBomText}
+            onOpenPoster={() => setPosterModalOpen(true)}
+            onOpenCraftGuide={() => openCraftGuide('result')}
+            onOpenTheater={() => openSubScreen('theater', 'result')}
+            onOpenCompare={() => openSubScreen('compare', 'result')}
+            onOpenMarket={() => openSubScreen('market', 'result')}
             onTriggerPhotoUpload={handleTriggerPhotoUpload}
             onNavigate={navigateTo}
           />
@@ -771,16 +963,143 @@ export default function App() {
         {activeScreen === 'archive' && (
           <LightArchiveScreen
             theme={theme}
+            userProfile={userProfile}
             savedSchemes={savedSchemes}
             moveOutChecklist={moveOutChecklist}
+            dimensionsCm={dimensionsCm}
+            onOpenAuth={() => openAuthScreen('archive')}
+            onUpdateNickname={(nextName) => {
+              if (userProfile) {
+                setUserProfile({ ...userProfile, nickname: nextName });
+              }
+            }}
+            onLogout={() => {
+              setUserProfile(null);
+              showToast('已退出登录');
+            }}
+            onOpenCraftGuide={() => openCraftGuide('archive')}
+            onOpenPosterModal={() => setPosterModalOpen(true)}
             onLoadScheme={handleLoadSavedScheme}
             onDeleteScheme={handleDeleteSavedScheme}
             onToggleMoveOut={handleToggleMoveOut}
-            onToggleTheme={toggleTheme}
             onNavigate={navigateTo}
           />
         )}
+
+        {activeScreen === 'guide' && (
+          <CraftGuideScreen
+            patternId={patternId}
+            dimensionsCm={dimensionsCm}
+            paneGrid={paneGrid}
+            onCopySpecs={(txt) => handleCopyText(txt, '裁切参数单已复制')}
+            onBack={() => setActiveScreen(returnScreen)}
+          />
+        )}
+
+        {activeScreen === 'chronicle' && (
+          <PatternChronicleScreen
+            theme={theme}
+            patternId={patternId}
+            glassTexture={glassTexture}
+            regionColors={regionColors}
+            useCustomColors={useCustomColors}
+            onSelectPattern={handleSelectPattern}
+            onApplyToRoom={(pat) => {
+              handleSelectPattern(pat);
+              navigateTo('result');
+              showToast(`已贴合「${STUDIO_PATTERNS[pat].short}」`);
+            }}
+            onOpenTuner={(pat) => {
+              handleSelectPattern(pat);
+              navigateTo('tuner');
+            }}
+            onBack={() => setActiveScreen(returnScreen)}
+          />
+        )}
+
+        {activeScreen === 'theater' && (
+          <LightTheaterScreen
+            scene={scene}
+            corners={corners}
+            patternId={patternId}
+            glassTexture={glassTexture}
+            regionColors={regionColors}
+            useCustomColors={useCustomColors}
+            timeVal={timeVal}
+            onSetTimeVal={setTimeVal}
+            onBack={() => setActiveScreen(returnScreen)}
+          />
+        )}
+
+        {activeScreen === 'compare' && (
+          <SchemeCompareScreen
+            scene={scene}
+            corners={corners}
+            initialPatternA={patternId}
+            initialTextureA={glassTexture}
+            timeVal={timeVal}
+            onSetTimeVal={setTimeVal}
+            onChooseScheme={(pat, tex) => {
+              handleSelectPattern(pat);
+              handleChangeGlassTexture(tex);
+              navigateTo('result');
+              showToast(`已选用「${STUDIO_PATTERNS[pat].short}」`);
+            }}
+            onBack={() => setActiveScreen(returnScreen)}
+          />
+        )}
+
+        {activeScreen === 'market' && (
+          <CuratedMarketScreen
+            theme={theme}
+            patternId={patternId}
+            selectedCatalogIds={selectedCatalogIds}
+            onToggleCatalogItem={handleToggleCatalogItem}
+            onSwapCatalogItem={handleSwapCatalogItem}
+            onBack={() => setActiveScreen(returnScreen)}
+          />
+        )}
+
+        {activeScreen === 'community' && (
+          <CommunityGalleryScreen
+            onApplyCase={(pat, preset, tVal, tex) => {
+              handleChangeGlassTexture(tex);
+              handleOpenPresetCase(pat, preset, tVal);
+              showToast(`已套用「${STUDIO_PATTERNS[pat].short}」同款`);
+            }}
+            onBack={() => setActiveScreen(returnScreen)}
+          />
+        )}
+
+        {/* Global Floating Toast when outside Result Screen */}
+        {toastMsg && activeScreen !== 'result' && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed top-6 left-1/2 -translate-x-1/2 z-50 fluted-glass-dark px-4 py-2 rounded-full text-[12px] text-white shadow-xl screen-fade whitespace-nowrap"
+          >
+            ✓ {toastMsg}
+          </div>
+        )}
       </main>
+
+      {/* Native <dialog closedby="any"> Exhibition Poster Modal */}
+      <PosterShareModal
+        open={posterModalOpen}
+        onClose={() => setPosterModalOpen(false)}
+        theme={theme}
+        scene={scene}
+        corners={corners}
+        patternId={patternId}
+        glassTexture={glassTexture}
+        regionColors={regionColors}
+        useCustomColors={useCustomColors}
+        timeVal={timeVal}
+        dimensionsCm={dimensionsCm}
+        items={items}
+        customWish={customWish}
+        userNickname={userProfile?.nickname}
+      />
     </div>
   );
 }

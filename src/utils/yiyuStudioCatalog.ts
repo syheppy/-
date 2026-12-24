@@ -176,6 +176,21 @@ export const TIME_PRESETS = [
   { id: 'night', val: 96, time: '21:00', label: '独居夜灯', short: '夜读' },
 ] as const;
 
+export function getActiveTimePresetId(
+  timeVal: number
+): (typeof TIME_PRESETS)[number]['id'] {
+  let nearest: (typeof TIME_PRESETS)[number] = TIME_PRESETS[0];
+  let bestDist = Math.abs(timeVal - nearest.val);
+  for (let i = 1; i < TIME_PRESETS.length; i++) {
+    const d = Math.abs(timeVal - TIME_PRESETS[i].val);
+    if (d < bestDist) {
+      bestDist = d;
+      nearest = TIME_PRESETS[i];
+    }
+  }
+  return nearest.id;
+}
+
 /**
  * Converts continuous ui.html timeVal (0..100) into physical solar hour (8.0..18.0) + night flag.
  */
