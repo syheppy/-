@@ -3,719 +3,784 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { DiscoveryScreen } from './components/screens/DiscoveryScreen';
 import {
-  Camera,
-  Sun,
-  Palette,
-  ShoppingBag,
-  FolderHeart,
-} from 'lucide-react';
-import { REAL_WINDOW_ASSETS } from './utils/realWindows';
+  HeroResultScreen,
+  StudioBudgetItem,
+} from './components/screens/HeroResultScreen';
+import {
+  LightArchiveScreen,
+  MoveOutCheckItem,
+  SavedArchiveScheme,
+} from './components/screens/LightArchiveScreen';
+import { SpatialCaptureScreen } from './components/screens/SpatialCaptureScreen';
+import {
+  AtmospherePoint,
+  StyleBudgetTunerScreen,
+} from './components/screens/StyleBudgetTunerScreen';
+import {
+  SpatialScanResult,
+  analyzeWindowPhotoSpatial,
+} from './utils/windowSpatialAnalyzer';
 import {
   GlassTexture,
-  PATTERN_TEMPLATES,
   PatternId,
   QuadCorners,
-  RenovationScheme,
-  SOFT_FURNISHING_CATALOG,
-  SavedWorkItem,
-  UserPreferences,
   WINDOW_SCENE_PRESETS,
   WindowScenePreset,
-  generateRenovationSchemes,
+  calculateDIYCuttingSpecs,
 } from './utils/yiyuLogic';
-import { CaptureAndPreferencesView } from './components/CaptureAndPreferencesView';
-import { PreviewAndLightStudio } from './components/PreviewAndLightStudio';
-import { PatternDiyWorkshop } from './components/PatternDiyWorkshop';
-import { MaterialListAndBudget } from './components/MaterialListAndBudget';
-import { PersonalSchemeLibrary } from './components/PersonalSchemeLibrary';
+import {
+  AppScreenId,
+  STUDIO_PATTERNS,
+  STUDIO_ROOMS,
+  UiTheme,
+  getPatternDefaultPalette,
+} from './utils/yiyuStudioCatalog';
 
-type ActiveModuleTab = 'capture' | 'preview' | 'diy' | 'materials' | 'library';
+function computeScaledFilmPrice(
+  patId: PatternId,
+  dims: { width: number; height: number }
+): number {
+  const base = STUDIO_PATTERNS[patId].filmPrice;
+  const specs = calculateDIYCuttingSpecs(dims.width, dims.height, 2, 2, patId);
+  if (!specs.isValid) return base;
+  // Normalize around 1.75 m² standard window
+  return Math.max(28, Math.round(base * (0.45 + (specs.totalAreaSqM / 1.75) * 0.55)));
+}
 
-const INITIAL_SAVED_WORKS: SavedWorkItem[] = [
+function buildBespokeWishItem(wishRaw: string): StudioBudgetItem | null {
+  const wish = wishRaw.trim();
+  if (!wish) return null;
+
+  if (/猫|宠|狗/.test(wish)) {
+    return {
+      id: 'bespoke-wish',
+      name: '免打孔吸盘猫咪窗台晒架',
+      spec: '承重 15kg · 硅胶无痕可拆',
+      price: 65,
+      color: '#1E6B55',
+      cat: '定制',
+      checked: true,
+    };
+  }
+  if (/咖啡|手冲|茶|杯/.test(wish)) {
+    return {
+      id: 'bespoke-wish',
+      name: '胡桃木窗沿手冲茶咖托板',
+      spec: '免钉夹持 · 适配窄窗台',
+      price: 58,
+      color: '#1E6B55',
+      cat: '定制',
+      checked: true,
+    };
+  }
+  if (/西晒|隔热|太晒|刺眼|热|阳光强/.test(wish)) {
+    return {
+      id: 'bespoke-wish',
+      name: '抗 UV 纳米隔热静电背膜',
+      spec: '阻隔西晒燥热 · 零残胶叠贴',
+      price: 39,
+      color: '#1B4E96',
+      cat: '定制',
+      checked: true,
+    };
+  }
+  if (/书|办公|电脑|阅读|写字/.test(wish)) {
+    return {
+      id: 'bespoke-wish',
+      name: 'C型免打孔窗台延伸书桌板',
+      spec: '承重 8kg · 硅胶护垫不伤框',
+      price: 56,
+      color: '#D89024',
+      cat: '定制',
+      checked: true,
+    };
+  }
+
+  const label = wish.length > 9 ? `${wish.slice(0, 9)}…` : wish;
+  return {
+    id: 'bespoke-wish',
+    name: `专属配置 · ${label}`,
+    spec: '免打孔无痕方案 · 退租可携',
+    price: 49,
+    color: '#1E6B55',
+    cat: '定制',
+    checked: true,
+  };
+}
+
+const INITIAL_BUDGET_ITEMS: StudioBudgetItem[] = [
   {
-    id: 'saved-1',
-    type: 'scheme',
-    title: '竹影茶歇 · 南向飘窗',
-    createdAt: '2026-11-10',
-    sceneName: '老小区南向飘窗',
-    sillLabel: '内凹飘窗 · 深52cm',
-    patternId: 'begonia',
-    glassTexture: 'water-ripple',
-    regionColors: {
-      center: '#B8332A',
-      petal: '#E09F3E',
-      corner: '#1D4E89',
-      border: '#2A6F4E',
-    },
-    dimensionsCm: { width: 140, height: 125 },
-    itemIds: ['film-static-custom', 'lamp-begonia-night', 'mat-rush-foldable'],
-    totalPrice: 166,
-    preferences: {
-      budget: '100-300',
-      scenario: 'tea-daydream',
-      colorStyle: 'classic-contrast',
-    },
-    note: '西关十字海棠纹搭配蔺草茶席，午后斜阳投射暖红花影。',
+    id: 'film',
+    name: '西关十字海棠静电窗贴',
+    spec: '140×125cm 定制 · 零残胶',
+    price: 48,
+    color: '#1B4E96',
+    cat: '窗贴',
+    checked: true,
   },
   {
-    id: 'saved-2',
-    type: 'diy-pattern',
-    title: '梅花冰裂 · 防窥窗贴',
-    createdAt: '2026-11-11',
-    sceneName: '城中村单间平窗',
-    sillLabel: '标准平窗 · 深14cm',
-    patternId: 'ice-crack',
-    glassTexture: 'frosted-matte',
-    regionColors: {
-      center: '#9B8EA9',
-      petal: '#F2EFE9',
-      corner: '#7A9A95',
-      border: '#E6C280',
-    },
-    dimensionsCm: { width: 110, height: 135 },
-    itemIds: ['film-static-custom', 'shelf-clamp-sill'],
-    totalPrice: 91,
-    preferences: {
-      budget: 'under-100',
-      scenario: 'privacy-shield',
-      colorStyle: 'modern-muted',
-    },
-    note: '高遮蔽梅花冰裂水波纹，柔化窗外杂景。',
+    id: 'trim',
+    name: '酸枝木纹磁吸窗框条',
+    spec: '免钉无痕 · 遮旧铝框',
+    price: 36,
+    color: '#AD2E28',
+    cat: '框条',
+    checked: true,
   },
   {
-    id: 'saved-3',
-    type: 'scheme',
-    title: '骑楼拱券 · 临街暮光',
-    createdAt: '2026-11-12',
-    sceneName: '临街窄窗无窗台',
-    sillLabel: '平齐无窗台',
-    patternId: 'arch-transom',
-    glassTexture: 'water-ripple',
-    regionColors: {
-      center: '#B8332A',
-      petal: '#2A6F4E',
-      corner: '#E09F3E',
-      border: '#1D4E89',
-    },
-    dimensionsCm: { width: 85, height: 150 },
-    itemIds: ['film-static-custom', 'lamp-begonia-night', 'shelf-clamp-sill'],
-    totalPrice: 147,
-    preferences: {
-      budget: '100-300',
-      scenario: 'night-vibe',
-      colorStyle: 'classic-contrast',
-    },
-    note: '恩宁路骑楼扇形拱券，重构临街窄窗纵深。',
+    id: 'lamp',
+    name: '海棠无线暖光台灯',
+    spec: '2700K 柔光 · 充电免线',
+    price: 118,
+    color: '#D89024',
+    cat: '灯具',
+    checked: true,
   },
   {
-    id: 'saved-4',
-    type: 'diy-pattern',
-    title: '余荫菱花 · 琥珀书房',
-    createdAt: '2026-11-12',
-    sceneName: '老小区南向飘窗',
-    sillLabel: '内凹飘窗 · 深52cm',
-    patternId: 'diamond-lattice',
-    glassTexture: 'crystal',
-    regionColors: {
-      center: '#7A9A95',
-      petal: '#E6C280',
-      corner: '#9B8EA9',
-      border: '#F2EFE9',
-    },
-    dimensionsCm: { width: 140, height: 125 },
-    itemIds: ['film-static-custom', 'lamp-brass-lantern'],
-    totalPrice: 181,
-    preferences: {
-      budget: '100-300',
-      scenario: 'reading-work',
-      colorStyle: 'modern-muted',
-    },
-    note: '余荫山房菱花套方几何格，兼顾采光与棱面光影。',
+    id: 'plant',
+    name: '青瓷花器与蔺草窗席',
+    spec: '折叠收纳 · 搬家可携',
+    price: 68,
+    color: '#1E6B55',
+    cat: '软装',
+    checked: true,
   },
 ];
 
-const WORKFLOW_STEPS: {
-  id: Exclude<ActiveModuleTab, 'library'>;
-  stepNum: string;
-  label: string;
-  mobileLabel: string;
-  icon: React.FC<{ className?: string }>;
-}[] = [
-  { id: 'capture', stepNum: '壹', label: '拾窗', mobileLabel: '拾窗', icon: Camera },
-  { id: 'preview', stepNum: '贰', label: '光影', mobileLabel: '光影', icon: Sun },
-  { id: 'diy', stepNum: '叁', label: '工坊', mobileLabel: '工坊', icon: Palette },
-  { id: 'materials', stepNum: '肆', label: '清单', mobileLabel: '清单', icon: ShoppingBag },
+const INITIAL_SAVED_ARCHIVE: SavedArchiveScheme[] = [
+  {
+    id: 'archive-begonia-bay',
+    title: '南向飘窗 · 午后茶席',
+    pattern: 'begonia',
+    glassTexture: 'water-ripple',
+    useCustomColors: false,
+    roomId: 'old-community-bay',
+    roomShort: '卧室飘窗',
+    timeVal: 45,
+    totalPrice: 270,
+    date: '12月20日',
+  },
+  {
+    id: 'archive-diamond-flat',
+    title: '单间直窗 · 晨间书桌',
+    pattern: 'diamond-lattice',
+    glassTexture: 'crystal',
+    useCustomColors: false,
+    roomId: 'urban-village-flat',
+    roomShort: '城中村直窗',
+    timeVal: 14,
+    totalPrice: 148,
+    date: '12月22日',
+  },
+  {
+    id: 'archive-arch-dusk',
+    title: '临街窄窗 · 暮色光影',
+    pattern: 'arch-transom',
+    glassTexture: 'water-ripple',
+    useCustomColors: false,
+    roomId: 'street-narrow-nosill',
+    roomShort: '老楼窄窗',
+    timeVal: 72,
+    totalPrice: 208,
+    date: '12月23日',
+  },
+];
+
+const INITIAL_MOVEOUT_LIST: MoveOutCheckItem[] = [
+  {
+    id: 'm1',
+    text: '揭下静电窗贴，卷起收纳可复用',
+    done: true,
+  },
+  {
+    id: 'm2',
+    text: '微热软化并取下木纹磁吸框条',
+    done: false,
+  },
+  {
+    id: 'm3',
+    text: '收好无线台灯与折叠蔺草窗席',
+    done: false,
+  },
+  {
+    id: 'm4',
+    text: '擦净原窗玻璃水痕，恢复原貌',
+    done: false,
+  },
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveModuleTab>('capture');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [selectedScene, setSelectedScene] = useState<WindowScenePreset>(
+  const [theme, setTheme] = useState<UiTheme>(() => {
+    if (typeof document !== 'undefined') {
+      const attr = document.documentElement.getAttribute('data-theme');
+      if (attr === 'night' || attr === 'day') return attr;
+    }
+    return 'day';
+  });
+  const [activeScreen, setActiveScreen] = useState<AppScreenId>('home');
+
+  // Core Optical & Window State
+  const [patternId, setPatternId] = useState<PatternId>('begonia');
+  const [glassTexture, setGlassTexture] =
+    useState<GlassTexture>('water-ripple');
+  const [regionColors, setRegionColors] = useState<Record<string, string>>(() =>
+    getPatternDefaultPalette('begonia')
+  );
+  const [useCustomColors, setUseCustomColors] = useState<boolean>(false);
+
+  // Room Scene, Exact Dimensions & Perspective Corners
+  const [scene, setScene] = useState<WindowScenePreset>(
     WINDOW_SCENE_PRESETS[0]
   );
   const [corners, setCorners] = useState<QuadCorners>(
     WINDOW_SCENE_PRESETS[0].defaultCorners
   );
-  const [preferences, setPreferences] = useState<UserPreferences>({
-    budget: '100-300',
-    scenario: 'tea-daydream',
-    colorStyle: 'classic-contrast',
-  });
-
-  const [schemes, setSchemes] = useState<RenovationScheme[]>(() =>
-    generateRenovationSchemes(
-      {
-        budget: '100-300',
-        scenario: 'tea-daydream',
-        colorStyle: 'classic-contrast',
-      },
-      WINDOW_SCENE_PRESETS[0]
-    )
-  );
-  const [activeSchemeId, setActiveSchemeId] = useState<string>('scheme-a');
-  const [hour, setHour] = useState<number>(15.5);
-  const [isNightMode, setIsNightMode] = useState<boolean>(false);
-
-  const [diyPatternId, setDiyPatternId] = useState<PatternId>('begonia');
-  const [diyTexture, setDiyTexture] = useState<GlassTexture>('water-ripple');
-  const [diyRegionColors, setDiyRegionColors] = useState<Record<string, string>>({
-    ...PATTERN_TEMPLATES[0].palettes['classic-contrast'],
-  });
-  const [diyUseCustomColors, setDiyUseCustomColors] = useState<boolean>(false);
-  const [diyDimensionsCm, setDiyDimensionsCm] = useState<{
+  const [dimensionsCm, setDimensionsCm] = useState<{
     width: number;
     height: number;
   }>(WINDOW_SCENE_PRESETS[0].defaultDimensionsCm);
 
-  const [selectedItemIds, setSelectedItemIds] = useState<string[]>([
-    'film-static-custom',
-    'lamp-begonia-night',
-    'mat-rush-foldable',
-  ]);
+  // 2D Spatial Atmosphere Field & Open Natural-Language Space Wish
+  const [atmosphere, setAtmosphere] = useState<AtmospherePoint>({
+    privacy: 0.52,
+    warmth: 0.42,
+  });
+  const [customWish, setCustomWish] = useState<string>('');
 
-  const [savedWorks, setSavedWorks] = useState<SavedWorkItem[]>(() => {
+  // Lighting, Split Compare & Spatial Scan State
+  const [timeVal, setTimeVal] = useState<number>(45);
+  const [sliderPos, setSliderPos] = useState<number>(50);
+  const [isScanning, setIsScanning] = useState<boolean>(false);
+  const [scanDone, setScanDone] = useState<boolean>(false);
+  const [scanTelemetry, setScanTelemetry] = useState<SpatialScanResult | null>(
+    null
+  );
+
+  // Budget & Soft Furnishings
+  const [budget, setBudget] = useState<number>(280);
+  const [items, setItems] = useState<StudioBudgetItem[]>(INITIAL_BUDGET_ITEMS);
+  const [toastMsg, setToastMsg] = useState<string>('');
+
+  // Persisted Archive & Move-Out Checklist
+  const [savedSchemes, setSavedSchemes] = useState<SavedArchiveScheme[]>(() => {
     try {
-      const raw = localStorage.getItem('yiyu_saved_works_v2');
+      const raw = localStorage.getItem('yiyu_studio_archive_v4');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          // Deduplicate any legacy repeated saved schemes (e.g. repeated '浮光掠影 · 极简低成本焕新')
-          const seen = new Set<string>();
-          const deduped: SavedWorkItem[] = [];
-          for (const item of parsed as SavedWorkItem[]) {
-            const key = `${item.type}|${item.title}|${item.patternId}|${item.sceneName}|${item.glassTexture}`;
-            if (!seen.has(key)) {
-              seen.add(key);
-              deduped.push(item);
-            }
-          }
-          if (deduped.length > 0) return deduped;
-        }
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch {
       // ignore
     }
-    return INITIAL_SAVED_WORKS;
+    return INITIAL_SAVED_ARCHIVE;
   });
 
-  const [bannerNotice, setBannerNotice] = useState<string | null>(null);
+  const [moveOutChecklist, setMoveOutChecklist] = useState<MoveOutCheckItem[]>(
+    () => {
+      try {
+        const raw = localStorage.getItem('yiyu_moveout_v4');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {
+        // ignore
+      }
+      return INITIAL_MOVEOUT_LIST;
+    }
+  );
 
   useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) {
+      meta.setAttribute('content', theme === 'night' ? 'dark' : 'light');
+    }
     try {
-      localStorage.setItem('yiyu_saved_works_v2', JSON.stringify(savedWorks));
+      localStorage.setItem('yiyu_ui_theme', theme);
     } catch {
       // ignore
     }
-  }, [savedWorks]);
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'yiyu_studio_archive_v4',
+        JSON.stringify(savedSchemes)
+      );
+    } catch {
+      // ignore
+    }
+  }, [savedSchemes]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('yiyu_moveout_v4', JSON.stringify(moveOutChecklist));
+    } catch {
+      // ignore
+    }
+  }, [moveOutChecklist]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [activeTab]);
+  }, [activeScreen]);
 
-  const showNotice = (msg: string) => {
-    setBannerNotice(msg);
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
     setTimeout(() => {
-      setBannerNotice((prev) => (prev === msg ? null : prev));
-    }, 2400);
+      setToastMsg((prev) => (prev === msg ? '' : prev));
+    }, 2200);
   };
 
-  const getTodayDateStr = () => new Date().toISOString().slice(0, 10);
-
-  const handleGenerateAndPreview = () => {
-    const nextSchemes = generateRenovationSchemes(preferences, selectedScene);
-    setSchemes(nextSchemes);
-    setActiveSchemeId(nextSchemes[0].id);
-    setSelectedItemIds(nextSchemes[0].itemIds);
-    setDiyPatternId(nextSchemes[0].patternId);
-    setDiyTexture(nextSchemes[0].glassTexture);
-    setDiyRegionColors(nextSchemes[0].regionColors);
-    setDiyUseCustomColors(false);
-    setDiyDimensionsCm(selectedScene.defaultDimensionsCm);
-    setActiveTab('preview');
-    showNotice('已生成 3 套光影方案');
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'day' ? 'night' : 'day'));
   };
 
-  const handleSelectScheme = (schemeId: string) => {
-    setActiveSchemeId(schemeId);
-    const found = schemes.find((s) => s.id === schemeId);
-    if (found) {
-      setSelectedItemIds(found.itemIds);
-      setDiyPatternId(found.patternId);
-      setDiyTexture(found.glassTexture);
-      setDiyRegionColors(found.regionColors);
-      setDiyUseCustomColors(Boolean(found.useCustomColors));
+  const navigateTo = (screen: AppScreenId) => {
+    setActiveScreen(screen);
+  };
+
+  const syncFilmItem = (
+    nextPatId: PatternId,
+    nextDims: { width: number; height: number }
+  ) => {
+    const spec = STUDIO_PATTERNS[nextPatId];
+    const scaledPrice = computeScaledFilmPrice(nextPatId, nextDims);
+    setItems((prev) =>
+      prev.map((it, idx) =>
+        idx === 0
+          ? {
+              ...it,
+              name: `${spec.name}静电窗贴`,
+              spec: `${nextDims.width}×${nextDims.height}cm 定制 · 零残胶`,
+              price: scaledPrice,
+            }
+          : it
+      )
+    );
+  };
+
+  const handleSelectPattern = (nextPatId: PatternId) => {
+    setPatternId(nextPatId);
+    if (!useCustomColors) {
+      setRegionColors(getPatternDefaultPalette(nextPatId));
+    }
+    syncFilmItem(nextPatId, dimensionsCm);
+  };
+
+  const handleChangeDimensionsCm = (nextDims: {
+    width: number;
+    height: number;
+  }) => {
+    setDimensionsCm(nextDims);
+    syncFilmItem(patternId, nextDims);
+  };
+
+  const handleChangeGlassTexture = (tex: GlassTexture) => {
+    setGlassTexture(tex);
+    setAtmosphere((prev) => ({
+      ...prev,
+      privacy: tex === 'crystal' ? 0.18 : tex === 'water-ripple' ? 0.52 : 0.86,
+    }));
+  };
+
+  const handleChangeAtmosphere = (next: AtmospherePoint) => {
+    setAtmosphere(next);
+    // Smoothly map vertical warmth (0..1) -> continuous solar timeVal (10..96)
+    setTimeVal(Math.round(10 + next.warmth * 86));
+    // Smoothly sync glass diffusion lens across privacy thresholds
+    if (next.privacy < 0.32 && glassTexture !== 'crystal') {
+      setGlassTexture('crystal');
+    } else if (
+      next.privacy >= 0.32 &&
+      next.privacy <= 0.68 &&
+      glassTexture !== 'water-ripple'
+    ) {
+      setGlassTexture('water-ripple');
+    } else if (next.privacy > 0.68 && glassTexture !== 'frosted-matte') {
+      setGlassTexture('frosted-matte');
     }
   };
 
-  const handleOpenDiyWithCurrent = () => {
-    const current = schemes.find((s) => s.id === activeSchemeId) || schemes[0];
-    setDiyPatternId(current.patternId);
-    setDiyTexture(current.glassTexture);
-    setDiyRegionColors({ ...current.regionColors });
-    setDiyUseCustomColors(Boolean(current.useCustomColors));
-    setActiveTab('diy');
+  const handleOpenPresetCase = (
+    nextPatId: PatternId,
+    preset: WindowScenePreset,
+    nextTimeVal: number
+  ) => {
+    setPatternId(nextPatId);
+    if (!useCustomColors) {
+      setRegionColors(getPatternDefaultPalette(nextPatId));
+    }
+    setScene(preset);
+    setCorners(preset.defaultCorners);
+    setDimensionsCm(preset.defaultDimensionsCm);
+    syncFilmItem(nextPatId, preset.defaultDimensionsCm);
+    setTimeVal(nextTimeVal);
+    setScanTelemetry(null);
+    setScanDone(false);
+    navigateTo('result');
   };
 
-  const handleApplyDiyToPreview = () => {
-    const patternName =
-      PATTERN_TEMPLATES.find((p) => p.id === diyPatternId)?.name || '自定满洲纹';
-    const updatedSchemes = schemes.map((s) =>
-      s.id === activeSchemeId
-        ? {
-            ...s,
-            title: diyUseCustomColors ? `${patternName} · 自定配色` : `${patternName} · 实拍原色`,
-            patternId: diyPatternId,
-            glassTexture: diyTexture,
-            regionColors: { ...diyRegionColors },
-            useCustomColors: diyUseCustomColors,
-          }
-        : s
+  const handleSelectPresetRoom = (preset: WindowScenePreset) => {
+    setScene(preset);
+    setCorners(preset.defaultCorners);
+    setDimensionsCm(preset.defaultDimensionsCm);
+    syncFilmItem(patternId, preset.defaultDimensionsCm);
+    setScanTelemetry(null);
+    setScanDone(false);
+  };
+
+  const handleTriggerPresetScan = () => {
+    if (isScanning) return;
+    setIsScanning(true);
+    setScanDone(false);
+    setTimeout(() => {
+      setIsScanning(false);
+      setScanDone(true);
+    }, 1600);
+  };
+
+  const handleCapturedCustomScene = (
+    customScene: WindowScenePreset,
+    spatial: SpatialScanResult
+  ) => {
+    setScene(customScene);
+    setCorners(spatial.corners);
+    setDimensionsCm(spatial.dimensionsCm);
+    setScanTelemetry(spatial);
+    setTimeVal(spatial.recommendedTimeVal);
+    setPatternId(spatial.recommendedPatternId);
+    if (!useCustomColors) {
+      setRegionColors(getPatternDefaultPalette(spatial.recommendedPatternId));
+    }
+    syncFilmItem(spatial.recommendedPatternId, spatial.dimensionsCm);
+
+    setIsScanning(true);
+    setScanDone(false);
+    setTimeout(() => {
+      setIsScanning(false);
+      setScanDone(true);
+    }, 1450);
+  };
+
+  const handleTriggerPhotoUpload = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      const dataUrl =
+        typeof ev.target?.result === 'string' ? ev.target.result : null;
+      if (!dataUrl) return;
+
+      const spatial = await analyzeWindowPhotoSpatial(dataUrl);
+      const customScene: WindowScenePreset = {
+        id: 'custom-upload',
+        name: `实拍 · ${file.name.replace(/\.[^.]+$/, '').slice(0, 8)}`,
+        subtitle: spatial.orientLabel,
+        sillType: spatial.sillType,
+        sillLabel: spatial.windowTypeLabel,
+        daylightStatus: spatial.orientLabel,
+        orientation: spatial.orientLabel,
+        outsideViewIssue: '实景窗洞贴合',
+        imageUrl: dataUrl,
+        customImageUrl: dataUrl,
+        defaultCorners: spatial.corners,
+        defaultDimensionsCm: spatial.dimensionsCm,
+      };
+
+      setScene(customScene);
+      setCorners(spatial.corners);
+      setDimensionsCm(spatial.dimensionsCm);
+      syncFilmItem(patternId, spatial.dimensionsCm);
+      setScanTelemetry(spatial);
+
+      if (activeScreen === 'capture') {
+        setIsScanning(true);
+        setScanDone(false);
+        setTimeout(() => {
+          setIsScanning(false);
+          setScanDone(true);
+        }, 1350);
+      } else {
+        navigateTo('result');
+        showToast('已识别窗框，可点右上角「校准」微调');
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleGenerateFromTuner = () => {
+    const bespokeItem = buildBespokeWishItem(customWish);
+
+    setItems((prev) => {
+      const coreItems = prev.filter((it) => it.id !== 'bespoke-wish');
+      const merged = bespokeItem
+        ? [coreItems[0], bespokeItem, ...coreItems.slice(1)]
+        : coreItems;
+
+      let running = 0;
+      return merged.map((it, idx) => {
+        if (idx === 0 || it.id === 'bespoke-wish') {
+          running += it.price;
+          return { ...it, checked: true };
+        }
+        if (running + it.price <= budget) {
+          running += it.price;
+          return { ...it, checked: true };
+        }
+        return { ...it, checked: false };
+      });
+    });
+
+    navigateTo('result');
+    showToast(
+      bespokeItem ? '已按你的窗边想法定制专属方案' : '已生成专属光影方案'
     );
-    setSchemes(updatedSchemes);
-    setActiveTab('preview');
-    showNotice('已应用至光影预览');
+  };
+
+  const handleToggleBudgetItem = (itemId: string) => {
+    setItems((prev) =>
+      prev.map((it) =>
+        it.id === itemId ? { ...it, checked: !it.checked } : it
+      )
+    );
   };
 
   const handleSaveCurrentScheme = () => {
-    const current = schemes.find((s) => s.id === activeSchemeId) || schemes[0];
-    const items = SOFT_FURNISHING_CATALOG.filter((i) =>
-      selectedItemIds.includes(i.id)
-    );
-    const totalPrice = items.reduce((sum, i) => sum + i.price, 0);
+    const total = items
+      .filter((i) => i.checked)
+      .reduce((s, i) => s + i.price, 0);
+    const pat = STUDIO_PATTERNS[patternId];
+    const roomMeta = STUDIO_ROOMS.find((r) => r.id === scene.id);
+    const roomShort = scene.customImageUrl
+      ? '实拍窗景'
+      : roomMeta?.short.replace(/城中村|卧室|老楼/g, '') || '直窗';
 
-    const existingIdx = savedWorks.findIndex(
-      (w) =>
-        w.type === 'scheme' &&
-        w.patternId === current.patternId &&
-        w.sceneName === selectedScene.name &&
-        w.glassTexture === current.glassTexture &&
-        Boolean(w.useCustomColors) === Boolean(current.useCustomColors)
-    );
+    const wishSuffix = customWish.trim()
+      ? customWish.trim().slice(0, 6)
+      : pat.short;
 
-    const newEntry: SavedWorkItem = {
-      id: existingIdx >= 0 ? savedWorks[existingIdx].id : `scheme-${Date.now()}`,
-      type: 'scheme',
-      title: current.title,
-      createdAt: getTodayDateStr(),
-      sceneName: selectedScene.name,
-      sillLabel: selectedScene.sillLabel,
-      patternId: current.patternId,
-      glassTexture: current.glassTexture,
-      regionColors: { ...current.regionColors },
-      useCustomColors: Boolean(current.useCustomColors),
-      dimensionsCm: { ...diyDimensionsCm },
-      itemIds: [...selectedItemIds],
-      totalPrice,
-      preferences: { ...preferences },
-      note: current.designNote,
+    const newScheme: SavedArchiveScheme = {
+      id: `sc_${Date.now()}`,
+      title: `${roomShort} · ${wishSuffix}`,
+      pattern: patternId,
+      glassTexture,
+      regionColors: { ...regionColors },
+      useCustomColors,
+      roomId: scene.id,
+      roomShort,
+      timeVal,
+      totalPrice: total,
+      date: '刚刚',
     };
 
-    if (existingIdx >= 0) {
-      const next = [...savedWorks];
-      next.splice(existingIdx, 1);
-      setSavedWorks([newEntry, ...next]);
-      showNotice('已更新收藏');
-    } else {
-      setSavedWorks([newEntry, ...savedWorks]);
-      showNotice('已收藏');
+    setSavedSchemes((prev) => [newScheme, ...prev]);
+    showToast('已收藏至「我的一隅」');
+  };
+
+  const handleCopyBomText = () => {
+    const pat = STUDIO_PATTERNS[patternId];
+    const checked = items.filter((i) => i.checked);
+    const total = checked.reduce((s, i) => s + i.price, 0);
+    const lines = [
+      `【一隅 · 满洲窗轻改造清单】`,
+      `款式：${pat.name}（${dimensionsCm.width}×${dimensionsCm.height}cm）`,
+      ...(customWish.trim() ? [`空间心愿：${customWish.trim()}`] : []),
+      `预算：¥${budget} | 合计：¥${total}`,
+      `------------------------`,
+      ...checked.map((it, idx) => `${idx + 1}. ${it.name}  ¥${it.price}`),
+    ].join('\n');
+
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(lines).catch(() => {});
     }
+    showToast('清单已复制');
   };
 
-  const handleSaveDiyWork = (customTitle: string) => {
-    const items = SOFT_FURNISHING_CATALOG.filter((i) =>
-      selectedItemIds.includes(i.id)
-    );
-    const totalPrice = items.reduce((sum, i) => sum + i.price, 0);
-    const patternMeta =
-      PATTERN_TEMPLATES.find((p) => p.id === diyPatternId) || PATTERN_TEMPLATES[0];
-
-    const existingIdx = savedWorks.findIndex(
-      (w) =>
-        w.type === 'diy-pattern' &&
-        w.title === customTitle &&
-        w.patternId === diyPatternId &&
-        w.sceneName === selectedScene.name &&
-        w.glassTexture === diyTexture
-    );
-
-    const newEntry: SavedWorkItem = {
-      id: existingIdx >= 0 ? savedWorks[existingIdx].id : `diy-${Date.now()}`,
-      type: 'diy-pattern',
-      title: customTitle,
-      createdAt: getTodayDateStr(),
-      sceneName: selectedScene.name,
-      sillLabel: selectedScene.sillLabel,
-      patternId: diyPatternId,
-      glassTexture: diyTexture,
-      regionColors: { ...diyRegionColors },
-      useCustomColors: diyUseCustomColors,
-      dimensionsCm: { ...diyDimensionsCm },
-      itemIds: [...selectedItemIds],
-      totalPrice,
-      preferences: { ...preferences },
-      note: `${patternMeta.name} ${diyDimensionsCm.width}×${diyDimensionsCm.height}cm`,
-    };
-
-    if (existingIdx >= 0) {
-      const next = [...savedWorks];
-      next.splice(existingIdx, 1);
-      setSavedWorks([newEntry, ...next]);
-      showNotice('已更新作品');
-    } else {
-      setSavedWorks([newEntry, ...savedWorks]);
-      showNotice('已收藏作品');
+  const handleLoadSavedScheme = (id: string) => {
+    const sc = savedSchemes.find((x) => x.id === id);
+    if (!sc) return;
+    handleSelectPattern(sc.pattern);
+    if (sc.glassTexture) setGlassTexture(sc.glassTexture);
+    if (sc.regionColors) {
+      setRegionColors({ ...sc.regionColors });
     }
+    setUseCustomColors(Boolean(sc.useCustomColors));
+
+    const matchedRoom = STUDIO_ROOMS.find((r) => r.id === sc.roomId);
+    if (matchedRoom) {
+      setScene(matchedRoom.preset);
+      setCorners(matchedRoom.preset.defaultCorners);
+      setDimensionsCm(matchedRoom.preset.defaultDimensionsCm);
+    }
+    setTimeVal(sc.timeVal);
+    navigateTo('result');
+    showToast(`已载入「${sc.title}」`);
   };
 
-  const handleLoadWorkToPreview = (work: SavedWorkItem) => {
-    const customScheme: RenovationScheme = {
-      id: 'scheme-a',
-      code: '藏珍',
-      title: work.title,
-      subtitle: work.sceneName,
-      patternId: work.patternId,
-      glassTexture: work.glassTexture,
-      regionColors: { ...work.regionColors },
-      useCustomColors: Boolean(work.useCustomColors),
-      itemIds: [...work.itemIds],
-      designNote: work.note,
-      privacyRating: '85% 遮蔽',
-      lightPlayRating: '满洲窗彩影',
-      estimatedMinutes: 15,
-    };
-    setSchemes([customScheme, ...schemes.slice(1)]);
-    setActiveSchemeId('scheme-a');
-    setSelectedItemIds([...work.itemIds]);
-    setPreferences({ ...work.preferences });
-    setDiyDimensionsCm({ ...work.dimensionsCm });
-    setDiyUseCustomColors(Boolean(work.useCustomColors));
-    setActiveTab('preview');
-    showNotice(`已载入「${work.title}」`);
+  const handleDeleteSavedScheme = (id: string) => {
+    setSavedSchemes((prev) => prev.filter((x) => x.id !== id));
   };
 
-  const handleLoadWorkToDiy = (work: SavedWorkItem) => {
-    setDiyPatternId(work.patternId);
-    setDiyTexture(work.glassTexture);
-    setDiyRegionColors({ ...work.regionColors });
-    setDiyUseCustomColors(Boolean(work.useCustomColors));
-    setDiyDimensionsCm({ ...work.dimensionsCm });
-    setActiveTab('diy');
+  const handleToggleMoveOut = (id: string) => {
+    setMoveOutChecklist((prev) =>
+      prev.map((x) => (x.id === id ? { ...x, done: !x.done } : x))
+    );
   };
 
-  const handleDuplicateWork = (workId: string) => {
-    const target = savedWorks.find((w) => w.id === workId);
-    if (!target) return;
-    const copy: SavedWorkItem = {
-      ...target,
-      id: `copy-${Date.now()}`,
-      title: `${target.title} 副本`,
-      createdAt: getTodayDateStr(),
-    };
-    setSavedWorks([copy, ...savedWorks]);
-    showNotice('已复制');
-  };
-
-  const handleDeleteWork = (workId: string) => {
-    setSavedWorks(savedWorks.filter((w) => w.id !== workId));
-    showNotice('已移除');
-  };
-
-  const activeScheme =
-    schemes.find((s) => s.id === activeSchemeId) || schemes[0];
-
-  // Sample active stained-glass dominant colors for ultra-subtle darkroom ambient light breathing
-  const activePatternForGlow: PatternId =
-    activeTab === 'diy'
-      ? diyPatternId
-      : activeTab === 'capture'
-      ? preferences.scenario === 'privacy-shield'
-        ? 'ice-crack'
-        : preferences.scenario === 'reading-work'
-        ? 'diamond-lattice'
-        : preferences.scenario === 'night-vibe'
-        ? selectedScene.sillType === 'none'
-          ? 'arch-transom'
-          : 'octagon'
-        : 'begonia'
-      : activeScheme.patternId;
-  const ambientColors = REAL_WINDOW_ASSETS[activePatternForGlow].dominantColors;
-
-  const ALL_MOBILE_TABS: {
-    id: ActiveModuleTab;
-    mobileLabel: string;
-    icon: React.FC<{ className?: string }>;
-  }[] = [
-    ...WORKFLOW_STEPS.map((s) => ({
-      id: s.id,
-      mobileLabel: s.mobileLabel,
-      icon: s.icon,
-    })),
-    { id: 'library', mobileLabel: '藏珍', icon: FolderHeart },
-  ];
+  const activePatSpec = STUDIO_PATTERNS[patternId];
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#090807] flex justify-center">
-      {/* True Mobile-First App Shell (Full-bleed on phones; centered 430px iPhone frame on desktop) */}
-      <div className="relative w-full max-w-[430px] min-h-[100dvh] flex flex-col bg-[#12100E] text-[#F3ECE0] text-[0.875rem] pb-[72px] sm:border-x sm:border-[#F3ECE0]/[0.09] sm:shadow-[0_0_90px_rgba(0,0,0,0.85)] overflow-x-clip">
-        {/* Subtle Architectural Plaster Grain + Quiet Ambient Window Glow */}
+    <div className="min-h-[100dvh] w-full flex justify-center relative">
+      {/* Hidden Global File Input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        aria-label="上传窗户照片"
+        onChange={handleFileInputChange}
+      />
+
+      {/* Subtle Ambient Stained-Glass Backdrop on Wide Screens */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 pointer-events-none overflow-hidden z-0 hidden sm:block"
+      >
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 atelier-grain"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[340px] z-0"
+          className="absolute -top-32 left-1/4 w-[420px] h-[420px] rounded-full opacity-[0.12] blur-[130px] transition-colors duration-1000"
           style={{
-            background: `radial-gradient(ellipse 85% 60% at 50% 0%, ${ambientColors[0]}1E 0%, transparent 72%)`,
+            background: useCustomColors
+              ? regionColors.center || activePatSpec.caustics[0]
+              : activePatSpec.caustics[0],
           }}
         />
+        <div
+          className="absolute -bottom-32 right-1/4 w-[440px] h-[440px] rounded-full opacity-[0.12] blur-[130px] transition-colors duration-1000"
+          style={{
+            background: useCustomColors
+              ? regionColors.petal || activePatSpec.caustics[1]
+              : activePatSpec.caustics[1],
+          }}
+        />
+      </div>
 
-        {/* Native 52px Mobile App Top Navigation Bar (Zero Duplicate Tabs) */}
-        <header className="sticky top-0 z-30 h-[52px] px-4 flex items-center justify-between bg-[#12100E]/88 backdrop-blur-xl border-b border-[#F3ECE0]/[0.07]">
-          <a
-            href="#top"
-            onClick={(e) => {
-              e.preventDefault();
-              setActiveTab('capture');
-            }}
-            className="inline-flex items-center gap-2 shrink-0"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              className="w-[22px] h-[22px] shrink-0"
-            >
-              <rect
-                x="1"
-                y="1"
-                width="22"
-                height="22"
-                rx="6"
-                fill="#B83830"
-                stroke="rgba(255,226,204,0.28)"
-                strokeWidth="0.75"
-              />
-              <path
-                d="M12 5.5 C13.9 5.5 15 6.9 14.5 9 C16.6 9.5 18.5 10.6 18.5 12 C18.5 13.4 16.6 14.5 14.5 15 C15 17.1 13.9 18.5 12 18.5 C10.1 18.5 9 17.1 9.5 15 C7.4 14.5 5.5 13.4 5.5 12 C5.5 10.6 7.4 9.5 9.5 9 C9 6.9 10.1 5.5 12 5.5 Z"
-                fill="none"
-                stroke="#F3ECE0"
-                strokeWidth="1.25"
-                strokeLinejoin="round"
-              />
-              <circle cx="12" cy="12" r="1.45" fill="#E6C280" />
-            </svg>
-            <span className="font-serif-cn text-[1.0625rem] font-semibold tracking-[0.06em] text-[#F3ECE0]">
-              一隅
-            </span>
-          </a>
-
-          <span className="text-[0.75rem] font-medium tracking-[0.08em] text-[#9D9386]">
-            {activeTab === 'capture'
-              ? '拾窗校准'
-              : activeTab === 'preview'
-              ? '光影演播'
-              : activeTab === 'diy'
-              ? '纹样工坊'
-              : activeTab === 'materials'
-              ? '物料清单'
-              : '个人藏珍'}
-          </span>
-
-          <div className="min-w-[52px] flex justify-end">
-            {activeTab === 'diy' ? (
-              <button
-                type="button"
-                onClick={handleApplyDiyToPreview}
-                className="px-2.5 py-1 rounded-lg btn-lacquer text-[#F3ECE0] text-[0.75rem] font-medium cursor-pointer"
-              >
-                应用
-              </button>
-            ) : activeTab === 'preview' ? (
-              <button
-                type="button"
-                onClick={handleSaveCurrentScheme}
-                className="px-2.5 py-1 rounded-lg bg-[#1F1B17] border border-[#CFA962]/35 text-[#CFA962] text-[0.75rem] font-medium cursor-pointer"
-              >
-                收藏
-              </button>
-            ) : activeTab === 'library' ? (
-              <button
-                type="button"
-                onClick={() => setActiveTab('capture')}
-                className="px-2.5 py-1 rounded-lg btn-lacquer text-[#F3ECE0] text-[0.75rem] font-medium cursor-pointer"
-              >
-                + 新建
-              </button>
-            ) : (
-              <span className="text-[0.6875rem] font-mono-num text-[#6E665C]">
-                满洲窗
-              </span>
-            )}
-          </div>
-        </header>
-
-        {/* Non-Layout-Shifting Toast */}
-        {bannerNotice && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4"
-          >
-            <div className="inline-flex items-center gap-2 studio-glass-hud text-[#F3ECE0] border-[#CFA962]/40 text-[0.75rem] py-1.5 px-3.5 rounded-full font-medium whitespace-nowrap">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#CFA962] shrink-0" />
-              <span>{bannerNotice}</span>
-            </div>
-          </div>
+      {/* Native Full-Height Software Workspace */}
+      <main className="relative z-10 w-full max-w-[460px] min-h-[100dvh] surface-bg sm:hairline-x sm:shadow-[0_0_80px_rgba(28,27,25,0.08)] overflow-x-clip">
+        {activeScreen === 'home' && (
+          <DiscoveryScreen
+            theme={theme}
+            patternId={patternId}
+            glassTexture={glassTexture}
+            regionColors={regionColors}
+            useCustomColors={useCustomColors}
+            timeVal={timeVal}
+            budget={budget}
+            onToggleTheme={toggleTheme}
+            onSetTimeVal={setTimeVal}
+            onSelectPattern={handleSelectPattern}
+            onOpenPresetCase={handleOpenPresetCase}
+            onNavigate={navigateTo}
+          />
         )}
 
-        {/* Main Mobile Viewport Body */}
-        <main className="relative z-10 flex-1 w-full px-3.5 py-3">
-          {activeTab === 'capture' && (
-            <CaptureAndPreferencesView
-              selectedScene={selectedScene}
-              onSelectScene={setSelectedScene}
-              corners={corners}
-              onChangeCorners={setCorners}
-              preferences={preferences}
-              onChangePreferences={setPreferences}
-              onGenerateAndPreview={handleGenerateAndPreview}
-            />
-          )}
+        {activeScreen === 'capture' && (
+          <SpatialCaptureScreen
+            scene={scene}
+            corners={corners}
+            patternId={patternId}
+            glassTexture={glassTexture}
+            regionColors={regionColors}
+            useCustomColors={useCustomColors}
+            timeVal={timeVal}
+            isScanning={isScanning}
+            scanDone={scanDone}
+            scanTelemetry={scanTelemetry}
+            onSelectPresetRoom={handleSelectPresetRoom}
+            onCapturedCustomScene={handleCapturedCustomScene}
+            onTriggerPresetScan={handleTriggerPresetScan}
+            onResetScan={() => setScanDone(false)}
+            onChangeCorners={setCorners}
+            onTriggerPhotoUpload={handleTriggerPhotoUpload}
+            onNavigate={navigateTo}
+          />
+        )}
 
-          {activeTab === 'preview' && (
-            <PreviewAndLightStudio
-              scene={selectedScene}
-              corners={corners}
-              schemes={schemes}
-              activeSchemeId={activeSchemeId}
-              colorStyle={preferences.colorStyle}
-              onSelectScheme={handleSelectScheme}
-              onChangeGlassTexture={(nextTexture) => {
-                setDiyTexture(nextTexture);
-                setSchemes((prev) =>
-                  prev.map((s) =>
-                    s.id === activeSchemeId ? { ...s, glassTexture: nextTexture } : s
-                  )
-                );
-              }}
-              hour={hour}
-              onChangeHour={setHour}
-              isNightMode={isNightMode}
-              onToggleNightMode={setIsNightMode}
-              onOpenDiyWithCurrent={handleOpenDiyWithCurrent}
-              onOpenMaterialList={() => setActiveTab('materials')}
-              onSaveCurrentScheme={handleSaveCurrentScheme}
-            />
-          )}
+        {activeScreen === 'tuner' && (
+          <StyleBudgetTunerScreen
+            theme={theme}
+            budget={budget}
+            patternId={patternId}
+            glassTexture={glassTexture}
+            regionColors={regionColors}
+            useCustomColors={useCustomColors}
+            atmosphere={atmosphere}
+            dimensionsCm={dimensionsCm}
+            customWish={customWish}
+            onChangeBudget={setBudget}
+            onSelectPattern={handleSelectPattern}
+            onChangeGlassTexture={handleChangeGlassTexture}
+            onChangeRegionColors={(nextColors, nextCustom) => {
+              setRegionColors(nextColors);
+              setUseCustomColors(nextCustom);
+            }}
+            onChangeAtmosphere={handleChangeAtmosphere}
+            onChangeDimensionsCm={handleChangeDimensionsCm}
+            onChangeCustomWish={setCustomWish}
+            onGenerateScheme={handleGenerateFromTuner}
+            onNavigate={navigateTo}
+          />
+        )}
 
-          {activeTab === 'diy' && (
-            <PatternDiyWorkshop
-              patternId={diyPatternId}
-              onChangePatternId={setDiyPatternId}
-              glassTexture={diyTexture}
-              onChangeGlassTexture={setDiyTexture}
-              regionColors={diyRegionColors}
-              onChangeRegionColors={setDiyRegionColors}
-              useCustomColors={diyUseCustomColors}
-              onChangeUseCustomColors={setDiyUseCustomColors}
-              dimensionsCm={diyDimensionsCm}
-              onChangeDimensionsCm={setDiyDimensionsCm}
-              onApplyToPreview={handleApplyDiyToPreview}
-              onSaveDiyWork={handleSaveDiyWork}
-            />
-          )}
+        {activeScreen === 'result' && (
+          <HeroResultScreen
+            scene={scene}
+            corners={corners}
+            patternId={patternId}
+            glassTexture={glassTexture}
+            regionColors={regionColors}
+            useCustomColors={useCustomColors}
+            timeVal={timeVal}
+            sliderPos={sliderPos}
+            budget={budget}
+            items={items}
+            toastMsg={toastMsg}
+            onChangeSliderPos={setSliderPos}
+            onSetTimeVal={setTimeVal}
+            onSelectPattern={handleSelectPattern}
+            onChangeCorners={setCorners}
+            onToggleItem={handleToggleBudgetItem}
+            onSaveScheme={handleSaveCurrentScheme}
+            onCopyBom={handleCopyBomText}
+            onTriggerPhotoUpload={handleTriggerPhotoUpload}
+            onNavigate={navigateTo}
+          />
+        )}
 
-          {activeTab === 'materials' && (
-            <MaterialListAndBudget
-              selectedItemIds={selectedItemIds}
-              onChangeSelectedItemIds={setSelectedItemIds}
-              budgetRange={preferences.budget}
-              onChangeBudgetRange={(budget) =>
-                setPreferences({ ...preferences, budget })
-              }
-              activeSchemeTitle={activeScheme.title}
-              activePatternId={activeScheme.patternId}
-              activeGlassTexture={activeScheme.glassTexture}
-              activeRegionColors={activeScheme.regionColors}
-              useCustomColors={Boolean(activeScheme.useCustomColors)}
-              activeColorStyle={preferences.colorStyle}
-              dimensionsCm={diyDimensionsCm}
-            />
-          )}
-
-          {activeTab === 'library' && (
-            <PersonalSchemeLibrary
-              savedWorks={savedWorks}
-              onLoadWorkToPreview={handleLoadWorkToPreview}
-              onLoadWorkToDiy={handleLoadWorkToDiy}
-              onDuplicateWork={handleDuplicateWork}
-              onDeleteWork={handleDeleteWork}
-              onStartNewScheme={() => setActiveTab('capture')}
-            />
-          )}
-        </main>
-
-        {/* Native iOS-Style Fixed Bottom Tab Bar (5 Tabs, Always Visible) */}
-        <nav
-          aria-label="移动端底部导航栏"
-          data-testid="mobile-bottom-tabbar"
-          className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 h-[62px] px-2 bg-[#141210]/94 backdrop-blur-xl border-t border-[#F3ECE0]/[0.09] grid grid-cols-5 items-center"
-        >
-          {ALL_MOBILE_TABS.map((item) => {
-            const isCurrent = activeTab === item.id;
-            const IconComponent = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                aria-current={isCurrent ? 'page' : undefined}
-                className={`relative h-[48px] rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer ${
-                  isCurrent ? 'text-[#CFA962]' : 'text-[#7F766B] hover:text-[#C8BEB0]'
-                }`}
-              >
-                <div className="relative">
-                  <IconComponent
-                    className={`w-[19px] h-[19px] ${
-                      isCurrent ? 'stroke-[2.1]' : 'stroke-[1.6]'
-                    }`}
-                  />
-                  {item.id === 'library' && savedWorks.length > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#B83830] text-[#F3ECE0] font-mono-num text-[0.5625rem] leading-[15px] text-center">
-                      {savedWorks.length}
-                    </span>
-                  )}
-                </div>
-                <span className="text-[0.6875rem] font-medium leading-none">
-                  {item.mobileLabel}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+        {activeScreen === 'archive' && (
+          <LightArchiveScreen
+            theme={theme}
+            savedSchemes={savedSchemes}
+            moveOutChecklist={moveOutChecklist}
+            onLoadScheme={handleLoadSavedScheme}
+            onDeleteScheme={handleDeleteSavedScheme}
+            onToggleMoveOut={handleToggleMoveOut}
+            onToggleTheme={toggleTheme}
+            onNavigate={navigateTo}
+          />
+        )}
+      </main>
     </div>
   );
 }

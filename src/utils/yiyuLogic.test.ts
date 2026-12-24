@@ -13,6 +13,10 @@ import {
   WINDOW_SCENE_PRESETS,
   SOFT_FURNISHING_CATALOG,
 } from './yiyuLogic';
+import {
+  STUDIO_PATTERN_LIST,
+  timeValToSolarParams,
+} from './yiyuStudioCatalog';
 
 test('clampCornerPoints constrains out-of-range coordinates into valid non-inverted quad', () => {
   const raw = {
@@ -207,4 +211,25 @@ test('calculateMaterialBudget sums prices and checks budget compliance', () => {
   );
   assert.equal(summaryOver.totalPrice, 257);
   assert.equal(summaryOver.isWithinBudget, false);
+});
+
+test('STUDIO_PATTERN_LIST exposes all 8 real museum Manchurian windows and timeValToSolarParams maps continuous time scrubber', () => {
+  assert.equal(STUDIO_PATTERN_LIST.length, 8);
+  for (const p of STUDIO_PATTERN_LIST) {
+    assert.equal(p.caustics.length, 4);
+    assert.ok(p.filmPrice > 0);
+    assert.ok(p.museumOrigin.length > 0);
+  }
+
+  const morning = timeValToSolarParams(12);
+  const afternoon = timeValToSolarParams(45);
+  const dusk = timeValToSolarParams(72);
+  const night = timeValToSolarParams(96);
+
+  assert.equal(morning.isNightMode, false);
+  assert.ok(morning.hour < 11);
+  assert.ok(afternoon.hour > 12 && afternoon.hour < 15);
+  assert.ok(dusk.hour >= 16);
+  assert.equal(night.isNightMode, true);
+  assert.equal(night.clockText, '21:00');
 });

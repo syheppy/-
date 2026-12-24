@@ -1,29 +1,53 @@
 @import "tailwindcss";
 
 @layer base {
-  :root {
-    --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
-    --font-mono: 'JetBrains Mono', monospace;
-
-    /* 方案 A · 琉璃暗室 (Museum Lightbox) Design Tokens */
-    --color-canvas: #12100E;
-    --color-surface: #1A1714;
-    --color-surface-elevated: #221E1A;
-    --color-tray: #0E0C0A;
-    --color-hairline: rgba(243, 236, 224, 0.09);
-    --color-hairline-strong: rgba(243, 236, 224, 0.16);
-    --color-wood: #3A2416;
-    --color-ink: #F3ECE0;
-    --color-muted: #9D9386;
-    --color-subtle: #6E665C;
-    --color-lacquer: #B83830;
-    --color-lacquer-hover: #CC4239;
-    --color-jade: #3F9E74;
-    --color-brass: #CFA962;
+  /* =========================================================
+     DESIGN TOKENS · DAY GALLERY & NIGHT LIGHT DUAL THEME (1:1 ui.html)
+  ========================================================== */
+  :root,
+  [data-theme="day"] {
+    color-scheme: light;
+    --bg-gallery: #E7E5DE;
+    --bg-surface: #F6F5F0;
+    --bg-card: #ECEAE3;
+    --bg-elevated: #FFFFFF;
+    --ink-primary: #1C1B19;
+    --ink-muted: #6C6860;
+    --border-hairline: rgba(28, 27, 25, 0.09);
+    --border-strong: rgba(28, 27, 25, 0.16);
+    --glass-bg: rgba(246, 245, 240, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.78);
+    --glass-rib: rgba(255, 255, 255, 0.18);
+    --glass-shadow: 0 10px 30px rgba(28, 27, 25, 0.08);
+    --cobalt: #1B4E96;
+    --amber: #D89024;
+    --emerald: #1E6B55;
+    --crimson: #AD2E28;
+    --brand-accent: #1B4E96;
 
     --in-oklab: ;
     --in-oklch: ;
+  }
+
+  [data-theme="night"] {
+    color-scheme: dark;
+    --bg-gallery: #0B0C0B;
+    --bg-surface: #121312;
+    --bg-card: #1B1C1A;
+    --bg-elevated: #232522;
+    --ink-primary: #F2EFE9;
+    --ink-muted: #9A958C;
+    --border-hairline: rgba(242, 239, 233, 0.10);
+    --border-strong: rgba(242, 239, 233, 0.20);
+    --glass-bg: rgba(22, 23, 21, 0.74);
+    --glass-border: rgba(242, 239, 233, 0.16);
+    --glass-rib: rgba(255, 255, 255, 0.05);
+    --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    --cobalt: #2D67B8;
+    --amber: #E5A035;
+    --emerald: #28856B;
+    --crimson: #C93E38;
+    --brand-accent: #E5A035;
   }
 
   @supports (background: linear-gradient(in oklab, white, black)) {
@@ -33,267 +57,311 @@
     }
   }
 
-  html {
-    color-scheme: dark;
-    background-color: var(--color-canvas);
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    font-family: var(--font-sans);
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
-    line-height: 1.5;
-    text-align: start;
+    margin: 0;
+    background-color: var(--bg-gallery);
+    color: var(--ink-primary);
+    font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    transition: background-color 0.45s ease, color 0.35s ease;
+    overflow-x: hidden;
+    accent-color: var(--brand-accent);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4 {
-    text-wrap: balance;
-  }
-
-  p, blockquote, li {
-    text-wrap: pretty;
-  }
-
-  .font-serif-editorial,
-  .font-serif-cn {
-    font-family: var(--font-serif);
-  }
-
-  .font-mono-num {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .writing-vertical-rl {
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-  }
-
-  /* Tactile interactive feedback & crisp brass keyboard focus */
-  :where(button) {
-    transition:
-      box-shadow 160ms ease-out,
-      background-color 160ms ease-out,
-      border-color 160ms ease-out,
-      color 160ms ease-out,
-      opacity 160ms ease-out,
-      scale 150ms ease-out;
-  }
-
-  :where(button:not(:disabled)):active {
-    scale: 0.98;
-  }
-
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-brass);
+    outline: 2px solid var(--amber);
     outline-offset: 2px;
-  }
-
-  /* Bespoke Astronomical Solar Kelvin Range Slider */
-  input[type='range'] {
-    -webkit-appearance: none;
-    appearance: none;
-    background: transparent;
-  }
-
-  input[type='range']::-webkit-slider-runnable-track {
-    height: 6px;
-    border-radius: 9999px;
-    background: rgba(243, 236, 224, 0.14);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
-  }
-
-  input[type='range'].solar-spectrum-slider::-webkit-slider-runnable-track {
-    height: 7px;
-    border-radius: 9999px;
-    background: linear-gradient(
-      90deg,
-      #7BA8D9 0%,
-      #DCE9F5 26%,
-      #FFF4D9 50%,
-      #E8A24A 78%,
-      #B84B28 100%
-    );
-    box-shadow:
-      inset 0 1px 2px rgba(0, 0, 0, 0.45),
-      0 0 12px -2px rgba(207, 169, 98, 0.28);
-  }
-
-  input[type='range']::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 18px;
-    height: 18px;
-    border-radius: 9999px;
-    background: radial-gradient(circle at 35% 30%, #F7E2B3 0%, #CFA962 55%, #8E6A2C 100%);
-    border: 2px solid #12100E;
-    box-shadow:
-      0 0 0 1px rgba(243, 236, 224, 0.35),
-      0 3px 10px rgba(0, 0, 0, 0.65);
-    margin-top: -5.5px;
-    transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms ease;
-  }
-
-  input[type='range']:not(:disabled):hover::-webkit-slider-thumb {
-    transform: scale(1.14);
-    box-shadow:
-      0 0 0 2px rgba(207, 169, 98, 0.55),
-      0 4px 14px rgba(207, 169, 98, 0.35);
-  }
-
-  input[type='range']::-moz-range-track {
-    height: 6px;
-    border-radius: 9999px;
-    background: rgba(243, 236, 224, 0.14);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
-  }
-
-  input[type='range'].solar-spectrum-slider::-moz-range-track {
-    height: 7px;
-    border-radius: 9999px;
-    background: linear-gradient(
-      90deg,
-      #7BA8D9 0%,
-      #DCE9F5 26%,
-      #FFF4D9 50%,
-      #E8A24A 78%,
-      #B84B28 100%
-    );
-  }
-
-  input[type='range']::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
-    border-radius: 9999px;
-    background: radial-gradient(circle at 35% 30%, #F7E2B3 0%, #CFA962 55%, #8E6A2C 100%);
-    border: 2px solid #12100E;
-    box-shadow:
-      0 0 0 1px rgba(243, 236, 224, 0.35),
-      0 3px 10px rgba(0, 0, 0, 0.65);
   }
 }
 
-@layer utilities {
-  /* Fine mineral plaster / analog darkroom film grain */
-  .atelier-grain {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
-  }
+/* Typography & Utility Classes (1:1 ui.html) */
+.serif-title,
+.font-serif-cn {
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  letter-spacing: 0.04em;
+}
 
-  /* Smoked teak studio surface with specular top rim */
-  .studio-panel {
-    background: linear-gradient(180deg, rgba(31, 27, 23, 0.92) 0%, rgba(23, 20, 17, 0.96) 100%);
-    border: 1px solid rgba(243, 236, 224, 0.085);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 250, 240, 0.06),
-      0 18px 42px -22px rgba(0, 0, 0, 0.72);
-  }
+.tabular-nums,
+.font-mono-num {
+  font-family: "Inter", "Noto Sans SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
 
-  /* Recessed obsidian control tray */
-  .studio-tray {
-    background: rgba(12, 10, 9, 0.85);
-    border: 1px solid rgba(243, 236, 224, 0.075);
-    box-shadow:
-      inset 0 2px 5px rgba(0, 0, 0, 0.55),
-      0 1px 0 rgba(255, 250, 240, 0.04);
-  }
+/* Architectural 0.5px Hairline Borders */
+.hairline {
+  border: 0.5px solid var(--border-hairline);
+}
+.hairline-x {
+  border-left: 0.5px solid var(--border-hairline);
+  border-right: 0.5px solid var(--border-hairline);
+}
+.hairline-b {
+  border-bottom: 0.5px solid var(--border-hairline);
+}
+.hairline-t {
+  border-top: 0.5px solid var(--border-hairline);
+}
+.hairline-strong {
+  border: 0.5px solid var(--border-strong);
+}
 
-  /* Obsidian frosted-glass floating HUD */
-  .studio-glass-hud {
-    background: rgba(20, 17, 15, 0.76);
-    backdrop-filter: blur(22px) saturate(1.4);
-    -webkit-backdrop-filter: blur(22px) saturate(1.4);
-    border: 1px solid rgba(243, 236, 224, 0.12);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 250, 240, 0.11),
-      0 12px 32px -10px rgba(0, 0, 0, 0.65);
-  }
+/* Optical Fluted / Embossed Glassmorphism (压花长虹玻璃) */
+.fluted-glass {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--glass-rib) 0px,
+      var(--glass-rib) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 0.5px 0 var(--glass-border);
+}
 
-  /* Backlit cathedral stained-glass sample chip */
-  .glass-chip {
-    position: relative;
-    background-image: linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.34) 0%,
-      rgba(255, 255, 255, 0.04) 48%,
-      rgba(0, 0, 0, 0.22) 100%
-    );
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.48),
-      inset 0 -2px 4px rgba(0, 0, 0, 0.34),
-      0 3px 8px -2px rgba(0, 0, 0, 0.55);
-  }
+.fluted-glass-dark {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    rgba(16, 17, 16, 0.72);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
 
-  /* Primary glazed cinnabar lacquer CTA */
-  .btn-lacquer {
-    background: linear-gradient(180deg, #C63F36 0%, #9E2A23 100%);
-    border: 1px solid rgba(255, 214, 194, 0.18);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 226, 212, 0.26),
-      0 10px 24px -10px rgba(184, 56, 48, 0.65);
-  }
-  .btn-lacquer:hover {
-    background: linear-gradient(180deg, #D4473D 0%, #AC3028 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 226, 212, 0.34),
-      0 14px 28px -10px rgba(198, 63, 54, 0.78);
-  }
+.surface-bg {
+  background-color: var(--bg-surface);
+}
+.card-bg {
+  background-color: var(--bg-card);
+}
+.elevated-bg {
+  background-color: var(--bg-elevated);
+}
+.ink-text {
+  color: var(--ink-primary);
+}
+.muted-text {
+  color: var(--ink-muted);
+}
 
-  /* Museum photo & light simulation stage frame */
-  .shadow-stage-inset {
-    box-shadow:
-      inset 0 0 0 1px rgba(243, 236, 224, 0.12),
-      0 28px 64px -22px rgba(0, 0, 0, 0.88),
-      0 8px 20px -8px rgba(0, 0, 0, 0.6);
-  }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
-  /* Legacy utility aliases preserved cleanly for darkroom theme */
-  .shadow-tray-inset {
-    box-shadow:
-      inset 0 2px 5px rgba(0, 0, 0, 0.55),
-      0 1px 0 rgba(255, 250, 240, 0.04);
-  }
+/* Animations */
+.screen-fade {
+  animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-  .shadow-surface-inset {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 250, 240, 0.07),
-      0 8px 20px -10px rgba(0, 0, 0, 0.55);
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-  /* Optical cross-dissolve (opacity-only so inline transform: matrix3d() is never overridden) */
-  .optical-crossfade {
-    animation: yiyuOpticalFade 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    will-change: opacity;
+@keyframes prismSweep {
+  0% {
+    transform: translateY(-130%);
+    opacity: 0;
   }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(430%);
+    opacity: 0;
+  }
+}
 
-  .optical-layer-transition {
-    transition:
-      opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+.prism-beam {
+  animation: prismSweep 1.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes diamondPulse {
+  0%,
+  100% {
+    transform: rotate(45deg) scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.72);
   }
+  50% {
+    transform: rotate(45deg) scale(1.14);
+    box-shadow: 0 0 0 8px rgba(255, 255, 255, 0);
+  }
+}
+
+.hotspot-diamond {
+  animation: diamondPulse 2.5s ease-in-out infinite;
+}
+
+/* Optical cross-dissolve (opacity-only so inline transform: matrix3d() is never overridden) */
+.optical-crossfade {
+  animation: yiyuOpticalFade 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity;
+}
+
+.optical-layer-transition {
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes yiyuOpticalFade {
   from {
-    opacity: 0.45;
+    opacity: 0.48;
   }
   to {
     opacity: 1;
   }
 }
 
+/* Architectural Vernier Ruler Slider (Separate WebKit & Firefox pseudo-blocks) */
+input[type="range"].ruler-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].ruler-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--border-strong);
+  border-radius: 2px;
+}
+
+input[type="range"].ruler-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--ink-primary);
+  border: 1.5px solid var(--bg-surface);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  margin-top: -12px;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].ruler-slider::-webkit-slider-thumb:active {
+  transform: scale(1.08);
+}
+
+input[type="range"].ruler-slider::-moz-range-track {
+  height: 2px;
+  background: var(--border-strong);
+  border-radius: 2px;
+}
+
+input[type="range"].ruler-slider::-moz-range-thumb {
+  width: 20px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--ink-primary);
+  border: 1.5px solid var(--bg-surface);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s ease;
+}
+
+/* Time Scrubber inside Result Scene (Separate WebKit & Firefox pseudo-blocks) */
+input[type="range"].time-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].time-scrubber::-webkit-slider-runnable-track {
+  height: 3px;
+  background: linear-gradient(90deg, #4A82C9 0%, #E5A035 48%, #C95B38 74%, #283655 100%);
+  border-radius: 99px;
+}
+
+input[type="range"].time-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 99px;
+  background: #F6F5F0;
+  border: 1.5px solid #1C1B19;
+  margin-top: -5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+input[type="range"].time-scrubber::-moz-range-track {
+  height: 3px;
+  background: linear-gradient(90deg, #4A82C9 0%, #E5A035 48%, #C95B38 74%, #283655 100%);
+  border-radius: 99px;
+}
+
+input[type="range"].time-scrubber::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 99px;
+  background: #F6F5F0;
+  border: 1.5px solid #1C1B19;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Backlit stained-glass sample chip */
+.glass-chip {
+  position: relative;
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.04) 48%,
+    rgba(0, 0, 0, 0.18) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 3px rgba(0, 0, 0, 0.28);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .optical-crossfade {
+  .optical-crossfade,
+  .screen-fade,
+  .prism-beam,
+  .hotspot-diamond {
     animation: none;
   }
   .optical-layer-transition {
     transition: none;
-  }
-  :where(button) {
-    transition: none;
-  }
-  :where(button:not(:disabled)):active {
-    scale: 1;
   }
 }
