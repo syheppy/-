@@ -16,7 +16,6 @@ import {
 } from '../../utils/yiyuStudioCatalog';
 import { RealOpticalRoomStage } from '../RealOpticalRoomStage';
 import { RealWindowSpecimen } from '../RealWindowSpecimen';
-import { BottomPillNav } from './BottomPillNav';
 
 export interface DiscoveryScreenProps {
   theme: UiTheme;
@@ -383,8 +382,6 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
           </div>
         </section>
       </div>
-
-      <BottomPillNav active="home" onNavigate={onNavigate} />
     </div>
   );
 };

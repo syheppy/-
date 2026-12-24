@@ -7,7 +7,6 @@ import {
 } from '../../utils/yiyuStudioCatalog';
 import { RealWindowSpecimen } from '../RealWindowSpecimen';
 import { UserProfile } from './AuthScreen';
-import { BottomPillNav } from './BottomPillNav';
 
 export interface SavedArchiveScheme {
   id: string;
@@ -361,8 +360,6 @@ export const LightArchiveScreen: React.FC<LightArchiveScreenProps> = ({
           </div>
         </section>
       </div>
-
-      <BottomPillNav active="archive" onNavigate={onNavigate} />
     </div>
   );
 };

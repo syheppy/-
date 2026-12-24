@@ -17,7 +17,6 @@ import {
   RealOpticalRoomStage,
   mapImagePctToStagePct,
 } from '../RealOpticalRoomStage';
-import { BottomPillNav } from './BottomPillNav';
 
 export interface StudioBudgetItem {
   id: string;
@@ -576,8 +575,6 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
           ✓ {toastMsg}
         </div>
       )}
-
-      <BottomPillNav active="result" onNavigate={onNavigate} />
     </div>
   );
 };

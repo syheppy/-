@@ -16,7 +16,6 @@ import {
 } from '../../utils/yiyuStudioCatalog';
 import { RealWindowSpecimen } from '../RealWindowSpecimen';
 import { SlidingNumber } from '../ui/AtelierPrimitives';
-import { BottomPillNav } from './BottomPillNav';
 import { StudioBudgetItem } from './HeroResultScreen';
 
 export interface AtmospherePoint {
@@ -1321,8 +1320,6 @@ export const StyleBudgetTunerScreen: React.FC<StyleBudgetTunerScreenProps> = ({
           生成专属光影方案
         </button>
       </div>
-
-      <BottomPillNav active="tuner" onNavigate={onNavigate} />
     </div>
   );
 };

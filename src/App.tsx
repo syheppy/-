@@ -6,6 +6,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PosterShareModal } from './components/PosterShareModal';
 import { AuthScreen, UserProfile } from './components/screens/AuthScreen';
+import { BottomPillNav } from './components/screens/BottomPillNav';
 import { CommunityGalleryScreen } from './components/screens/CommunityGalleryScreen';
 import { CraftGuideScreen } from './components/screens/CraftGuideScreen';
 import { CuratedMarketScreen } from './components/screens/CuratedMarketScreen';
@@ -1082,6 +1083,14 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {/* Persistent Floating Bottom Dock (outside screen-fade containers so it never disappears or jumps) */}
+      {(activeScreen === 'home' ||
+        activeScreen === 'tuner' ||
+        activeScreen === 'result' ||
+        activeScreen === 'archive') && (
+        <BottomPillNav active={activeScreen} onNavigate={navigateTo} />
+      )}
 
       {/* Native <dialog closedby="any"> Exhibition Poster Modal */}
       <PosterShareModal
