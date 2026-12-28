@@ -17,6 +17,7 @@ import {
   RealOpticalRoomStage,
   mapImagePctToStagePct,
 } from '../RealOpticalRoomStage';
+import { HeroResultSkeleton } from '../ui/SkeletonLoaders';
 
 export interface StudioBudgetItem {
   id: string;
@@ -29,6 +30,7 @@ export interface StudioBudgetItem {
 }
 
 export interface HeroResultScreenProps {
+  isLoading?: boolean;
   scene: WindowScenePreset;
   corners: QuadCorners;
   patternId: PatternId;
@@ -57,6 +59,7 @@ export interface HeroResultScreenProps {
 }
 
 export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
+  isLoading = false,
   scene,
   corners,
   patternId,
@@ -93,6 +96,7 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
   const [isCalibrating, setIsCalibrating] = useState(false);
 
   useEffect(() => {
+    if (isLoading) return;
     const el = stageRef.current;
     if (!el) return;
     const sync = () => {
@@ -108,7 +112,7 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
       obs.observe(el);
       return () => obs.disconnect();
     }
-  }, []);
+  }, [isLoading]);
 
   const pat = STUDIO_PATTERNS[patternId];
   const solar = timeValToSolarParams(timeVal);
@@ -176,8 +180,12 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
     onChangeSliderPos(pct);
   };
 
+  if (isLoading) {
+    return <HeroResultSkeleton />;
+  }
+
   return (
-    <div className="w-full min-h-[100dvh] surface-bg ink-text flex flex-col relative screen-fade">
+    <div className="w-full min-h-[100dvh] surface-bg ink-text flex flex-col relative">
       {/* Unobstructed Interactive Optical Before / After Stage */}
       <div
         ref={stageRef}
@@ -187,7 +195,8 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
         }}
         onPointerUp={() => setIsDraggingSplit(false)}
         onPointerCancel={() => setIsDraggingSplit(false)}
-        className="relative w-full h-[46dvh] min-h-[340px] max-h-[440px] select-none overflow-hidden bg-[#121312] shrink-0"
+        style={{ '--reveal-delay': '0ms' } as React.CSSProperties}
+        className="relative w-full h-[46dvh] min-h-[340px] max-h-[440px] select-none overflow-hidden bg-[#121312] shrink-0 blur-reveal"
       >
         {/* AFTER Layer */}
         <div className="absolute inset-0">
@@ -406,7 +415,10 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
       {/* Breathable Pattern & Material Sheet */}
       <div className="flex-1 surface-bg relative z-20 -mt-3 rounded-t-[26px] hairline-t px-5 pt-6 pb-32 space-y-6">
         {/* Clean 8-Window Pill Strip */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <div
+          className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 blur-reveal"
+          style={{ '--reveal-delay': '55ms' } as React.CSSProperties}
+        >
           {STUDIO_PATTERN_LIST.map((p) => {
             const active = patternId === p.id;
             return (
@@ -437,7 +449,10 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
         </div>
 
         {/* Spacious Budget Header */}
-        <div>
+        <div
+          className="blur-reveal"
+          style={{ '--reveal-delay': '110ms' } as React.CSSProperties}
+        >
           <div className="flex items-center justify-between gap-3">
             <div>
               <span className="text-[12px] muted-text">{pat.name}</span>
@@ -508,7 +523,10 @@ export const HeroResultScreen: React.FC<HeroResultScreenProps> = ({
         </div>
 
         {/* Calm, Airy Checklist Card */}
-        <div className="rounded-[22px] card-bg hairline overflow-hidden">
+        <div
+          className="rounded-[22px] card-bg hairline overflow-hidden blur-reveal"
+          style={{ '--reveal-delay': '165ms' } as React.CSSProperties}
+        >
           {items.map((item, idx) => (
             <label
               key={item.id}

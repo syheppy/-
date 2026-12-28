@@ -16,9 +16,11 @@ import {
 } from '../../utils/yiyuStudioCatalog';
 import { RealOpticalRoomStage } from '../RealOpticalRoomStage';
 import { RealWindowSpecimen } from '../RealWindowSpecimen';
+import { DiscoverySkeleton } from '../ui/SkeletonLoaders';
 
 export interface DiscoveryScreenProps {
   theme: UiTheme;
+  isLoading?: boolean;
   patternId: PatternId;
   glassTexture: GlassTexture;
   regionColors: Record<string, string>;
@@ -83,6 +85,7 @@ const INSPIRATION_CASES: {
 
 export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
   theme,
+  isLoading = false,
   patternId,
   glassTexture,
   regionColors,
@@ -110,11 +113,18 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
       ]
     : pat.caustics.slice(0, 3);
 
+  if (isLoading) {
+    return <DiscoverySkeleton />;
+  }
+
   return (
-    <div className="w-full min-h-[100dvh] surface-bg ink-text flex flex-col relative screen-fade">
+    <div className="w-full min-h-[100dvh] surface-bg ink-text flex flex-col relative">
       <div className="flex-1 px-5 pt-7 pb-36">
         {/* Clean Editorial Header — Brand Mark Cleared, Dark/Light Switch Preserved */}
-        <header className="flex items-center justify-between mb-5">
+        <header
+          className="flex items-center justify-between mb-5 blur-reveal"
+          style={{ '--reveal-delay': '0ms' } as React.CSSProperties}
+        >
           <h1 className="serif-title text-[24px] font-semibold ink-text leading-none">
             发现
           </h1>
@@ -153,7 +163,10 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
         </header>
 
         {/* Hero Interactive Real Window Showcase — Frameless Editorial Proportions */}
-        <section>
+        <section
+          className="blur-reveal"
+          style={{ '--reveal-delay': '50ms' } as React.CSSProperties}
+        >
           <div
             onClick={() => onOpenPresetCase(patternId, heroScene, timeVal)}
             className="h-[276px] w-full rounded-[22px] overflow-hidden relative hairline cursor-pointer group bg-[#121312]"
@@ -268,7 +281,10 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
         </section>
 
         {/* Horizontal Edge-Bleed 8-Window Museum Collection */}
-        <section className="mt-8 pt-7 hairline-t">
+        <section
+          className="mt-8 pt-7 hairline-t blur-reveal"
+          style={{ '--reveal-delay': '110ms' } as React.CSSProperties}
+        >
           <div className="flex items-baseline justify-between px-0.5 mb-4">
             <h2 className="serif-title text-[15px] font-semibold ink-text">
               广式彩窗图鉴
@@ -335,7 +351,10 @@ export const DiscoveryScreen: React.FC<DiscoveryScreenProps> = ({
         </section>
 
         {/* Breathable Frameless 2x2 Rental Inspiration Grid */}
-        <section className="mt-8 pt-7 hairline-t">
+        <section
+          className="mt-8 pt-7 hairline-t blur-reveal"
+          style={{ '--reveal-delay': '170ms' } as React.CSSProperties}
+        >
           <div className="flex items-baseline justify-between px-0.5 mb-4">
             <h2 className="serif-title text-[15px] font-semibold ink-text">
               租房改造灵感

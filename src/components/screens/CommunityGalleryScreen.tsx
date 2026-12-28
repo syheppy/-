@@ -165,14 +165,19 @@ export const CommunityGalleryScreen: React.FC<CommunityGalleryScreenProps> = ({
 
         {/* Spacious Editorial Magazine Feed */}
         <div className="space-y-7">
-          {visibleCases.map((item) => {
+          {visibleCases.map((item, idx) => {
             const pat = STUDIO_PATTERNS[item.patternId];
             const showingBefore = peekBeforeId === item.id;
 
             return (
               <article
-                key={item.id}
-                className="rounded-[24px] card-bg hairline overflow-hidden"
+                key={`${city}-${item.id}`}
+                style={
+                  {
+                    '--reveal-delay': `${Math.min(idx * 55, 220)}ms`,
+                  } as React.CSSProperties
+                }
+                className="rounded-[24px] card-bg hairline overflow-hidden blur-reveal"
               >
                 <div className="relative h-[220px] w-full overflow-hidden bg-[#121312]">
                   <RealOpticalRoomStage

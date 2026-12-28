@@ -157,7 +157,7 @@ export const CuratedMarketScreen: React.FC<CuratedMarketScreenProps> = ({
 
         {/* Airy Editorial Product List */}
         <div className="space-y-4">
-          {visibleItems.map((item) => {
+          {visibleItems.map((item, idx) => {
             const isSelected = selectedCatalogIds.includes(item.id);
             const altItem = item.alternativeId
               ? SOFT_FURNISHING_CATALOG.find((x) => x.id === item.alternativeId)
@@ -166,8 +166,13 @@ export const CuratedMarketScreen: React.FC<CuratedMarketScreenProps> = ({
 
             return (
               <div
-                key={item.id}
-                className="rounded-[22px] card-bg hairline p-3.5 flex items-center gap-3.5 transition"
+                key={`${activeTab}-${item.id}`}
+                style={
+                  {
+                    '--reveal-delay': `${Math.min(idx * 45, 225)}ms`,
+                  } as React.CSSProperties
+                }
+                className="rounded-[22px] card-bg hairline p-3.5 flex items-center gap-3.5 transition blur-reveal"
               >
                 {/* Visual Specimen / Architectural Thumb */}
                 <div className="w-[68px] h-[68px] rounded-[14px] overflow-hidden shrink-0 surface-bg hairline flex items-center justify-center">

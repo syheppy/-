@@ -5,6 +5,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PosterShareModal } from './components/PosterShareModal';
+import { SkeletonLiveStatus } from './components/ui/SkeletonLoaders';
 import { AuthScreen, UserProfile } from './components/screens/AuthScreen';
 import { BottomPillNav } from './components/screens/BottomPillNav';
 import { CommunityGalleryScreen } from './components/screens/CommunityGalleryScreen';
@@ -256,18 +257,57 @@ export default function App() {
     return null;
   });
 
-  // Show serene Auth/Welcome screen on first arrival; remembers choice in localStorage
-  const [activeScreen, setActiveScreen] = useState<ExtendedScreenId>(() => {
-    try {
-      const seen = localStorage.getItem('yiyu_auth_seen_v1');
-      if (seen === '1') return 'home';
-    } catch {
-      // ignore
-    }
-    return 'auth';
-  });
+  // Land directly on the Home/Discovery screen; Auth screen remains accessible from the Archive profile entry
+  const [activeScreen, setActiveScreen] = useState<ExtendedScreenId>('home');
   const [returnScreen, setReturnScreen] = useState<AppScreenId>('home');
   const [posterModalOpen, setPosterModalOpen] = useState(false);
+
+  // Skeleton loading states (GPU-composited sheen -> blur+opacity reveal)
+  const [isHomeLoading, setIsHomeLoading] = useState<boolean>(
+    () => activeScreen === 'home'
+  );
+  const [isResultLoading, setIsResultLoading] = useState<boolean>(false);
+  const homeLoadTimerRef = useRef<number | null>(null);
+  const resultLoadTimerRef = useRef<number | null>(null);
+
+  const triggerHomeLoading = (durationMs = 760) => {
+    if (homeLoadTimerRef.current !== null) {
+      window.clearTimeout(homeLoadTimerRef.current);
+    }
+    setIsHomeLoading(true);
+    homeLoadTimerRef.current = window.setTimeout(() => {
+      setIsHomeLoading(false);
+      homeLoadTimerRef.current = null;
+    }, durationMs);
+  };
+
+  const triggerResultLoading = (durationMs = 780) => {
+    if (resultLoadTimerRef.current !== null) {
+      window.clearTimeout(resultLoadTimerRef.current);
+    }
+    setIsResultLoading(true);
+    resultLoadTimerRef.current = window.setTimeout(() => {
+      setIsResultLoading(false);
+      resultLoadTimerRef.current = null;
+    }, durationMs);
+  };
+
+  useEffect(() => {
+    if (isHomeLoading) {
+      homeLoadTimerRef.current = window.setTimeout(() => {
+        setIsHomeLoading(false);
+        homeLoadTimerRef.current = null;
+      }, 760);
+    }
+    return () => {
+      if (homeLoadTimerRef.current !== null) {
+        window.clearTimeout(homeLoadTimerRef.current);
+      }
+      if (resultLoadTimerRef.current !== null) {
+        window.clearTimeout(resultLoadTimerRef.current);
+      }
+    };
+  }, []);
 
   // Core Optical & Window State
   const [patternId, setPatternId] = useState<PatternId>('begonia');
@@ -571,6 +611,7 @@ export default function App() {
     setTimeVal(nextTimeVal);
     setScanTelemetry(null);
     setScanDone(false);
+    triggerResultLoading(680);
     navigateTo('result');
   };
 
@@ -659,6 +700,7 @@ export default function App() {
           setScanDone(true);
         }, 1350);
       } else {
+        triggerResultLoading(760);
         navigateTo('result');
         showToast('已识别窗框，可点右上角「校准」微调');
       }
@@ -696,6 +738,7 @@ export default function App() {
       });
     });
 
+    triggerResultLoading(820);
     navigateTo('result');
     showToast(
       bespokeItem ? '已按你的窗边想法定制专属方案' : '已生成专属光影方案'
@@ -782,6 +825,7 @@ export default function App() {
       setDimensionsCm(matchedRoom.preset.defaultDimensionsCm);
     }
     setTimeVal(sc.timeVal);
+    triggerResultLoading(680);
     navigateTo('result');
     showToast(`已载入「${sc.title}」`);
   };
@@ -797,9 +841,17 @@ export default function App() {
   };
 
   const activePatSpec = STUDIO_PATTERNS[patternId];
+  const loadingStatus =
+    activeScreen === 'home' && isHomeLoading
+      ? '正在加载发现页光影案例'
+      : activeScreen === 'result' && isResultLoading
+      ? '正在生成满洲窗光影方案'
+      : '';
 
   return (
     <div className="min-h-[100dvh] w-full flex justify-center relative">
+      {/* Persistent visually-hidden live status region for skeleton loading */}
+      <SkeletonLiveStatus message={loadingStatus} />
       {/* Hidden Global File Input */}
       <input
         ref={fileInputRef}
@@ -843,11 +895,13 @@ export default function App() {
             onAuthSuccess={(profile) => {
               setUserProfile(profile);
               markAuthSeen();
+              if (returnScreen === 'home') triggerHomeLoading(760);
               setActiveScreen(returnScreen);
               showToast(`欢迎回到一隅，${profile.nickname}`);
             }}
             onContinueAsGuest={() => {
               markAuthSeen();
+              if (returnScreen === 'home') triggerHomeLoading(760);
               setActiveScreen(returnScreen);
             }}
           />
@@ -856,6 +910,7 @@ export default function App() {
         {activeScreen === 'home' && (
           <DiscoveryScreen
             theme={theme}
+            isLoading={isHomeLoading}
             patternId={patternId}
             glassTexture={glassTexture}
             regionColors={regionColors}
@@ -933,6 +988,7 @@ export default function App() {
 
         {activeScreen === 'result' && (
           <HeroResultScreen
+            isLoading={isResultLoading}
             scene={scene}
             corners={corners}
             patternId={patternId}

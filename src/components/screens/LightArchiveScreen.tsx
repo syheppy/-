@@ -78,7 +78,10 @@ export const LightArchiveScreen: React.FC<LightArchiveScreenProps> = ({
     <div className="w-full min-h-[100dvh] surface-bg ink-text flex flex-col relative screen-fade">
       <div className="flex-1 px-5 pt-8 pb-32">
         {/* Clean Editorial Header */}
-        <header className="flex items-baseline justify-between mb-6">
+        <header
+          className="flex items-baseline justify-between mb-6 blur-reveal"
+          style={{ '--reveal-delay': '0ms' } as React.CSSProperties}
+        >
           <h1 className="serif-title text-[24px] font-semibold ink-text">
             我的一隅
           </h1>
@@ -88,7 +91,10 @@ export const LightArchiveScreen: React.FC<LightArchiveScreenProps> = ({
         </header>
 
         {/* Resident Profile & Account Entry Card */}
-        <section className="mb-7">
+        <section
+          className="mb-7 blur-reveal"
+          style={{ '--reveal-delay': '55ms' } as React.CSSProperties}
+        >
           {userProfile ? (
             <div className="rounded-[22px] card-bg hairline p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3.5 min-w-0">

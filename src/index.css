@@ -25,6 +25,11 @@
     --crimson: #AD2E28;
     --brand-accent: #1B4E96;
 
+    /* Skeleton placeholder & GPU sheen tokens (Day Gallery) */
+    --skeleton-tone: #DCD9D0;
+    --skeleton-tone-strong: #CECAC0;
+    --skeleton-sheen: rgba(255, 255, 255, 0.58);
+
     --in-oklab: ;
     --in-oklch: ;
   }
@@ -48,6 +53,24 @@
     --emerald: #28856B;
     --crimson: #C93E38;
     --brand-accent: #E5A035;
+
+    /* Skeleton placeholder & GPU sheen tokens (Night Light) */
+    --skeleton-tone: #252623;
+    --skeleton-tone-strong: #323430;
+    --skeleton-sheen: rgba(255, 255, 255, 0.14);
+  }
+
+  @supports (color: color-mix(in oklab, white, black)) {
+    :root,
+    [data-theme="day"] {
+      --skeleton-tone: color-mix(in oklab, var(--bg-surface) 85%, var(--ink-primary) 15%);
+      --skeleton-tone-strong: color-mix(in oklab, var(--bg-surface) 78%, var(--ink-primary) 22%);
+    }
+
+    [data-theme="night"] {
+      --skeleton-tone: color-mix(in oklab, var(--bg-surface) 86%, var(--ink-primary) 14%);
+      --skeleton-tone-strong: color-mix(in oklab, var(--bg-surface) 78%, var(--ink-primary) 22%);
+    }
   }
 
   @supports (background: linear-gradient(in oklab, white, black)) {
@@ -386,7 +409,122 @@ input[type="range"].time-scrubber::-moz-range-thumb {
     inset 0 -1px 3px rgba(0, 0, 0, 0.28);
 }
 
+/* =========================================================
+   SKELETON LOADING (Single GPU-Composited Sheen Sweep)
+   & BLUR + OPACITY REVEAL ANIMATION
+========================================================== */
+@keyframes skeletonSheenSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.skeleton-shell {
+  position: relative;
+  overflow: hidden;
+  contain: paint;
+  user-select: none;
+}
+
+.skeleton-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  display: none;
+  background: linear-gradient(
+    102deg,
+    transparent 0%,
+    transparent 24%,
+    var(--skeleton-sheen) 50%,
+    transparent 76%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-shell::after {
+    display: block;
+    will-change: transform;
+    backface-visibility: hidden;
+    animation: skeletonSheenSweep var(--skeleton-duration, 1.55s) linear infinite;
+  }
+}
+
+.skeleton-block {
+  background-color: var(--skeleton-tone);
+}
+
+.skeleton-block-strong {
+  background-color: var(--skeleton-tone-strong);
+}
+
+@media (forced-colors: active) {
+  .skeleton-shell {
+    --skeleton-tone: GrayText;
+    --skeleton-tone-strong: GrayText;
+    --skeleton-sheen: transparent;
+  }
+
+  .skeleton-shell .skeleton-block,
+  .skeleton-shell .skeleton-block-strong {
+    forced-color-adjust: none;
+  }
+}
+
+/* Blur + Opacity Simultaneous Reveal (from blurred + transparent to sharp + normal) */
+@keyframes blurFocusReveal {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+.blur-reveal {
+  opacity: 1;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blur-reveal {
+    animation: blurFocusReveal var(--reveal-duration, 520ms)
+      cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) backwards;
+    will-change: filter, opacity;
+  }
+}
+
+/* Declarative image/stage reveal: transitions blur and opacity together */
+.blur-media-reveal {
+  opacity: 0;
+  filter: blur(12px);
+}
+
+.blur-media-reveal[data-loaded="true"] {
+  opacity: 1;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blur-media-reveal {
+    transition:
+      opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .blur-media-reveal {
+    filter: none;
+    transition: none;
+  }
   .optical-crossfade,
   .screen-fade,
   .prism-beam,

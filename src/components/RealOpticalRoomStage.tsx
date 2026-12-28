@@ -19,6 +19,7 @@ import {
 } from '../utils/yiyuLogic';
 import { timeValToSolarParams } from '../utils/yiyuStudioCatalog';
 import { RealManchurianWindowLayer } from './RealManchurianWindowLayer';
+import { StageMediaSkeleton } from './ui/SkeletonLoaders';
 
 function hexToRgba(hex: string, alpha: number): string {
   const clean = (hex || '#E09F3E').replace('#', '').trim();
@@ -149,17 +150,28 @@ export const RealOpticalRoomStage: React.FC<RealOpticalRoomStageProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const planeRef = useRef<HTMLDivElement>(null);
+  const photoImgRef = useRef<HTMLImageElement>(null);
 
   const [stageSize, setStageSize] = useState<{ width: number; height: number }>({
     width: quality === 'hero' ? 370 : 180,
     height: quality === 'hero' ? 460 : 130,
   });
   const [imgAspect, setImgAspect] = useState<number>(PRESET_NATURAL_ASPECT);
+  const [imgLoaded, setImgLoaded] = useState<boolean>(false);
   const [draggingCorner, setDraggingCorner] = useState<keyof QuadCorners | null>(
     null
   );
 
   const activePhotoUrl = scene.customImageUrl || scene.imageUrl;
+
+  useEffect(() => {
+    const imgEl = photoImgRef.current;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      setImgLoaded(true);
+    } else {
+      setImgLoaded(false);
+    }
+  }, [activePhotoUrl]);
 
   useEffect(() => {
     if (!scene.customImageUrl) {
@@ -201,6 +213,7 @@ export const RealOpticalRoomStage: React.FC<RealOpticalRoomStageProps> = ({
         setImgAspect(ratio);
       }
     }
+    setImgLoaded(true);
   };
 
   const { fx, fy } = getSceneFocalPoint(scene);
@@ -220,7 +233,10 @@ export const RealOpticalRoomStage: React.FC<RealOpticalRoomStageProps> = ({
         ref={containerRef}
         className={`relative overflow-hidden bg-[#121312] select-none ${className}`}
       >
+        {!imgLoaded && <StageMediaSkeleton />}
         <div
+          data-loaded={imgLoaded ? 'true' : 'false'}
+          className="blur-media-reveal"
           style={{
             position: 'absolute',
             left: `${plane.left}px`,
@@ -230,9 +246,11 @@ export const RealOpticalRoomStage: React.FC<RealOpticalRoomStageProps> = ({
           }}
         >
           <img
+            ref={photoImgRef}
             src={activePhotoUrl}
             alt={scene.name}
             onLoad={handleImgLoad}
+            onError={() => setImgLoaded(true)}
             referrerPolicy="no-referrer"
             draggable={false}
             className="w-full h-full block"
@@ -531,9 +549,12 @@ export const RealOpticalRoomStage: React.FC<RealOpticalRoomStageProps> = ({
         </svg>
       )}
 
+      {!imgLoaded && <StageMediaSkeleton />}
+
       {/* Aspect-Locked Image Coordinate Plane (Guarantees 100% Sub-Pixel Window Alignment Across Any Viewport Ratio!) */}
       <div
         ref={planeRef}
+        data-loaded={imgLoaded ? 'true' : 'false'}
         style={{
           position: 'absolute',
           left: `${plane.left}px`,
@@ -541,13 +562,15 @@ export const RealOpticalRoomStage: React.FC<RealOpticalRoomStageProps> = ({
           width: `${plane.width}px`,
           height: `${plane.height}px`,
         }}
-        className="isolate"
+        className="isolate blur-media-reveal"
       >
         {/* 1. Real Room Photograph with Solar Color-Temperature Grading */}
         <img
+          ref={photoImgRef}
           src={activePhotoUrl}
           alt="改造后满洲窗实景"
           onLoad={handleImgLoad}
+          onError={() => setImgLoaded(true)}
           referrerPolicy="no-referrer"
           draggable={false}
           className="absolute inset-0 w-full h-full block"
